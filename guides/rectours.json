@@ -1,0 +1,337 @@
+{
+ "v": 1,
+ "checked": "2026-12-12",
+ "note": "추천 투어 담기(p_d513) 데이터. 도시 키는 lib picks 이름. k: food 미식 투어 / cook 쿠킹 클래스 / wine 와이너리. src: mrt 마이리얼트립 / gyg 겟유어가이드 / klook 클룩 (현민 님 순서: 마이리얼트립 > 겟유어가이드 > 클룩). url은 검색 결과에서 상품 페이지가 확인된 것만, 남의 partner_id 같은 꼬리표는 지움. 평점·가격은 확인 안 해서 비움(상품 페이지에서 확인). 근교 당일 투어는 앱의 TOUR_COURSES(12-10 GYG 상위 3개, 평점·가격 있음)를 그대로 씀. 12-12 14시: 마이리얼트립·클룩 상품을 웹 검색 결과 주소로 추가(p540-*, 상품 페이지 직접 열람은 못 함).",
+ "cities": {
+  "파리": [
+   {
+    "id": "par-cook-mrt",
+    "k": "cook",
+    "src": "mrt",
+    "nm": "현지 제과사와 쿠킹 클래스 + 시장 장보기",
+    "en": "프랑스 현지 제과사와 함께하는 파리 쿠킹 클래스 + 현지 시장 장보기",
+    "url": "https://experiences.myrealtrip.com/products/3434370",
+    "q": "Paris"
+   },
+   {
+    "id": "p540-par-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "파리 미식 투어 + 루브르 가이드",
+    "en": "Paris food tour & Louvre",
+    "url": "https://www.myrealtrip.com/offers/156103",
+    "q": "Paris"
+   },
+   {
+    "id": "p540-par-1",
+    "k": "wine",
+    "src": "mrt",
+    "nm": "와인 전문가와 와인 시음",
+    "en": "Paris private wine tasting",
+    "url": "https://www.myrealtrip.com/offers/145307",
+    "q": "Paris"
+   },
+   {
+    "id": "par-food-marais",
+    "k": "food",
+    "src": "gyg",
+    "nm": "마레 지구 미식 투어 (치즈·와인·디저트)",
+    "en": "Le Marais Walking Food Tour with Cheese, Wine & Pastries",
+    "url": "https://www.getyourguide.com/paris-l16/the-marais-walking-food-tour-cheese-wine-and-delicacies-t138653/",
+    "q": "Le Marais, Paris"
+   },
+   {
+    "id": "par-food-bakery",
+    "k": "food",
+    "src": "gyg",
+    "nm": "마레 지구 빵·페이스트리 투어",
+    "en": "Paris: Le Marais Bakery and Pastry Food Tour with Tastings",
+    "url": "https://www.getyourguide.com/paris-l16/paris-le-marais-bakery-and-pastry-food-tour-with-tastings-t895454/",
+    "q": "Le Marais, Paris"
+   },
+   {
+    "id": "p540-par-2",
+    "k": "food",
+    "src": "klook",
+    "nm": "마레 지구 시크릿 미식 워킹 투어",
+    "en": "Le Marais Secret Food Walking Tour",
+    "url": "https://www.klook.com/activity/16260-food-tour-le-marais-paris/",
+    "q": "Le Marais, Paris"
+   }
+  ],
+  "로마": [
+   {
+    "id": "p540-rom-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "트라스테베레 음식 투어",
+    "en": "Rome Trastevere food tour",
+    "url": "https://www.myrealtrip.com/offers/130463",
+    "q": "Trastevere, Roma"
+   },
+   {
+    "id": "p540-rom-1",
+    "k": "food",
+    "src": "mrt",
+    "nm": "로마 푸드 투어 (한국어)",
+    "en": "Rome food tour in Korean",
+    "url": "https://experiences.myrealtrip.com/products/3887013",
+    "q": "Roma"
+   },
+   {
+    "id": "rom-food-devour",
+    "k": "food",
+    "src": "gyg",
+    "nm": "트라스테베레 저녁 미식 투어 (와인·파스타)",
+    "en": "Rome Food Tour: Trastevere Aperitivo, Wine & Pasta Dinner",
+    "url": "https://www.getyourguide.com/rome-l33/rome-devour-local-venues-evening-food-wine-tour-t291640/",
+    "q": "Trastevere, Roma"
+   },
+   {
+    "id": "rom-food-street",
+    "k": "food",
+    "src": "gyg",
+    "nm": "트라스테베레 길거리 음식 투어",
+    "en": "Rome: Trastevere Guided Street Food Tour",
+    "url": "https://www.getyourguide.com/rome-l33/trastevere-3-hour-street-food-tour-t157257/",
+    "q": "Trastevere, Roma"
+   },
+   {
+    "id": "p540-rom-2",
+    "k": "food",
+    "src": "klook",
+    "nm": "트라스테베레 미식 투어",
+    "en": "Trastevere Food Tour in Rome",
+    "url": "https://www.klook.com/activity/103080-trastevere-food-tour-rome/",
+    "q": "Trastevere, Roma"
+   }
+  ],
+  "바르셀로나": [
+   {
+    "id": "p540-bcn-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "엘 보른 타파스·음료 워킹 투어",
+    "en": "El Born tapas & drinks walking tour",
+    "url": "https://www.myrealtrip.com/offers/150924",
+    "q": "El Born, Barcelona"
+   },
+   {
+    "id": "p540-bcn-1",
+    "k": "food",
+    "src": "mrt",
+    "nm": "바르셀로나 미식·전통 음식 투어",
+    "en": "Barcelona food & traditional cuisine tour",
+    "url": "https://www.myrealtrip.com/offers/156216",
+    "q": "Barcelona"
+   },
+   {
+    "id": "bcn-food-tapas",
+    "k": "food",
+    "src": "gyg",
+    "nm": "구시가지 타파스·파에야 미식 투어",
+    "en": "Barcelona: Old Town Tapas & Paella Food Tour with 8 Tastings",
+    "url": "https://www.getyourguide.com/barcelona-l45/secret-foodtours-barcelona-t75177/",
+    "q": "Barri Gòtic, Barcelona"
+   },
+   {
+    "id": "bcn-cook-paella",
+    "k": "cook",
+    "src": "gyg",
+    "nm": "보케리아 시장 + 파에야 쿠킹 클래스",
+    "en": "Barcelona: Paella Cooking Experience & Boqueria Market Tour",
+    "url": "https://www.getyourguide.com/barcelona-l45/paella-cooking-experience-with-boqueria-market-tour-t44533/",
+    "q": "Mercat de la Boqueria, Barcelona"
+   },
+   {
+    "id": "p540-bcn-2",
+    "k": "food",
+    "src": "klook",
+    "nm": "타파스·와인·역사 워킹 투어",
+    "en": "Tapas Walking Tour with Food, Wine, and History",
+    "url": "https://www.klook.com/activity/128094-tapas-walking-tour-with-food-wine-and-history-in-barcelona/",
+    "q": "Barri Gòtic, Barcelona"
+   }
+  ],
+  "피렌체": [
+   {
+    "id": "p540-flr-0",
+    "k": "cook",
+    "src": "mrt",
+    "nm": "현지 시장 + 파스타 쿠킹 클래스",
+    "en": "Florence market & pasta cooking class",
+    "url": "https://www.myrealtrip.com/offers/17940",
+    "q": "Firenze"
+   },
+   {
+    "id": "p540-flr-1",
+    "k": "food",
+    "src": "mrt",
+    "nm": "피렌체 미식 투어 (한국어)",
+    "en": "Florence food tour in Korean",
+    "url": "https://www.myrealtrip.com/offers/37705",
+    "q": "Firenze"
+   },
+   {
+    "id": "flr-cook-pasta",
+    "k": "cook",
+    "src": "gyg",
+    "nm": "파스타 쿠킹 클래스 (와인 무제한)",
+    "en": "Florence: Pasta Cooking Class with Unlimited Wine",
+    "url": "https://www.getyourguide.com/florence-l32/florence-pasta-cooking-class-with-unlimited-wine-t552524/",
+    "q": "Firenze"
+   },
+   {
+    "id": "flr-wine-chianti",
+    "k": "wine",
+    "src": "gyg",
+    "nm": "키안티 와이너리 투어 (와인·음식 시식)",
+    "en": "From Florence: Chianti Tour with Two Wine and Food Tastings",
+    "url": "https://www.getyourguide.com/florence-l32/vanuit-florence-authentieke-chianti-wijnproefervaring-t4433",
+    "q": "Firenze",
+    "far": 1
+   },
+   {
+    "id": "p540-flr-2",
+    "k": "cook",
+    "src": "klook",
+    "nm": "파스타·티라미수 쿠킹 클래스",
+    "en": "Pasta And Tiramisu Cooking Class",
+    "url": "https://www.klook.com/activity/92206-pasta-tiramisu-cooking-class-experience-florence/",
+    "q": "Firenze"
+   }
+  ],
+  "런던": [
+   {
+    "id": "p540-lon-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "버러 마켓 푸드 투어",
+    "en": "Borough Market food tour",
+    "url": "https://www.myrealtrip.com/offers/16686",
+    "q": "Borough Market, London"
+   },
+   {
+    "id": "lon-food-borough",
+    "k": "food",
+    "src": "gyg",
+    "nm": "버러 마켓 미식 투어 (6가지 이상 시식)",
+    "en": "London: Borough Market Food Tour with 6+ Authentic Tastings",
+    "url": "https://www.getyourguide.com/london-l57/london-borough-market-food-tour-with-6-authentic-tastings-t67794/",
+    "q": "Borough Market, London"
+   },
+   {
+    "id": "lon-food-local",
+    "k": "food",
+    "src": "gyg",
+    "nm": "버러 마켓 현지 가이드 미식 투어",
+    "en": "London: Borough Market Food Tour with Local Guide",
+    "url": "https://www.getyourguide.com/london-l57/london-borough-market-food-tour-with-local-guide-t451939/",
+    "q": "Borough Market, London"
+   },
+   {
+    "id": "p540-lon-1",
+    "k": "food",
+    "src": "klook",
+    "nm": "버러 마켓·뱅크사이드 미식 투어",
+    "en": "Borough Market and Bankside food tour",
+    "url": "https://www.klook.com/activity/149569-borough-market-and-bankside-food-tour-in-london/",
+    "q": "Borough Market, London"
+   }
+  ],
+  "프라하": [
+   {
+    "id": "p540-prg-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "프라하 맛집 음식 투어",
+    "en": "Prague food tour",
+    "url": "https://www.myrealtrip.com/offers/142279",
+    "q": "Praha"
+   },
+   {
+    "id": "p540-prg-1",
+    "k": "food",
+    "src": "mrt",
+    "nm": "양조장 맥주 투어",
+    "en": "Prague brewery beer tour",
+    "url": "https://www.myrealtrip.com/offers/49091",
+    "q": "Praha"
+   },
+   {
+    "id": "prg-food-old",
+    "k": "food",
+    "src": "gyg",
+    "nm": "구시가지 미식 투어 (음료 4잔)",
+    "en": "Prague: Award-Winning Old Town Food Tour with Four Drinks",
+    "url": "https://www.getyourguide.com/prague-l10/prague-award-winning-old-town-food-tour-with-four-drinks-t455295/",
+    "q": "Staroměstské náměstí, Praha"
+   },
+   {
+    "id": "prg-food-10",
+    "k": "food",
+    "src": "gyg",
+    "nm": "체코 전통 요리 10가지 시식 투어",
+    "en": "Prague: Food Tour with 10 Tastings of Classic Czech Dishes",
+    "url": "https://www.getyourguide.com/prague-l10/prague-food-tour-with-10-tastings-of-classic-czech-flavors-t171279/",
+    "q": "Praha"
+   },
+   {
+    "id": "p540-prg-2",
+    "k": "food",
+    "src": "klook",
+    "nm": "구시가지 체코 전통 요리 미식 투어",
+    "en": "Prague Old Town Food Tour of Traditional Czech Cuisine",
+    "url": "https://www.klook.com/activity/150791-prague-old-town-food-tour-of-traditional-czech-cuisine/",
+    "q": "Staroměstské náměstí, Praha"
+   }
+  ],
+  "비엔나": [
+   {
+    "id": "p540-vie-0",
+    "k": "food",
+    "src": "mrt",
+    "nm": "4시간 워킹 푸드 투어",
+    "en": "Vienna 4-hour walking food tour",
+    "url": "https://www.myrealtrip.com/offers/16010",
+    "q": "Wien"
+   },
+   {
+    "id": "p540-vie-1",
+    "k": "wine",
+    "src": "mrt",
+    "nm": "로마 시대 와인 셀러 와인 시음",
+    "en": "Vienna historic wine cellar tasting",
+    "url": "https://www.myrealtrip.com/offers/128588",
+    "q": "Wien"
+   },
+   {
+    "id": "vie-food-nasch",
+    "k": "food",
+    "src": "gyg",
+    "nm": "나슈마르크트 시장 시식 투어",
+    "en": "Vienna: Naschmarkt Food Tasting Tour",
+    "url": "https://www.getyourguide.com/naschmarkt-l20145/vienna-naschmarkt-food-tasting-tour-t85458/",
+    "q": "Naschmarkt, Wien"
+   },
+   {
+    "id": "vie-food-guided",
+    "k": "food",
+    "src": "gyg",
+    "nm": "나슈마르크트 가이드 미식 투어",
+    "en": "Vienna: Naschmarkt Guided Food Tour",
+    "url": "https://www.getyourguide.com/vienna-l7/vienna-naschmarkt-guided-food-tour-t217752/",
+    "q": "Naschmarkt, Wien"
+   },
+   {
+    "id": "p540-vie-2",
+    "k": "food",
+    "src": "klook",
+    "nm": "나슈마르크트 미식 워킹 투어",
+    "en": "Naschmarkt Culinary Tour",
+    "url": "https://www.klook.com/activity/105776-naschmarkt-culinary-tour-vienna-walking-tour/",
+    "q": "Naschmarkt, Wien"
+   }
+  ]
+ }
+}
