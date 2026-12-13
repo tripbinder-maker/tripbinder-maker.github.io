@@ -8301,8 +8301,8 @@ function paAiStop(st,d){ if(!st||!d) return; const nm=String(st.name||"").trim()
   aiBridge({title:"정보 AI로 채우기",exPh:"예: 아이와 함께 가요 · 사진 찍기 좋은 자리도 알려 주세요 · 입장권 예약 방법도 적어 주세요",sub:`"${nm}"의 비어 있는 장소 설명·머무는 시간·요금·운영시간을 AI가 채워요. AI가 쓴 글이라 사실과 시간은 꼭 확인해 주세요.`,run:"채우기",memKey:"pa|"+(d.city||"")+"|"+plKey(nm),
     prompt:()=>placePrompt(tmp,d),
     parse:t=>{ try{ let x=String(t||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,""); const a=x.indexOf("{"), z=x.lastIndexOf("}"); if(a<0||z<=a) return null; const o=JSON.parse(x.slice(a,z+1)); return (o&&typeof o==="object"&&["dur","price","hours","memo","tip","tagline"].some(k=>String(o[k]||"").trim()))?o:null; }catch(er){ return null; } },
-    preview:o=>[["tagline","한 줄 문구"],["dur","머무는 시간"],["price","요금"],["hours","운영시간"],["memo","장소 설명"],["tip","팁"]].filter(r=>String(o[r[0]]||"").trim()&&!String(st[r[0]]||"").trim()).map(r=>`<p><b>${r[1]}</b><br>${esc(String(o[r[0]])).replace(/\n/g,"<br>")}</p>`).join("")||"<p>비어 있는 칸이 없어서 바꿀 내용이 없어요.</p>",
-    apply:o=>{ let n=0; ["tagline","dur","price","hours","memo","tip"].forEach(k=>{ let v=String(o[k]==null?"":o[k]).trim(); if(!v||String(st[k]||"").trim()) return; if(k==="memo"&&typeof dedupMemo==="function") v=dedupMemo(v); st[k]=v; n++; });
+    preview:o=>[["tagline","한 줄 문구"],["dur","머무는 시간"],["price","요금"],["hours","운영시간"],["memo","장소 설명"],["tip","팁"]].filter(r=>String(o[r[0]]||"").trim()&&(!String(st[r[0]]||"").trim()||(r[0]==="memo"&&st.tcNew&&!st.p648m&&/투어 코스에 포함된 장소\s*$/.test(String(st.memo||""))))).map(r=>`<p><b>${r[1]}</b><br>${esc(String(o[r[0]])).replace(/\n/g,"<br>")}</p>`).join("")||"<p>비어 있는 칸이 없어서 바꿀 내용이 없어요.</p>",
+    apply:o=>{ let n=0; ["tagline","dur","price","hours","memo","tip"].forEach(k=>{ let v=String(o[k]==null?"":o[k]).trim(); if(!v) return; if(String(st[k]||"").trim()){ if(k==="memo"&&st.tcNew&&!st.p648m&&/투어 코스에 포함된 장소\s*$/.test(String(st.memo||""))){ if(typeof dedupMemo==="function") v=dedupMemo(v); st.memo=v+" · "+String(st.memo).trim(); st.p648m=1; n++; } return; } if(k==="memo"&&typeof dedupMemo==="function") v=dedupMemo(v); st[k]=v; n++; });
       if(parseInt(o.steps,10)>0&&!st.steps){ st.steps=parseInt(o.steps,10); n++; } changed(); setStatus(n?`빈 칸 ${n}개를 AI가 채웠어요 · 사실과 시간은 꼭 확인해 주세요`:"채울 빈 칸이 없었어요"); } }); }
 /* p_d370 AI 이동편: 렌터카 날은 자동차를 추천, 대중교통이 오래 걸리는 시골 구간도 렌터카 추천 */
 (function(){ const RC=p=>{ const r=window.rideOf&&rideOf(p&&p.di); return r&&r.k==="car"?"\n- 이 날은 렌터카로 다니는 날이에요. 자동차(mode car, sum은 \"렌터카 약 N분\"처럼)를 첫 번째(추천)로 두세요. 걸어서 15분 안쪽처럼 아주 가까우면 도보를 첫 번째로 두고 렌터카를 대안으로 넣으세요. 대중교통은 대안으로만 넣으세요.":"\n- 대중교통으로 1시간이 넘게 걸리거나 갈아타기가 많고 자동차로 가면 절반 이하 시간이면, 자동차(mode car, sum은 \"렌터카 약 N분\"처럼)를 첫 번째(추천)로 두고 대중교통은 대안으로 넣으세요. 시골의 성·계곡·작은 마을처럼 대중교통이 드문 곳도 렌터카를 추천하세요."; };
@@ -11998,7 +11998,7 @@ try{ n2AxOneLine(); }catch(e){}
 /* p_d235 투어 상품으로만 가는 장소(s.tour): 카드 "투어 상품 필수", 상세 페이지에 투어 찾기 상자 */
 if(typeof n2Meta==="function"){ const _nmT=n2Meta; n2Meta=function(s){ let h=_nmT.apply(this,arguments); if(s&&s.tour) h=h.replace(/예약 필수<\/span>/,"투어 상품 필수</span>"); return h; }; }
 function n2SpgTour(){ try{ const s=SPG&&SPG.s, p=document.getElementById("spg"); if(!s||!s.tour||!p||p.querySelector(".spg-tour")) return; const nm=String(s.tourKo||shortName(s.name)); if(s.tourEn) AX_EN[nm]=s.tourEn; const z=[/$^/,"tour",nm,""];
-  const w=document.createElement("div"); w.className="spg-tour"; w.innerHTML=`<b>🎫 투어 상품으로 가는 곳이에요</b><p>${esc(s.tourNote||"개인적으로는 갈 수 없고 투어 회사의 상품을 예약해야 해요. 숙소 픽업이 포함된 경우가 많아요.")}</p><div>${axTourLinks(z).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("")}</div>`;
+  const w=document.createElement("div"); w.className="spg-tour"; w.innerHTML=`<b>🎫 투어나 렌터카로 방문하는 것을 추천드려요</b><p>${esc(s.tourNote||(()=>{ try{ const z=AX_Z.find(x=>x[0].test(String(s.name||""))); if(z&&z[3]) return z[3]; }catch(e){} return "대중교통이 거의 없거나 장소 사이가 멀어서 개인이 찾아가기 힘든 곳이에요. 숙소 픽업이 포함된 투어나 렌터카로 가면 편해요."; })())}</p><div>${axTourLinks(z).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("")}</div>`;
   const h=[...p.querySelectorAll("h4.spg-h4")].find(x=>/바로가기/.test(x.textContent)); if(h) h.parentNode.insertBefore(w,h); else (p.querySelector(".card")||p).appendChild(w); }catch(e){} }
 if(typeof spgRender==="function"){ const _spT=spgRender; spgRender=function(){ const r=_spT.apply(this,arguments); n2SpgTour(); return r; }; }
 
@@ -14553,7 +14553,7 @@ const DN=i=>{ if(typeof dayNo==="function"){ try{ const n=dayNo(i); if(n) return
 function tabs(){
   const t=T(); if(!t) return; const nav=document.querySelector("nav.tabs"); if(!nav) return;
   const tb=document.querySelectorAll("#tabs .tab");
-  tb.forEach(b=>{ const i=+b.dataset.dayi; const d=t.days[i]; if(!d) return; const first=b.firstChild; if(first&&first.nodeType===3) first.textContent=DN(i)+"일"; /* p_d375 일차 탭에 날짜 */ { let dt=b.querySelector(".mo-tdt"); const iso=d.date||""; const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(iso); if(m){ if(!dt){ dt=document.createElement("i"); dt.className="mo-tdt"; b.appendChild(dt); } dt.textContent=(+m[1])+"."+(+m[2]); } else if(dt) dt.remove(); }
+  tb.forEach(b=>{ const i=+b.dataset.dayi; const d=t.days[i]; if(!d) return; const first=b.firstChild; if(first&&first.nodeType===3) first.textContent=DN(i)+"일"; /* p_d375 일차 탭에 날짜 */ { let dt=b.querySelector(".mo-tdt"); const iso=d.date||""; const m=/^\d{4}-(\d{2})-(\d{2})$/.exec(iso); if(m){ if(!dt){ dt=document.createElement("i"); dt.className="mo-tdt"; b.appendChild(dt); } dt.textContent=(+m[1])+"."+(+m[2])+"("+"일월화수목금토"[new Date(Date.UTC(+iso.slice(0,4),+m[1]-1,+m[2])).getUTCDay()]+")"; /* p650wd */ } else if(dt) dt.remove(); }
     const prev=t.days[i-1]; b.classList.toggle("mo-mv",!!(prev&&d.city&&prev.city&&prev.city!==d.city)); });
   nav.classList.toggle("mo-few",tb.length<=8);
   nav.querySelectorAll("#tabmore .cmore, #cityrow .cmore").forEach(b=>{ if(!b.dataset.mo3){ b.dataset.mo3="1"; b.innerHTML=`<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9" fill="#7b7e70"/><circle cx="12" cy="12" r="1.9" fill="#7b7e70"/><circle cx="18.5" cy="12" r="1.9" fill="#7b7e70"/></svg>`; } });
@@ -14667,7 +14667,7 @@ function cards(){
       if(mm||tg){ const row=document.createElement("div"); row.className="mo3x"; if(tg) row.appendChild(tg); if(mm) row.appendChild(mm); box.appendChild(row); box.classList.add("hasx");
         row.querySelectorAll(".n2hrs").forEach(hs=>{ const is=[...hs.querySelectorAll("i")]; if(is.length<2||!is.every(x=>/^(하절기|동절기)/.test(x.textContent.trim()))) return; const dt=String((t.days[di]||{}).date||""), mo=/^\d{4}-(\d{2})/.test(dt)?+dt.slice(5,7):(new Date().getMonth()+1); const su=mo>=4&&mo<=10; const keep=is.find(x=>x.textContent.trim().startsWith(su?"하절기":"동절기"))||is[0]; is.forEach(x=>{ if(x!==keep) x.remove(); }); }); } }
     { const gg=box.querySelector(".mo3b > .mo3go3"); if(gg){ box.appendChild(gg); box.classList.add("hasgo"); } } /* p_d323 이동 방법 상자 = 카드 아래 전체 폭 */
-    if(s.kind==="stay"){ const rl=stRole(t,di,si); if(rl){ const ckv=String(rl==="체크인"?s.cin:rl==="체크아웃"?s.cout:"").trim(); const tg=`<em class="mo3ck ${rl==="체크인"?"in":rl==="숙박"?"st":"out"}">${rl}${ckv?" "+E(ckv.length>12?ckv.slice(0,12):ckv):""}</em>`; const nm1=box.querySelector(".mo3nm"); if(nm1) nm1.insertAdjacentHTML("afterend",tg); else { const bb=box.querySelector(".mo3b > b"); if(bb) bb.insertAdjacentHTML("beforeend",tg); } } }
+    if(s.kind==="stay"){ const rl=stRole(t,di,si); if(rl){ const ckv=String((rl==="체크인"?s.cin:rl==="체크아웃"?s.cout:"")||"").trim(); const tg=`<em class="mo3ck ${rl==="체크인"?"in":rl==="숙박"?"st":"out"}">${rl}${ckv?" "+E(ckv.length>12?ckv.slice(0,12):ckv):""}</em>`; const nm1=box.querySelector(".mo3nm"); if(nm1) nm1.insertAdjacentHTML("afterend",tg); else { const bb=box.querySelector(".mo3b > b"); if(bb) bb.insertAdjacentHTML("beforeend",tg); } } }
     card.before(box);
     if(s.goG&&!s.off){ try{ const mem=grpMem(t.days[di],s.goG); const fi=mem[0]===si, la=mem[mem.length-1]===si; li.classList.add("mo3grp",s.go==="car"?"gcar":s.go==="day"?"gday":"gtour"); /*p_d388*/ if(fi) li.classList.add("gfirst"); if(la) li.classList.add("glast");
       if(fi){ const nm=mem.map(k=>t.days[di].stops[k]).filter(x=>x&&x.kind!=="meal").map(x=>SN(x.name)); const car=s.go==="car"; const ct=fcCity(s.q||"")||SN(s.name);
@@ -15692,7 +15692,8 @@ window.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest(
 /* p_d357 다른 투어 일정 붙여넣어 투어 묶음 바꾸기(현민 님 12-09 23:05). 외부 API 없음: 붙여넣은 글을 앱 안에서 읽고, 못 읽으면 AI 정리 요청문 복사 */
 (function(){
 const {SN,grpMem,farRun,tourZone}=window.__mo3||{};
-const NK=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC").toLowerCase().replace(/ß/g,"ss").replace(/[^0-9a-z가-힣]/g,"");
+function p648fold(x){ const cs=[...x]; let o=""; for(let i=0;i<cs.length;i++){ const c=cs[i].charCodeAt(0); if(c<0xAC00||c>0xD7A3){ o+=cs[i]; continue; } const n=c-0xAC00; let T=n%28, V=((n-T)/28)%21, L=Math.floor(n/588); const TM={1:15,4:16,8:17,10:9,13:14}; if(TM[L]!==undefined) L=TM[L]; if(L===12||L===14){ const VM={2:0,6:4,12:8,17:13}; if(VM[V]!==undefined) V=VM[V]; } if(T===4&&cs[i+1]){ const nc=cs[i+1].charCodeAt(0); if(nc>=0xAC00&&nc<=0xD7A3&&Math.floor((nc-0xAC00)/588)===2) T=0; } o+=String.fromCharCode(0xAC00+(L*21+V)*28+T); } return o; }
+const NK=s=>p648fold(String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC").toLowerCase().replace(/ß/g,"ss").replace(/[^0-9a-z가-힣]/g,"")); /* p_d648 */
 const SUF=/(대성당|성당|궁전|궁|성|교회|수도원|다리|마을|호수|전망대|castle|palace|church|abbey|bridge|village|lake|schloss|kirche)$/;
 const core=k=>{ const c=k.replace(SUF,""); return c.length>=3?c:k; };
 const okLen=k=>/[가-힣]/.test(k)?k.length>=3:k.length>=5;
@@ -19348,7 +19349,7 @@ html.p555auto.sh-open{overflow:auto}
  function setup(){ var box=document.querySelector('#sheet .sheet .p536m'); if(!box||box.dataset.p577) return; box.dataset.p577=1; var sh=box.closest('.sheet');
    box.classList.add('p577s1');
    var bt=box.querySelector('.p536bt'), ok=box.querySelector('.p536ok'); if(!bt||!ok) return;
-   bt.insertAdjacentHTML('beforebegin','<p class="p577hint">예매를 마쳤다면 눌러 주세요</p>');
+   bt.insertAdjacentHTML('beforebegin','<p class="p577hint">예매를 마쳤다면 예약 완료를 눌러 주세요</p>');
    var sec=box.querySelector('.p528sec'); if(sec) sec.insertAdjacentHTML('beforebegin','<button type="button" class="p577back">‹ 예매 화면으로</button>');
    if(sec) sec.insertAdjacentHTML('afterend','<p class="p577lead">예약 확인 메일이나 확인서를 붙여 넣거나 사진을 넣어 두면, 여행 중에 카드에서 바로 꺼내 볼 수 있어요.</p>');
    var sk=document.createElement('button'); sk.type='button'; sk.className='p536s p577skip'; sk.textContent='확인서 없이 완료'; bt.insertBefore(sk,bt.firstChild);
