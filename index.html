@@ -9454,7 +9454,7 @@ function editStop(di,si,isNew){
       {k:"memo",label:"메모 (선택)",type:"textarea",rows:4,hint:"출발·도착 시간, 예약 번호 등을 적어요."},
       {k:"mvs",label:"다음 장소까지 이동편",type:"moves"},
       {k:"day",label:"소속 일차",type:"select",opts:dayOpts(),hint:"바꾸면 그 일차 맨 끝으로 옮겨져요."}]:s.kind==="meal"?[
-      {k:"q",label:"📍 구글 지도 검색어 또는 링크 (먼저 입력)",hl:1,hint:"지도 앱의 공유 주소를 붙여 넣으면 식당 이름이 자동으로 들어가고, 카드의 지도 버튼과 이동 경로 계산에 이 링크를 써요. 검색어 (식당 이름과 도시, 영문)를 적어도 돼요. 짧은 공유 주소 (maps.app.goo.gl)는 이름과 위치를 읽지 못해요."},
+      {k:"q",label:"📍 구글 지도 검색어 또는 링크 (먼저 입력)",hl:1,hint:"지도 앱의 공유 주소를 붙여 넣으면 식당 이름이 자동으로 들어가고, 카드의 지도 버튼과 이동 경로 계산에 이 링크를 써요. 검색어 (식당 이름과 도시, 영문)를 적어도 돼요. 구글 지도 공유 링크(maps.app.goo.gl)도 붙여 넣으면 위치를 읽어 줘요."},
       {k:"rname",type:"hid"},
       {k:"mealType",label:"식사 구분",type:"select",chips:1,opts:[["아침","아침"],["점심","점심"],["저녁","저녁"],["카페","간식"]]},
       {k:"name",type:"hid"},
@@ -21130,13 +21130,13 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
    var A=stopLL(s)||gl(s)||libLL(s,d), B=stopLL(nx)||gl(nx)||libLL(nx,d), wy=""; if(typeof smLeg!=="function") return null;
    if((!A||!B)&&window.p747pos){ if(!A){ var pa=window.p747pos(s,I.di); if(pa){ A=pa.ll; wy=wy||pa.why; } } if(!B){ var pb=window.p747pos(nx,I.di); if(pb){ B=pb.ll; wy=wy||pb.why; } } } /* e47036bb */
    if(!A||!B) return {miss:[!A?S(s.name||s.q):"",!B?S(nx.name||nx.q):""].filter(Boolean)};
-   var r=smLeg(A,B), km=r.km!=null?r.km:hav(A,B)*SM.detour, wk=km/SM.walkKmh*60, out=[];
+   var r=smLeg(A,B), km=hav(A,B)*1.2, wk=km/4.8*60, out=[]; /* 12-18 027d5006: 구글 걷기 기준에 맞춰 도로 보정 1.2배·4.8km/h(예전 1.3배·4.5km/h) */
    out.push({m:"walk",t:"도보",min:wk,km:km,note:""});
-   var tr=r.mode==="metro"?r.min:Math.round(SM.wait+km/SM.busKmh*60);
-   out.push({m:"metro",t:"대중교통",min:tr,km:km,note:r.p730==="gtfs"?"시간표 기준":(r.p730==="road"?"도로 기준 예상":"예상")});
-   var cr=r.car!=null?r.car:Math.max(4,Math.round(4+km/28*60));
-   out.push({m:"taxi",t:"택시",min:cr,km:km,note:"교통 미반영 예상"});
-   if(wy) out.forEach(function(o){ o.note=(o.note?o.note+" · ":"")+wy+" 기준"; }); out.rec=(r.mode==="walk")?"walk":"metro"; /* 12-17 0d9da1f7 추천 이동 방법 */
+   var tr=r.mode==="metro"?r.min:Math.round(5+Math.min(6,3+km)+km/18*60); /* 대기 5분+정류장까지 걷기+이동(예전 대기 13분 고정) */
+   out.push({m:"metro",t:"대중교통",min:tr,km:km,note:""});
+   var cr=Math.max(3,Math.round(2+km/30*60));
+   out.push({m:"taxi",t:"택시",min:cr,km:km,note:""});
+   out.wy=wy; out.rec=(r.mode==="walk")?"walk":"metro"; /* 12-17 0d9da1f7 추천 이동 방법 */
    return out; }catch(x){ return null; } }
  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(!(n instanceof HTMLElement)) return;
    var f=n.matches&&n.matches("form.mo-dr")?n:(n.querySelector&&n.querySelector("form.mo-dr")); if(!f||f.dataset.p738) return; f.dataset.p738="1";
@@ -21144,7 +21144,7 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
    if(O.miss){ var nb=document.createElement("div"); nb.className="p738o p738miss"; nb.innerHTML='<b>예상 이동시간<small>계산 못 함</small></b><p style="margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--mo-sub,#6b6f5a)">'+O.miss.map(function(x){ return "<b>"+x.replace(/[&<>]/g,"")+"</b>"; }).join(", ")+'의 위치(좌표)가 없어서 거리를 못 재요. 장소 편집의 "지도 좌표"에 구글 지도 좌표를 붙여넣으면 나와요.</p>';
      var hh0=f.querySelector(".mo-drh"); (hh0||f.querySelector(".mo-drl2")).parentNode.insertBefore(nb,hh0||f.querySelector(".mo-drl2")); return; }
    var box=document.createElement("div"); box.className="p738o"; f.dataset.p747rec=O.rec||"";
-   box.innerHTML='<b>예상 이동시간<small>눌러서 고르기</small></b>'+O.map(function(o,i){ var km=o.km<1?Math.round(o.km*1000)+"m":o.km.toFixed(1)+"km"; return '<button type="button" data-i="'+i+'"><span>'+o.t+' <em>약 '+fmt(o.min)+'</em></span><i>'+km+(o.note?' · '+o.note:'')+'</i></button>'; }).join("");
+   var k0=O[0].km, kt=k0<1?Math.round(k0*1000)+"m":k0.toFixed(1)+"km"; box.innerHTML='<b>예상 이동시간<small>'+kt+(O.wy?' · '+O.wy+' 기준':'')+' · 눌러서 고르기</small></b>'+O.map(function(o,i){ return '<button type="button" data-i="'+i+'"><span>'+o.t+' <em>약 '+fmt(o.min)+'</em></span></button>'; }).join("");
    var hh=f.querySelector(".mo-drh"); (hh||f.querySelector(".mo-drl2")).parentNode.insertBefore(box,hh||f.querySelector(".mo-drl2"));
    box.addEventListener("click",function(e){ var b=e.target.closest("button[data-i]"); if(!b) return; e.preventDefault(); var o=O[+b.dataset.i];
      var mb=f.querySelector('.mo-drt[data-m="'+o.m+'"]'); if(mb) mb.click();
@@ -21467,6 +21467,8 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
 @keyframes spgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes p702in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes p577in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sheetForm .mailf>.mailhero[data-e="stay-paste"]{display:none!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #sheetForm .mailf:has(>.mailhero[data-e="stay-paste"]) .mailor{display:none!important}
 </style><script id="p747js">(function(){
  function dots(){ document.querySelectorAll("#moTravel .mo-stile").forEach(function(t){
    var o=t.querySelector(".mo-st3"); var s2=t.querySelector(".mo-st2"); if(!o||!s2||t.querySelector(".p747dot")) return;
@@ -21482,6 +21484,23 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
    if(f.querySelector('.mo-drt[aria-pressed="true"]')) return; var op=[].find.call(sel.options,function(o){ return o.value===r; }); if(!op) return; op.textContent=op.textContent+" · 추천"; sel.value=r; sel.dispatchEvent(new Event("change",{bubbles:true})); }); }
  function stayMenu(){ document.querySelectorAll("#sheet .sheet.chpop:not(.p747stay)").forEach(function(sh){ var h=sh.querySelector("h3"); if(h&&h.textContent.trim()==="숙소 추가") sh.classList.add("p747stay"); }); }
  /* 485ef74f 등록 숙소 X는 CSS. e91f32d5·46fabfe5 예약 확인서 붙여넣기·숙소 정보 저장 뒤 위치(좌표)를 못 구했으면 구글 지도 링크 팝업 */
+ /* 584fd34d류: 구글 지도 공유 링크(maps.app.goo.gl)를 우리 서버(워커 op "expand")가 풀어 긴 링크(좌표 포함)로 바꿔 줌. 구글 키·API 안 씀 */
+ var SHORT=/^\s*(https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/)\S+)/i;
+ function proxy(){ try{ return String(window.__AI_PROXY||"").trim(); }catch(_){ return ""; } }
+ function expandVal(v){ var m=SHORT.exec(v||""); var P=proxy(); if(!m||!P) return Promise.reject(new Error("noproxy"));
+  return fetch(P,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"expand",url:m[1]}),signal:AbortSignal.timeout(15000)}).then(function(r){ return r.json(); }).then(function(o){ if(!o||!o.ll||!isFinite(o.ll[0])) throw new Error((o&&o.error)||"nopos"); var u=String(o.url||""), ok=null; try{ ok=llParse(u); }catch(_){} return ok?u:"https://www.google.com/maps?q="+o.ll[0]+","+o.ll[1]; }); }
+ function note(inp,t){ var p=inp.parentNode; if(!p) return; var n=p.querySelector(":scope>.p748sn"); if(!t){ if(n) n.remove(); return; } if(!n){ n=document.createElement("small"); n.className="p748sn"; n.style.cssText="display:block;margin-top:4px;font-size:12px;color:var(--mo-sub,#6b6f5a)"; p.appendChild(n); } n.textContent=t; }
+ function trySmart(inp){ if(!inp||inp.dataset.p748s==="1") return; var v=String(inp.value||""); var m=SHORT.exec(v); if(!m) return; if(!proxy()){ note(inp,"공유 링크는 앱·웹사이트에서 읽어요. 미리보기에서는 주소창의 긴 링크를 넣어 주세요."); return; }
+  if(inp.dataset.p748x===m[1]) return; inp.dataset.p748x=m[1]; inp.dataset.p748s="1"; note(inp,"공유 링크에서 위치를 읽는 중…");
+  expandVal(v).then(function(u){ if(!SHORT.test(inp.value||"")) return; inp.value=u; inp.dataset.p748s=""; note(inp,"위치를 읽었어요"); inp.dispatchEvent(new Event("input",{bubbles:true})); inp.dispatchEvent(new Event("change",{bubbles:true})); setTimeout(function(){ note(inp,""); },2500); })
+   .catch(function(e){ inp.dataset.p748s=""; note(inp,"이 링크에서는 위치를 못 읽었어요. 브라우저에서 한 번 열고 주소창의 긴 링크를 넣어 주세요."); }); }
+ function isMapInp(t){ return t&&t.tagName==="INPUT"&&((t.form&&t.form.id==="sheetForm"&&(t.name==="q"||t.name==="q2"))||(t.closest&&t.closest("#p748")&&t.name==="p748q")); }
+ document.addEventListener("change",function(e){ if(isMapInp(e.target)) trySmart(e.target); },true);
+ document.addEventListener("paste",function(e){ var t=e.target; if(isMapInp(t)) setTimeout(function(){ trySmart(t); },60); },true);
+ /* 2d3b3bb6 숙소 이름을 넣고 구글 지도 아이콘을 누르면 그날 장소 중심(@위도,경도,13z)으로 검색해 호텔 대신 가까운 유명 장소(캄노우 등)가 나오던 것 — 숙소 이름이 있으면 "이름, 도시"로만 검색(화면 중심 지정 안 함) */
+ window.addEventListener("click",function(e){ var a=e.target&&e.target.closest&&e.target.closest("a[data-mapgo]"); if(!a) return; var ff=a.closest(".ff.n2stq"); if(!ff) return; var i=ff.querySelector(".mapin input"); var v=String((i&&i.value)||"").trim(); if(!v||/^https?:\/\//i.test(v)) return;
+  var city=""; try{ var st=(typeof state!=="undefined"&&state)?state.day:null; var dd=TRIP.days[st==null?0:st]; city=String((dd&&dd.city)||"").trim(); if(city&&typeof n2CityEn==="function"){ var en=n2CityEn(city); if(en) city=en; } }catch(_){}
+  var low=v.toLowerCase(); var q=(city&&low.indexOf(city.toLowerCase())<0)?v+", "+city:v; a.href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q); e.stopImmediatePropagation(); },true);
  function stayIdx(){ var m={}; try{ TRIP.days.forEach(function(d,di){ (d.stops||[]).forEach(function(x,si){ if(x&&x.kind==="stay"&&x.uid) m[x.uid]={x:x,di:di,si:si,sig:[x.name,x.q,x.url,x.sAddr,JSON.stringify(x.ll||"")].join("|")}; }); }); }catch(_){} return m; }
  function hasPos(x){ try{ if(stopLL(x)) return true; }catch(_){} try{ if(rfLL(x)) return true; }catch(_){} try{ if(typeof stopPos==="function"&&stopPos(x)) return true; }catch(_){} return false; }
  function locAsk(info){ var x=info.x; if(document.getElementById("p748")) return; var nm=String(x.name||"").trim(); var qq=String(x.q||"").trim(); var addr=stayAddr(x).trim();
@@ -21492,7 +21511,8 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
   var close=function(){ bg.remove(); document.removeEventListener("keydown",onKey,true); }; var onKey=function(e){ if(e.key==="Escape"){ e.stopPropagation(); close(); } }; document.addEventListener("keydown",onKey,true);
   bg.addEventListener("click",function(e){ if(e.target===bg||e.target.closest("[data-p748=x]")) close(); });
   bg.querySelector("form").addEventListener("submit",function(e){ e.preventDefault(); var v=String(inp.value||"").trim(); if(!v){ close(); return; }
-   var ll=null; try{ ll=llParse(v); }catch(_){} if(!ll){ er.hidden=false; er.textContent="이 글에서는 위치 좌표를 읽지 못했어요. 구글 지도에서 장소를 연 뒤 주소창의 긴 링크(@위도,경도가 든 링크)를 붙여 넣어 주세요. 짧은 링크(maps.app.goo.gl)는 읽을 수 없어요."; return; }
+   if(SHORT.test(v)){ if(!proxy()){ er.hidden=false; er.textContent="공유 링크는 앱·웹사이트에서 읽어요. 미리보기에서는 주소창의 긴 링크를 넣어 주세요."; return; } er.hidden=false; er.textContent="공유 링크에서 위치를 읽는 중…"; expandVal(v).then(function(u){ inp.value=u; er.hidden=true; bg.querySelector("form").requestSubmit(); }).catch(function(){ er.hidden=false; er.textContent="이 링크에서는 위치를 못 읽었어요. 브라우저에서 한 번 열고 주소창의 긴 링크를 넣어 주세요."; }); return; }
+   var ll=null; try{ ll=llParse(v); }catch(_){} if(!ll){ er.hidden=false; er.textContent="이 글에서는 위치 좌표를 읽지 못했어요. 구글 지도에서 장소를 연 뒤 주소창의 긴 링크(@위도,경도가 든 링크)를 붙여 넣어 주세요. "; return; }
    var g=x.grp?grpCards(x.grp):[{x:x,di:info.di}]; g.forEach(function(c){ var y=c.x; y.ll=ll; if(!String(y.q||"").trim()||!/https?:/.test(String(y.q))) y.q=v; });
    close(); try{ changed(); }catch(_){ try{ refresh(); }catch(__){} } try{ setStatus("구글 지도 위치를 연결했어요"); }catch(_){} });
   setTimeout(function(){ try{ inp.focus(); }catch(_){} },30); }
