@@ -6161,11 +6161,11 @@ function dexpCollapse(){ const all=[...document.querySelectorAll(".mailor")]; co
   const hide=[]; let n=mo.nextElementSibling; while(n){ hide.push(n); n=n.nextElementSibling; }
   n=box.nextElementSibling; while(n){ if(!n.matches(".sheet-btns,.dlgbtns,input[type=hidden]")) hide.push(n); n=n.nextElementSibling; }
   if(!hide.length) return; hide.forEach(e=>e.classList.add("dxh"));
-  const lab=mo.textContent.trim()||"또는 직접 입력"; mo.classList.add("dxon"); mo.innerHTML=`<button type="button" class="dexp" aria-expanded="false"><span class="dxpen" aria-hidden="true"></span>직접 입력하기 <i aria-hidden="true">▾</i></button>`;
+  const lab=mo.textContent.trim()||"또는 직접 입력"; mo.classList.add("dxon"); mo.innerHTML=`<button type="button" class="dexp" aria-expanded="false"><span class="dxpen" aria-hidden="true"></span>추가 정보 입력하기 <i aria-hidden="true">▾</i></button>`;
   /* p_d281 펼친 뒤 다시 접기 */
   const btn=mo.querySelector(".dexp"); let isOpen=false;
-  const open=()=>{ if(isOpen) return; isOpen=true; window.__dxOpen=ttl; window.__dxAt=Date.now(); hide.forEach(e=>e.classList.remove("dxh")); mo.classList.add("dxopen"); btn.setAttribute("aria-expanded","true"); btn.innerHTML=`<span class="dxpen" aria-hidden="true"></span>직접 입력 접기 <i aria-hidden="true">▴</i>`; };
-  const close=()=>{ isOpen=false; window.__dxOpen=null; hide.forEach(e=>{ if(!e.classList.contains("n2stq")&&!e.classList.contains("bpup")) e.classList.add("dxh"); }); mo.classList.remove("dxopen"); btn.setAttribute("aria-expanded","false"); btn.innerHTML=`<span class="dxpen" aria-hidden="true"></span>직접 입력하기 <i aria-hidden="true">▾</i>`; };
+  const open=()=>{ if(isOpen) return; isOpen=true; window.__dxOpen=ttl; window.__dxAt=Date.now(); hide.forEach(e=>e.classList.remove("dxh")); mo.classList.add("dxopen"); btn.setAttribute("aria-expanded","true"); btn.innerHTML=`<span class="dxpen" aria-hidden="true"></span>추가 정보 접기 <i aria-hidden="true">▴</i>`; };
+  const close=()=>{ isOpen=false; window.__dxOpen=null; hide.forEach(e=>{ if(!e.classList.contains("n2stq")&&!e.classList.contains("bpup")) e.classList.add("dxh"); }); mo.classList.remove("dxopen"); btn.setAttribute("aria-expanded","false"); btn.innerHTML=`<span class="dxpen" aria-hidden="true"></span>추가 정보 입력하기 <i aria-hidden="true">▾</i>`; };
   btn.addEventListener("click",e=>{ e.preventDefault(); isOpen?close():open(); });
   form.addEventListener("click",e=>{ if(e.target.closest("[data-mail]")) open(); },true); }
 /* p_d278 장소 수정·추가 창: 묶음(장소 · 방문 정보 · 소개 · 표시와 기타)으로 나누고, 지도 정보는 이름 바로 아래, 긴 안내 글은 줄임 */
@@ -20350,7 +20350,7 @@ setTimeout(run,3000);
 </style>
 <script id="p684js">(function(){ var T="숙소 정보 직접 입력하기";
  function fix(){ var sh=document.getElementById("sheet"); if(!sh) return; var h=sh.querySelector(".tkt-t, .tkt"); if(!h||!/숙소/.test(h.textContent||"")) return;
-  sh.querySelectorAll("button.dexp").forEach(function(b){ for(var i=0;i<b.childNodes.length;i++){ var n=b.childNodes[i]; if(n.nodeType===3 && /^\s*직접 입력하기/.test(n.nodeValue) && n.nodeValue.indexOf("숙소 정보")<0){ n.nodeValue=n.nodeValue.replace("직접 입력하기",T); } } }); }
+  sh.querySelectorAll("button.dexp").forEach(function(b){ for(var i=0;i<b.childNodes.length;i++){ var n=b.childNodes[i]; if(n.nodeType===3 && /^\s*(직접|추가 정보) 입력하기/.test(n.nodeValue) && n.nodeValue.indexOf("숙소 정보")<0){ n.nodeValue=n.nodeValue.replace(/(직접|추가 정보) 입력하기/,T); } } }); }
  new MutationObserver(function(){ fix(); }).observe(document.documentElement,{childList:true,subtree:true,characterData:true}); fix(); })();</script>
 <style id="p686">
 html.mo-travel:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root header.top .hero#hero.mo-hi>.mo-tvh:not(:empty)~#title,html.mo-travel:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root header.top .hero#hero.mo-hi>.mo-tvh:not(:empty)~#eyebrow{display:none!important}
@@ -21038,13 +21038,14 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  function need(){ try{ if(typeof TRIP==="undefined"||!TRIP||!TRIP.days) return; TRIP.days.forEach(function(d){ var f=TC[String((d&&d.city)||"").trim()]; if(!f||HF[f]) return;
    HF[f]=fetch("lib/transit/hub-"+f+".json").then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(o&&o.h&&o.m){ HB[f]=o; redraw(); } }).catch(function(){}); }); }catch(e){} }
  function near(o,p){ var L=[]; for(var i=0;i<o.h.length;i++){ var d=hv(p,o.h[i]); if(L.length<3||d<L[2][1]){ L.push([i,d]); L.sort(function(x,y){ return x[1]-y[1]; }); if(L.length>3) L.pop(); } } return L; }
- function est(a,b){ var best=null; Object.keys(HB).forEach(function(f){ var o=HB[f], n=o.h.length, A=near(o,a), B=near(o,b); if(!A.length||!B.length||A[0][1]>1.2||B[0][1]>1.2) return;
+ var W={bcn:1,mad:0.6,prg:0.6,rom:0.5,vie:0.5}; /* 시작값 */
+ function est(a,b){ var best=null, bf=null; Object.keys(HB).forEach(function(f){ var o=HB[f], n=o.h.length, A=near(o,a), B=near(o,b); if(!A.length||!B.length||A[0][1]>1.2||B[0][1]>1.2) return;
    var v=wk(a,b); A.forEach(function(x){ B.forEach(function(y){ if(x[0]===y[0]) return; var t=x[1]*1.3/4.5*60+o.m[x[0]*n+y[0]]+y[1]*1.3/4.5*60; if(t<v) v=t; }); });
-   if(best===null||v<best) best=v; }); return best; }
+   if(best===null||v<best){ best=v; bf=f; } }); return best===null?null:{v:best,f:bf}; }
  if(typeof smLeg==="function"&&!smLeg.p732){ var o=smLeg; var f=function(a,b){ var r=o.apply(this,arguments); try{ if(!a||!b||!r||r.mode==="walk"||r.far||r.p730==="gtfs") return r;
      var pa=[+a[0],+a[1]], pb=[+b[0],+b[1]]; if(isNaN(pa[0])||isNaN(pb[0])) return r; var h=est(pa,pb); if(h===null) return r;
-     var base=13+hv(pa,pb)*1.3/16*60; return Object.assign({},r,{mode:"metro",min:Math.max(1,Math.round((h+base)/2)),p732:"hub"}); }catch(e){ return r; } }; f.p732=1; f.p730=o.p730; window.smLeg=f; }
- window.p732hub=function(a,b){ return est(a,b); };
+     var base=13+hv(pa,pb)*1.3/16*60, w=(W[h.f]!=null?W[h.f]:0.5); return Object.assign({},r,{mode:"metro",min:Math.max(1,Math.round(w*h.v+(1-w)*base)),p732:"hub"}); /* 12-18 명세 2: 도시별 섞는 비율 w */ }catch(e){ return r; } }; f.p732=1; f.p730=o.p730; window.smLeg=f; }
+ window.p732hub=function(a,b){ var e=est(a,b); return e?e.v:null; };
  setTimeout(need,700); setInterval(need,5000);
 })();</script><style id="p734css">:root:root:root #main .mo3leg>.l>svg.p734f{width:20px;height:20px;flex-shrink:0;display:inline-block;vertical-align:middle}</style>
 <script id="p734js">(function(){ var F='<svg class="p734f" viewBox="0 0 16 16" aria-hidden="true"><g transform="translate(4.9 10.2) rotate(-12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g><g transform="translate(11.1 5.9) rotate(12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g></svg>', t=0;
@@ -21137,28 +21138,48 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  function libLL(s,d){ try{ if(typeof LIB==="undefined"||!LIB.data||typeof plKey!=="function") return null; var k=plKey(s&&s.name); if(!k) return null; var city=S(d&&d.city), best=null, any=null;
    Object.keys(LIB.data).forEach(function(ck){ var P=(LIB.data[ck]&&LIB.data[ck].picks)||{}; Object.keys(P).forEach(function(c){ (P[c]||[]).forEach(function(p){ if(p&&Array.isArray(p.ll)&&p.ll.length>1&&plKey(p.name)===k){ if(!any) any=p.ll; if(!best&&c===city) best=p.ll; } }); }); });
    return best||any; }catch(_){ return null; } }
- function rng(o){ var l=Math.max(1,Math.round(o.lo!=null?o.lo:o.min)), h=Math.max(l,Math.round(o.hi!=null?o.hi:o.min)); if(h-l<2) return '약 '+fmt(o.min); if(h<60) return l+'~'+h+'분'; return fmt(l)+' ~ '+fmt(h); }
+ var TT={ /* 이동 시간 상수 표(시작 추정값, 검증 표본으로 조정) */
+  A:["런던","파리","로마","밀라노","바르셀로나","마드리드","나폴리","아테네","이스탄불","베를린","더블린","브뤼셀","리스본"],
+  C:["몬세라트","시체스","지로나","톨레도","세고비아","아빌라","쿠엥카","피사","시에나","산 지미냐노","루카","오르비에토","친퀘테레","포지타노","아말피","소렌토","카프리","티볼리","베르사유","지베르니","몽생미셸","에트르타","옹플뢰르","콜마르","에즈","생폴드방스","옥스퍼드","케임브리지","바스","코츠월드","윈저","스톤헨지","체스키 크룸로프","할슈타트","잘츠부르크","퓌센","로텐부르크","신트라","카스카이스","론다","미하스","네르하"],
+  CG:{A:[1.8,2.2],B:[1.5,1.8],C:[1.3,1.45]},
+  V0:[[1,21],[2,24],[4,28],[8,33],[15,42],[1e9,57]],
+  METRO:["런던","파리","로마","밀라노","바르셀로나","마드리드","나폴리","아테네","이스탄불","베를린","리스본","포르투","프라하","빈","비엔나","뮌헨","부다페스트","브뤼셀","암스테르담","코펜하겐","스톡홀름","헬싱키","오슬로","빌바오","세비야","발렌시아","말라가","리옹","마르세유","툴루즈","릴","함부르크","프랑크푸르트","뉘른베르크","로테르담","글래스고","바르샤바"],
+  PT:{M:[7,4,24],T:[6,6,16],S:[6,10,14]},
+  HILL:["리스본","포르투","제노바","에든버러","톨레도","시에나","그라나다","산토리니"] };
+ function cityKey(c){ return String(c||"").replace(/\s*\(.*$/,"").trim(); }
+ function cGrade(c){ c=cityKey(c); return TT.A.indexOf(c)>=0?"A":TT.C.indexOf(c)>=0?"C":"B"; }
+ function v0(h){ for(var i=0;i<TT.V0.length;i++) if(h<TT.V0[i][0]) return TT.V0[i][1]; return 57; }
+ function carD(h){ return h*Math.min(3,1.33+0.75/Math.max(h,0.05)); }
+ function depMin(I){ var o={min:null,sun:false,wk:true}; try{ var d=TRIP.days[I.di], s=d.stops[I.si]; var dt=String(d.date||""); if(/^\d{4}-\d\d-\d\d$/.test(dt)){ var w=new Date(dt+"T12:00:00").getDay(); o.sun=w===0; o.wk=w!==0&&w!==6; }
+   var c=document.getElementById("stop-"+I.di+"-"+I.si), li=c&&c.closest("li"), tk=li&&li.querySelector(":scope > .tmk"); var m=tk&&/(\d{1,2}):(\d{2})/.exec(tk.textContent); if(m){ o.min=(+m[1])*60+(+m[2])+(+s.durationMin||0); } }catch(_){} return o; }
+ function cong(g,D,Tff,tm){ var cd=TT.CG[g][0], cr=TT.CG[g][1], t=tm.min, c=cd; if(t!=null){ t=t%1440; if(t>=1320||t<390) c=1+(cd-1)*0.3; else if(tm.wk&&((t>=450&&t<=570)||(t>=990&&t<=1140))) c=cr; else if(!tm.wk) c=Math.max(1.1,cd*0.9); } else if(!tm.wk) c=Math.max(1.1,cd*0.9);
+   var vff=Tff>0?D/Tff*60:30; if(vff<=30) return c; if(vff>=70) return 1.1; return c+(1.1-c)*(vff-30)/40; }
+ function rng(o){ var m=Math.max(1,Math.round(o.min)); if(!o.est) return '약 '+fmt(m); var l=Math.max(1,Math.round(o.min*0.9)), h=Math.round(o.min*1.1); /* 12-18 695d91e8 범위 ±10% */ if(h-l<2) return '약 '+fmt(m); if(h<60) return l+'~'+h+'분'; return fmt(l)+' ~ '+fmt(h); }
  function opts(I){ try{ var d=TRIP.days[I.di], s=d.stops[I.si]; var rp=null; try{ rp=routePair(d,I.si); }catch(_){} var nx=rp&&rp.nx;
    if(!nx&&s&&s.imm){ for(var k=I.si+1;k<d.stops.length;k++){ var x=d.stops[k]; if(!x||x.off||x.kind==="band"||x.imm) continue; if(x.kind==="meal"&&!S(x.rname||x.q).trim()) continue; if(!S(x.q||x.name).trim()) continue; nx=x; break; } }
    if(!nx) return null;
    var A=stopLL(s)||gl(s)||libLL(s,d), B=stopLL(nx)||gl(nx)||libLL(nx,d), wy=""; if(typeof smLeg!=="function") return null;
    if((!A||!B)&&window.p747pos){ if(!A){ var pa=window.p747pos(s,I.di); if(pa){ A=pa.ll; wy=wy||pa.why; } } if(!B){ var pb=window.p747pos(nx,I.di); if(pb){ B=pb.ll; wy=wy||pb.why; } } } /* e47036bb */
    if(!A||!B) return {miss:[!A?S(s.name||s.q):"",!B?S(nx.name||nx.q):""].filter(Boolean)};
-   var r=smLeg(A,B), km0=hav(A,B)*1.2, rk=r.p730==="road"?r.km:r.road, km=(rk!=null)?Math.max(km0,rk*0.8):km0, wk=km/4.8*60, out=[]; /* 미리 계산한 도로 거리(lib/legs)가 있으면 그 0.8배(자동차 길→걷는 길)와 직선×1.2 중 큰 값 */ /* 12-18 027d5006: 구글 걷기 기준에 맞춰 도로 보정 1.2배·4.8km/h(예전 1.3배·4.5km/h) */
-   out.push({m:"walk",t:"도보",min:wk,lo:wk*0.85,hi:wk*1.15,km:km,note:""}); /* 12-18 현민 님 "계산식만 더 맞추기": 구글과 오차가 커서 범위로 보여 줌(입력은 가운데 값) */
-   var tr=(r.mode==="metro"||r.p730)?r.min:Math.round(5+Math.min(6,3+km)+km/18*60); /* 대기 5분+정류장까지 걷기+이동(예전 대기 13분 고정) */
-   out.push({m:"metro",t:"대중교통",min:tr,lo:tr*0.85,hi:tr*1.25,km:km,note:""});
-   var cr=r.car!=null?r.car*1.2:Math.max(3,2+(rk!=null?rk:hav(A,B)*(1.33+0.75/Math.max(0.3,hav(A,B))))/25*60); /* 도로 계산값(교통 미반영)×1.2, 없으면 직선×(1.33+0.75/직선km)을 시속 25km로 */
-   out.push({m:"taxi",t:"택시",min:cr,lo:cr*0.8,hi:cr*2.1,km:km,note:""}); /* 시내 정체로 구글 시간이 2배 가까운 구간이 있어 위쪽을 넓게 */
+   var r=smLeg(A,B), h=hav(A,B), rk=r.p730==="road"?r.km:r.road, cg=cGrade(d.city), tm=depMin(I), out=[]; /* 12-18 계산식 명세(rules/travel-time-formula-spec.md, 현민 님 승인) */
+   var km=rk!=null?Math.max(h*1.2,Math.min(rk*0.8,h*1.45)):h*1.2, wk=km/4.8*60*(TT.HILL.indexOf(cityKey(d.city))>=0?1.12:1);
+   out.push({m:"walk",t:"도보",min:wk,km:km,est:rk==null});
+   var trE=!(r.p730==="gtfs"), tr, trR=false; if(r.p730==="gtfs"||r.p732==="hub"||(r.mode==="metro"&&r.min!=null)){ tr=r.min; trR=true; } /* 12-18 695d91e8: 일정표 이동 줄과 같은 값을 가운데로 */ else { var ty=TT.METRO.indexOf(cityKey(d.city))>=0?"M":cg==="C"?"S":"T", P=TT.PT[ty], pd=h*1.3; tr=P[0]+P[1]+pd/P[2]*60+(ty==="M"&&pd>6?5:0); }
+   if(!trR){ if(tm.min!=null&&tm.min>=1200) tr+=cg==="C"?6:3; if(tm.sun) tr+=cg==="C"?5:2; }
+   out.push({m:"metro",t:"대중교통",min:tr,km:km,est:trE});
+   var D,Tff,cE=false; if(r.car!=null&&rk!=null){ D=rk; Tff=r.car; } else if(r.car!=null){ Tff=r.car; D=carD(h); } else { D=carD(h); Tff=D/v0(h)*60; cE=true; }
+   var cr=Math.max(3,Math.round(Tff*cong(cg,D,Tff,tm))), call=(s.imm||s.transit||s.arr||s.dep)?2:4;
+   out.push({m:"taxi",t:"택시",min:cr,km:km,est:cE,add:"+호출 "+call+"분"});
    out.wy=wy; out.rec=(r.mode==="walk")?"walk":"metro"; /* 12-17 0d9da1f7 추천 이동 방법 */
-   return out; }catch(x){ return null; } }
+   return out; }catch(x){ return null; } } window.p738opts=opts;
  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(!(n instanceof HTMLElement)) return;
    var f=n.matches&&n.matches("form.mo-dr")?n:(n.querySelector&&n.querySelector("form.mo-dr")); if(!f||f.dataset.p738) return; f.dataset.p738="1";
    var I=window.__p738leg; window.__p738leg=null; if(!I) return; var O=opts(I); if(!O) return;
+   try{ if(!O.miss){ var c0=document.getElementById("stop-"+I.di+"-"+I.si), li0=c0&&c0.closest("li"), lg=li0&&li0.querySelector(":scope > .mo3leg"); var tx=lg?lg.textContent.replace(/\s+/g," "):""; var mm=/(도보|대중교통)\s*(?:약\s*)?(?:(\d+)\s*시간\s*)?(?:(\d+)\s*분)?/.exec(tx); if(mm&&(mm[2]||mm[3])){ var nmin=(+(mm[2]||0))*60+(+(mm[3]||0)); O.forEach(function(o){ if(o.t===mm[1]&&nmin>0) o.min=nmin; }); } } }catch(_){} /* 12-18 695d91e8: 일정표 이동 줄에 보이는 시간과 창의 가운데 값을 같게 */
    if(O.miss){ var nb=document.createElement("div"); nb.className="p738o p738miss"; nb.innerHTML='<b>예상 이동시간<small>계산 못 함</small></b><p style="margin:2px 0 0;font-size:12px;line-height:1.5;color:var(--mo-sub,#6b6f5a)">'+O.miss.map(function(x){ return "<b>"+x.replace(/[&<>]/g,"")+"</b>"; }).join(", ")+'의 위치(좌표)가 없어서 거리를 못 재요. 장소 편집의 "지도 좌표"에 구글 지도 좌표를 붙여넣으면 나와요.</p>';
      var hh0=f.querySelector(".mo-drh"); (hh0||f.querySelector(".mo-drl2")).parentNode.insertBefore(nb,hh0||f.querySelector(".mo-drl2")); return; }
    var box=document.createElement("div"); box.className="p738o"; f.dataset.p747rec=O.rec||"";
-   var k0=O[0].km, kt=k0<1?Math.round(k0*1000)+"m":k0.toFixed(1)+"km"; box.innerHTML='<b>예상 이동시간<small>'+kt+(O.wy?' · '+O.wy+' 기준':'')+' · 눌러서 고르기</small></b>'+O.map(function(o,i){ return '<button type="button" data-i="'+i+'"><span>'+o.t+' <em>'+rng(o)+'</em></span></button>'; }).join("");
+   var k0=O[0].km, kt=k0<1?Math.round(k0*1000)+"m":k0.toFixed(1)+"km"; box.innerHTML='<b>예상 이동시간<small>'+kt+(O.wy?' · '+O.wy+' 기준':'')+' · 눌러서 고르기</small></b>'+O.map(function(o,i){ return '<button type="button" data-i="'+i+'"><span>'+o.t+' <em>'+rng(o)+(o.add?' <small style="font-weight:500;opacity:.7">'+o.add+'</small>':'')+'</em></span></button>'; }).join("");
    var hh=f.querySelector(".mo-drh"); (hh||f.querySelector(".mo-drl2")).parentNode.insertBefore(box,hh||f.querySelector(".mo-drl2"));
    box.addEventListener("click",function(e){ var b=e.target.closest("button[data-i]"); if(!b) return; e.preventDefault(); var o=O[+b.dataset.i];
      var mb=f.querySelector('.mo-drt[data-m="'+o.m+'"]'); if(mb) mb.click();
@@ -21229,9 +21250,9 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
 </style><script id="p742js">(function(){
  function S(x){ return String(x==null?"":x); }
  function has(x){ if(!x) return false; try{ if((typeof stopLL==="function"&&stopLL(x))||(typeof goLL==="function"&&goLL(x))) return true; }catch(_){}
-   if(S(x.q).trim()) return true; if(x.kind==="meal") return !!S(x.rname).trim(); return false; }
+   try{ if(typeof rfLL==="function"&&rfLL(x)) return true; }catch(_){} if(S(x.q).trim()||S(x.url).trim()) return true; if(x.kind==="meal") return !!S(x.rname).trim(); return false; } /* 12-18 827d0c7b: 좌표가 q가 아닌 url·picks에만 있는 카드도 입력된 것으로 */
  function fix(em){ if(em.dataset.p742) return; var li=em.closest("li.stop"); var c=li&&li.querySelector(":scope > .card"); var mm=c&&S(c.id).match(/^stop-(\d+)-(\d+)$/); if(!mm) return; em.dataset.p742="1";
-   try{ var d=TRIP.days[+mm[1]], s=d.stops[+mm[2]], rp=null; try{ rp=routePair(d,+mm[2]); }catch(_){} var nx=rp&&rp.nx;
+   try{ var d=TRIP.days[+mm[1]], s=d.stops[+mm[2]], rp=null; try{ rp=routePair(d,+mm[2]); }catch(_){} var nx=rp&&rp.nx; if(!nx){ for(var k=+mm[2]+1;k<d.stops.length;k++){ var y=d.stops[k]; if(!y||y.off||y.kind==="band") continue; nx=y; break; } }
      var a=has(s), b=has(nx); if(a&&b) return;
      em.textContent=(!a&&!b)?"이전·다음 장소 미입력":(!a?"이전 장소 미입력":"다음 장소 미입력"); }catch(_){} }
  function scan(){ document.querySelectorAll(".mo3legq:not([data-p742])").forEach(fix); }
@@ -21455,6 +21476,7 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  new MutationObserver(function(){ if(!tm) tm=setTimeout(scan,0); }).observe(document.body,{childList:true,subtree:true});
  scan();
 })();</script><style id="p747css">
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #main .mo3c .mo3b:has(.n2stk:active),:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #main .mo3c .mo3b:has(.n2stk:active) .p708t{scale:1!important;filter:none!important;transform:none!important;background:none!important} /* 12-18 6d7f30c3 스티커 누를 때 제목·안내 줄(.mo3b 버튼)까지 눌린 모양이 나던 것 */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #main li.stop.p750sw{position:relative}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #main li.stop.p750sw>.mo3c.p750new{position:absolute!important;left:0!important;right:0!important;top:0!important;visibility:hidden!important;pointer-events:none!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .mo-dr .mo-drin.p750r,:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root .mo-dr .mo-drin.p750r[hidden]{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)!important;gap:8px!important;align-items:center}
