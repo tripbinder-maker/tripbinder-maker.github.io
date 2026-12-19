@@ -106,7 +106,7 @@ function overLimit(env, ip, kind) {
 // ---------- 구글 월 무료 사용량 지키기 ----------
 // 구글의 월 무료 사용량(검색 5천, 자동완성 1만, 상세 5천, 평점·시간 포함 상세 1천, 사진 1천)의 90%까지만 쓰고 멈춰요.
 // 하루에는 한 달 평균의 3배까지만 쓰게 해서, 하루에 한 달치를 다 쓰는 일을 막아요.
-const FREE_CAP = { search: 4500, autocomplete: 9000, details: 4500, rich: 900, photo: 0, weather: 9000, route: 9000 }; // 사진은 구글 것을 쓰지 않고 직접 저장한 사진을 쓰기로 해서 기본 0(차단). 쓰려면 CAP_PHOTO 를 넣어요
+const FREE_CAP = { search: 4500, autocomplete: 9000, details: 4500, rich: 900, photo: 0, weather: 9000, route: 9000, pid: 100000 }; // pid = Text Search IDs Only(무료·무제한 SKU), 안전용 상한만 // 사진은 구글 것을 쓰지 않고 직접 저장한 사진을 쓰기로 해서 기본 0(차단). 쓰려면 CAP_PHOTO 를 넣어요
 const memUse = {};
 // 경로(Routes API)는 횟수 대신 "한 달 비용 한도"로 막아요(2026-12-12 현민 님: 월 5만원).
 //   한도 횟수 = 무료분(9,000, 무료 1만에서 여유 1천) + 5만원으로 살 수 있는 횟수(1천 건에 5달러, 1달러 = 1,450원 가정)
@@ -197,6 +197,23 @@ async function google(op, body, env) {
     const r = await gfetch(GBASE + "/places:searchText", key, "places.id,places.displayName,places.formattedAddress,places.location,places.types", req);
     if (!r.ok) return { status: 502, out: { error: gwhy(r) } };
     return { status: 200, out: { places: ((r.j && r.j.places) || []).map(p => ({ id: p.id, name: (p.displayName && p.displayName.text) || "", address: p.formattedAddress || "", ll: llOf(p), types: (p.types || []).slice(0, 4) })) } };
+  }
+  if (op === "pid") { // 12-19 카드에 구글 place_id만 붙이기: Text Search IDs Only(field mask places.id = 무료 SKU). 우리 좌표 주변 사각형으로 제한해서, 결과가 나오면 위치도 맞는 것. 구글 좌표·이름·주소는 받지 않아요
+    const list = Array.isArray(body.items) ? body.items.slice(0, 25) : [{ q: body.q, ll: body.ll, r: body.r }];
+    const out = [];
+    for (const it of list) {
+      const q = clip(it && it.q, 160), ll = it && it.ll;
+      if (!q || !Array.isArray(ll) || !isFinite(ll[0]) || !isFinite(ll[1]) || Math.abs(ll[0]) > 85 || Math.abs(ll[1]) > 180) { out.push({ pid: "", n: 0, error: "q·ll 필요" }); continue; }
+      const qe = await useQuota(env, "pid"); if (qe) { out.push({ pid: "", n: 0, error: qe }); break; }
+      const rm = Math.min(1000, Math.max(50, parseInt(it.r, 10) || 200)), lat = +ll[0], lng = +ll[1];
+      const dla = rm / 111320, dln = rm / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+      const req = { textQuery: q, maxResultCount: 2, locationRestriction: { rectangle: { low: { latitude: lat - dla, longitude: lng - dln }, high: { latitude: lat + dla, longitude: lng + dln } } } };
+      const r = await gfetch(GBASE + "/places:searchText", key, "places.id", req);
+      if (!r.ok) { out.push({ pid: "", n: 0, error: gwhy(r) }); if (r.status === 403 || r.status === 401 || r.status === 429) break; continue; }
+      const ps = (r.j && r.j.places) || [];
+      out.push({ pid: ps[0] ? String(ps[0].id || "") : "", n: ps.length });
+    }
+    return { status: 200, out: { items: out } };
   }
   if (op === "autocomplete") {
     const input = clip(body.input, 120); if (input.length < 2) return { status: 200, out: { items: [] } };
