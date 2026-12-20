@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Gowun+Batang:wght@400;700&family=Jua&family=Hi+Melody&family=Gaegu:wght@400;700&family=Poor+Story&family=Nanum+Gothic:wght@400;700;800&family=Gothic+A1:wght@400;500;700;800&family=Nanum+Myeongjo:wght@400;700&family=Sunflower:wght@300;500;700&display=swap" rel="stylesheet">
-<script src="config.js"></script><script id="p_d568">(function(){ try{
+<script src="config.js"></script>
+<script id="p_d568">(function(){ try{
   var h=String(location.hostname||""), inArt=/claude\.ai$|claudeusercontent\.com$|claude\.site$/.test(h)||!!(window.claude&&typeof window.claude.use==="function");
   if(!String(window.__AI_PROXY||"").trim()&&!inArt) window.__AI_PROXY="https://travel-guides.tripbinderhelp.workers.dev";
 }catch(e){} })();</script>
@@ -21765,6 +21766,7 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
 :is(#moHome,#p753a#p753b#p753c#p753d) .p753hero .p753strip{display:none!important}
 :is(#moHome,#p753a#p753b#p753c#p753d) .p753dd:has(.p753ddt)>small{display:none!important}
 :is(#moHome,#p753a#p753b#p753c#p753d) .p753hero:has(.p753ddt) .hm-open.p753w{margin-top:14px!important}
+:is(#moHome,#p753a#p753b#p753c#p753d) .p753hero:has(.p753dd .p691) .hm-open.p753w{margin-top:20px!important}
 .p753rpbg{position:fixed;inset:0;background:rgba(40,44,30,.42);z-index:200;display:flex;align-items:flex-end;justify-content:center}
 .p753rps{background:#fff;width:100%;max-width:520px;box-sizing:border-box;border-radius:20px 20px 0 0;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));max-height:86vh;overflow:auto;color:#3d4228;font-size:14px}
 .p753rps h3{margin:0 0 4px;font-size:17px}
@@ -22054,6 +22056,7 @@ function tmaLocal(q){ var t=String(q||"").trim(), o={intent:"",raw:t};
   if(/(얼마나|몇\s*분|걸려|멀어|머니|가는\s*데|가는\s*법)/.test(t)){ o.intent="howfar"; o.target=/숙소|호텔|집|민박/.test(t)?"stay":t.replace(/(까지|에서|얼마나|몇\s*분|걸려\??|멀어\??|가는\s*데|가는\s*법|여기서|지금)/g," ").trim(); return o; }
   if(/(내일|다음\s*날|모레)/.test(t)&&/(로|에|미뤄|옮겨|바꿔|가자|할래)/.test(t)){ o.intent="move"; o.target=t.replace(/(이거|이건|저거|내일|다음\s*날|모레|로|에|미뤄줘|미뤄|옮겨줘|옮겨|바꿔줘|바꿔|가자|할래|줘)/g," ").trim(); return o; }
   if(/(비\s*(가\s*)?(와|온|오|내)|실내|폭우|우산|소나기|너무\s*더워|너무\s*추워)/.test(t)){ o.intent="indoor"; return o; }
+  if(/(대안|대신|다른\s*(곳|데|장소)|갈\s*만한|가볼\s*만한)/.test(t)){ o.intent="alt"; o.target=t.replace(/(대안|일정|추천해\s*줘|추천|대신|다른\s*(곳|데|장소)|갈\s*만한|가볼\s*만한|곳|해\s*줘|줘|찾아)/g," ").trim(); return o; }
   if(/(다리|힘들|피곤|지쳐|쉬엄|여유|느긋|천천히|줄여|빡빡|쉬고|쉬자|무리)/.test(t)){ o.intent="relax"; return o; }
   if(/(좋았|별로|최고|감동|맛있었|맛없|기억|메모|기록|적어)/.test(t)){ o.intent="memo"; o.note=t; return o; }
   return o; }
@@ -22077,7 +22080,9 @@ async function tmaDo(o,c){ var it=o.intent;
     var h=tmaHere(c), st=tmaStay(c), sl=st&&rpLL(st,c.di); R.forEach(function(x){ x.cost=x.ll?((h?rpKm(h.ll,x.ll):0)+(sl?rpKm(x.ll,sl):0)):99; x.mustv=/필수|MUST/i.test(String(x.s.badge||"")+String(x.s.pri||"")); });
     var n=Math.max(1,Math.round(R.length/3)), cand=R.slice().sort(function(a,b){ return (a.mustv-b.mustv)||(b.cost-a.cost); }), pick=cand.slice(0,n); R.forEach(function(x){ x.on=pick.indexOf(x)>=0; x.why=x.ll?(h?"지금 위치에서 약 "+rpKm(h.ll,x.ll).toFixed(1)+"km":""):"위치 없음"; });
     tmaPick(c,"쉬엄쉬엄 바꾸기","오늘 남은 "+R.length+"곳 중 멀리 돌아가는 "+n+"곳을 빼 볼게요. 바꾸고 싶으면 체크를 고쳐 주세요.",R,"고른 곳 옮기기","N곳을 옮겼어요. 오늘은 여유 있게!"); return; }
-  if(it==="indoor"){ var R2=tmaRem(c); var od=R2.filter(function(x){ var t=String(x.s.name)+" "+String(x.s.tag||"")+" "+String(x.s.cat||""); return OUTD.test(t)&&!IND.test(t); }); if(!od.length){ soon(R2.length?"오늘 남은 곳은 대부분 실내예요. 그대로 다녀도 괜찮아요":"오늘 남은 장소가 없어요"); return; } od.forEach(function(x){ x.on=!x.fixed; x.why=x.fixed?"시각이 정해진 곳":"야외"; });
+  if(it==="indoor"){ altOpen(c,{indoor:true}); return; }
+  if(it==="alt"){ altOpen(c,{target:o.target?tmaFind(c,o.target):null}); return; }
+  if(it==="indoor_old"){ var R2=tmaRem(c); var od=R2.filter(function(x){ var t=String(x.s.name)+" "+String(x.s.tag||"")+" "+String(x.s.cat||""); return OUTD.test(t)&&!IND.test(t); }); if(!od.length){ soon(R2.length?"오늘 남은 곳은 대부분 실내예요. 그대로 다녀도 괜찮아요":"오늘 남은 장소가 없어요"); return; } od.forEach(function(x){ x.on=!x.fixed; x.why=x.fixed?"시각이 정해진 곳":"야외"; });
     tmaPick(c,"실내 위주로 바꾸기","남은 곳 중 야외로 보이는 "+od.length+"곳이에요. 이름으로 짐작한 것이라 틀릴 수 있어요.",od,"내일로 옮기기","야외 N곳을 옮겼어요. 실내 장소는 아래 '가까운 추천 장소'에서 더 찾을 수 있어요"); return; }
   if(it==="move"){ var f=tmaFind(c,o.target||""), R3=tmaRem(c); if(!f&&/이거|이건|다음/.test(o.raw||"")&&R3.length) f={s:R3[0].s}; if(!f||f.s.visited||f.s.kind!=="main"){ soon("어느 장소인지 못 찾았어요. 장소 이름을 넣어 다시 말해 주세요"); return; }
     tmaPick(c,"내일로 옮기기","이 장소를 옮길까요?",[{s:f.s,on:true,why:f.s.at||f.s.time?"시각이 정해진 곳이에요":""}],"옮기기","N곳을 옮겼어요"); return; }
@@ -22107,6 +22112,81 @@ function tmaOpen(pre){ var c=tmaDay(); if(!c){ soon("여행 중인 날에만 쓸
   var inp=bg.querySelector(".tmai"); setTimeout(function(){ try{ inp.focus(); }catch(_){} },60);
   bg.querySelector(".tmaf").addEventListener("submit",function(ev){ ev.preventDefault(); tmaRun(inp.value); });
   bg.addEventListener("click",function(ev){ var q=ev.target.closest("[data-tq]"); if(q){ inp.value=q.dataset.tq; tmaRun(q.dataset.tq); } }); }
+
+/* p754: 0층 대안 후보 고르기 (AI 없이 코드로). 설계 ai-3layer-design-2026-12-20.md 3절.
+   p753_tma.js 뒤에 붙어 p753 IIFE 안에서 돎(tmaDay·tmaHere·tmaSheet·tmaSave·soon·e·rpLL·rpKm 사용). */
+function altHM(m){ m=Math.round(m); var h=Math.floor(m/60)%24, n=m%60; return (h<10?"0":"")+h+":"+(n<10?"0":"")+n; }
+function altDur(t){ t=String(t||""); var m=/(\d+(?:\.\d+)?)\s*시간/.exec(t), n=/(\d+)\s*분/.exec(t); var v=0; if(m) v+=parseFloat(m[1])*60; if(n&&!(m&&t.indexOf(n[0])<t.indexOf(m[0]))) v+=+n[1]; return v>0?Math.round(v):60; }
+function altHrNorm(t,iso){ /* 앱 hrFor가 못 읽는 형식을 맞춰 줌(이 기능 안에서만): "3/21~6/20 …"·"10~6월 …"(괄호 없는 기간), "(11–3월)", 한 줄에 요일 묶음 여러 개, "매일", "·공휴일", "월 휴관 · 1/1…" */
+  var ML=[0,31,29,31,30,31,30,31,31,30,31,30,31], out=[], bare=[];
+  function mr(a,b){ return "("+(+a)+"/1~"+(+b)+"/"+ML[+b]+")"; }
+  String(t||"").split(/\n/).forEach(function(l){ l=l.trim(); if(!l) return;
+    l=l.replace(/[(（]\s*(\d{1,2})\s*[~\-–]\s*(\d{1,2})\s*월\s*[)）]/,function(_,a,b){ return mr(a,b); });
+    var pre="", m;
+    if((m=/^(?:동절기|하절기|성수기|비수기)?\s*([(（][^)）]*\d[^)）]*[)）])\s*/.exec(l))){ pre=m[1]; l=l.slice(m[0].length); }
+    else if((m=/^(\d{1,2}\/\d{1,2}\s*[~\-–]\s*\d{1,2}\/\d{1,2})\s+/.exec(l))){ pre="("+m[1]+")"; l=l.slice(m[0].length); }
+    else if((m=/^(\d{1,2})\s*[~\-–]\s*(\d{1,2})\s*월\s+/.exec(l))){ pre=mr(m[1],m[2]); l=l.slice(m[0].length); }
+    l=l.replace(/매일/g,"월~일").replace(/[·,]\s*공휴일/g,"");
+    if(/(휴관|휴무)/.test(l)&&!/\d{1,2}:\d{2}/.test(l)){ l=l.split(/\s+·\s+/).filter(function(x){ return /(휴관|휴무)/.test(x); }).join(" · "); out.push((pre?pre+" ":"")+(/^(휴무|휴관|정기)/.test(l)?"":"휴관 ")+l); return; }
+    if(!pre&&/^(하절기|동절기|성수기|비수기)\s/.test(l)){ bare.push(out.length); }
+    l.split(/,\s*(?=[월화수목금토일](?:요일)?\s*(?:[~\-–·]\s*[월화수목금토일]|\d))/).forEach(function(x){ out.push((pre?pre+" ":"")+x.trim()); }); });
+  if(bare.length&&iso&&typeof hrSeasonOk==="function"){ var inOther=out.some(function(x,n){ var m=/^[(（]([^)）]*\d[^)）]*)[)）]/.exec(x); return bare.indexOf(n)<0&&m&&/\d\/\d/.test(m[1])&&hrSeasonOk(m[1],iso); }); if(inOther) out=out.filter(function(_,n){ return bare.indexOf(n)<0; }); }
+  return out.join("\n"); }
+function altLast(t,iso,close){ /* "마지막 입장 16:30" 또는 "입장은 닫기 1시간/15분 전까지" → 그날 마지막 입장 시각(분) */
+  var out=null; String(t||"").split(/\n/).forEach(function(l){ var sm=/[(（]([^)）]*\d[^)）]*)[)）]/.exec(l); if(sm&&typeof hrSeasonOk==="function"&&!hrSeasonOk(sm[1],iso)) return; var m=/(마지막\s*입장|입장\s*마감|last\s*(?:entry|admission))[^\d]{0,6}(\d{1,2}):(\d{2})/i.exec(l); if(m){ var v=(+m[2])*60+(+m[3]); if(out==null||v<out) out=v; }
+    var r=/입장[^.·\n]{0,12}?(?:닫기|마감|폐관)\s*(\d+)\s*(시간|분)\s*전/.exec(l); if(r&&close!=null){ var w=close-(+r[1])*(r[2]==="시간"?60:1); if(out==null||w<out) out=w; } }); return out; }
+function altNow(c,ll){ try{ var tz=sunTZ(c.d.city||c.d.base||"",ll?+ll[1]:2); var p=new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date()).split(":"); return (+p[0])*60+(+p[1]); }catch(_){ var d=new Date(); return d.getHours()*60+d.getMinutes(); } }
+function altCity(c){ return String(c.d.base||c.d.city||"").split(/\s*(?:→|->)\s*/).pop().trim(); }
+function altUntil(c,now){ var u=null, who=""; (c.d.stops||[]).forEach(function(s){ if(!s||s.off||s.visited) return; var t=/^(\d{1,2}):(\d{2})/.exec(String(s.at||s.time||"")); if(!t) return; var v=(+t[1])*60+(+t[2]); if(v>now+30&&(u==null||v<u)){ u=v; who=s.name||""; } }); if(u==null){ u=Math.max(now+120,20*60); who="저녁"; } return {m:u,who:who}; }
+async function altCards(c){ var city=altCity(c); if(!city||typeof LIB==="undefined") return {city:city,list:[]};
+  try{ var ctry=typeof cityCountry==="function"?cityCountry(city):""; var nm=[ctry,city].filter(Boolean); if(typeof libEnsure==="function") await libEnsure(nm); }catch(_){}
+  var list=[], k=typeof cityKey==="function"?cityKey(city):city; Object.keys(LIB.data||{}).forEach(function(id){ var P=(LIB.data[id]&&LIB.data[id].picks)||{}; Object.keys(P).forEach(function(cn){ if(cn!==city&&!(typeof cityKey==="function"&&cityKey(cn)===k)) return; (P[cn]||[]).forEach(function(p){ if(p&&p.name) list.push(p); }); }); });
+  return {city:city,list:list}; }
+function altInTrip(){ var S={}; (TRIP.days||[]).forEach(function(d){ (d.stops||[]).forEach(function(s){ if(s&&s.name) S[plKey(s.name)]=1; }); }); return S; }
+/* opt: {indoor:bool, target:{s,i}|null} → {rows, drop:{far,trip,io,hours,closed,time}, here, now, until} */
+async function altFind(c,opt){ opt=opt||{}; var here=tmaHere(c), now=opt.now!=null?opt.now:altNow(c,here&&here.ll), U=altUntil(c,now), C=await altCards(c), inT=altInTrip();
+  var drop={far:0,trip:0,io:0,hours:0,closed:0,time:0}, rows=[];
+  C.list.forEach(function(p){ var x=p.x||{};
+    if(p.far||x.far){ drop.far++; return; }
+    if(inT[plKey(p.name)]){ drop.trip++; return; }
+    var io=p.io||x.io||""; if(opt.indoor&&io!=="in"&&io!=="mix"){ drop.io++; return; }
+    if(!Array.isArray(p.ll)||!here){ drop.hours++; return; }
+    var ht=p.hours||x.hours||""; var H=ht?hrFor(altHrNorm(ht,c.d.date),c.d.date):null; if(!H||(!H.r&&!H.closed)){ drop.hours++; return; } if(H.closed){ drop.closed++; return; }
+    var L=smLeg(here.ll,p.ll), mv=Math.max(1,L.min||0), arr=now+mv, need=altDur(p.dur||x.dur), see=Math.min(60,need);
+    var R=H.r.map(function(r){ return r[1]<=r[0]?[r[0],r[1]+1440]:r; }).sort(function(a,b){ return a[0]-b[0]; });
+    var ok=null;
+    R.some(function(r){ var st=Math.max(arr,r[0]), close=r[1], last=altLast(ht,c.d.date,close), lim=last!=null&&last>r[0]&&last<close?last:close; if(st+see<=close&&st<=lim&&st+see<=U.m){ ok={st:st,close:close,lim:lim,full:Math.min(close,U.m)-st>=need}; return true; } return false; });
+    if(!ok){ drop.time++; return; }
+    var rsv=String(p.rsv||x.rsv||""), pri=+(p.pri||x.pri||0), score=mv+(ok.st-arr);
+    if(/필수/.test(rsv)) score+=25; else if(/권장/.test(rsv)) score+=8; if(pri===1) score-=10; if(ok.full) score-=10;
+    rows.push({p:p,io:io,mv:mv,mode:L.mode,st:ok.st,close:ok.close,lim:ok.lim,need:need,full:ok.full,rsv:rsv,score:score});
+  });
+  rows.sort(function(a,b){ return a.score-b.score; });
+  return {rows:rows,drop:drop,here:here,now:now,until:U,city:C.city,n:C.list.length}; }
+function altLine(r,U){ var a=[(r.mode==="walk"?"걸어서":"대중교통")+" 약 "+r.mv+"분"];
+  a.push(altHM(r.st)+" 도착 · "+(r.lim<r.close?"마지막 입장 "+altHM(r.lim):altHM(r.close)+" 마감"));
+  a.push(r.full?"권장 "+(r.need>=60?(r.need/60).toFixed(r.need%60?1:0).replace(/\.0$/,"")+"시간":r.need+"분")+" 다 볼 수 있어요":"권장 시간보다 짧게 보게 돼요");
+  if(/필수/.test(r.rsv)) a.push("예약 필수"); else if(/권장/.test(r.rsv)) a.push("예약 권장");
+  return a.join(" · "); }
+function altInsert(c,r,target){ var S=c.d.stops, o=n2RecStop(r.p); o.io=r.io||o.io; o.altFrom="p754";
+  if(target&&S.indexOf(target.s)>=0){ var k=S.indexOf(target.s); S.splice(k,0,o); tmaMoveTo(c,[{s:target.s}]); }
+  else { var at=S.length; for(var q=0;q<S.length;q++){ var s=S[q]; if(s&&s.kind==="main"&&!s.off&&!s.visited){ at=q; break; } if(s&&s.kind==="stay"&&q>0){ at=Math.min(at,q); } } S.splice(at,0,o); }
+  tmaSave(); }
+async function altOpen(c,opt){ opt=opt||{}; var bg=tmaSheet(opt.indoor?"실내 대안 찾기":"대안 장소 찾기",'<p class="tmas" role="status">후보를 고르는 중…</p>','<button type="button" data-rp="x">닫기</button>');
+  var res; try{ res=await altFind(c,opt); }catch(err){ res=null; } var st=bg.querySelector(".tmas"); if(!document.body.contains(bg)) return;
+  if(!res||!res.here){ st.textContent=res&&!res.here?"지금 위치나 방문한 장소를 알 수 없어서 거리 계산을 못 했어요. 다녀온 장소를 체크하면 다시 찾아 드려요.":"후보를 고르지 못했어요."; return; }
+  var R=res.rows.slice(0,5), D=res.drop;
+  var head=res.here.n+"에서 출발 · 지금 "+altHM(res.now)+" · "+(res.until.who==="저녁"?altHM(res.until.m)+"까지":res.until.who+"("+altHM(res.until.m)+") 전까지");
+  var why=[]; if(D.closed) why.push("오늘 휴무 "+D.closed); if(D.time) why.push("시간 안 맞음 "+D.time); if(D.hours) why.push("운영시간 못 읽음 "+D.hours); if(opt.indoor&&D.io) why.push("야외 "+D.io);
+  var tg=opt.target, outs=[]; if(!tg){ tmaRem(c).forEach(function(x){ var t=String(x.s.name)+" "+String(x.s.tag||""); var io=x.s.io||""; if(!x.fixed&&(io==="out"||(!io&&OUTD.test(t)&&!IND.test(t)))) outs.push(x); }); }
+  var sel='<select class="altsel" aria-label="넣을 자리"><option value="-1">'+(tg?e(tg.s.name)+" 대신 (원래 장소는 다음 날로)":"다음 장소 앞에 추가")+'</option>'+(tg?'<option value="-2">다음 장소 앞에 추가</option>':outs.map(function(x,k){ return '<option value="'+k+'">'+e(x.s.name)+' 대신 (다음 날로)</option>'; }).join(""))+'</select>';
+  st.textContent=R.length?"":"지금 조건에 맞는 카드가 없어요."+(why.length?" ("+why.join(" · ")+")":"");
+  var html='<p class="p753rpn">'+e(head)+'</p>'+(R.length?'<label class="altwh">넣을 자리 '+sel+'</label><div class="altl">'+R.map(function(r,k){ return '<div class="altr"><b>'+e(r.p.name)+(r.io==="mix"?' <small>일부 실내</small>':'')+'</b><small>'+e(altLine(r,res.until))+'</small><button type="button" class="ok" data-alt="'+k+'">일정에 넣기</button></div>'; }).join("")+'</div>':'')+'<p class="p753rpk">카드의 운영시간·이동 시간 추정으로 고른 후보예요. 출발 전에 공식 정보를 한 번 더 확인해 주세요.'+(why.length?" 제외: "+e(why.join(" · ")):"")+'</p>';
+  st.insertAdjacentHTML("afterend",html);
+  bg.addEventListener("click",function(ev){ var b=ev.target.closest("[data-alt]"); if(!b) return; var r=R[+b.dataset.alt], v=+(bg.querySelector(".altsel")||{value:-1}).value, target=null;
+    if(tg) target=v===-1?tg:null; else if(v>=0) target=outs[v];
+    altInsert(c,r,target); tmaClose(); try{ renderHome(); }catch(_){} soon(r.p.name+"을(를) 오늘 일정에 넣었어요"+(target?" · "+target.s.name+"은(는) 다음 날로 옮겼어요":"")); }); }
+(function(){ try{ if(document.getElementById("p754css")) return; var st=document.createElement("style"); st.id="p754css"; st.textContent=".altl{display:flex;flex-direction:column;gap:8px;margin:8px 0}.altr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--card,#fff);border:1px solid rgba(0,0,0,.08)}.altr b{grid-column:1;font-size:14.5px}.altr b small{font-weight:500;color:#6b7a3a;font-size:11.5px}.altr>small{grid-column:1;color:#666;font-size:12px;line-height:1.4}.altr button{grid-column:2;grid-row:1/3;white-space:nowrap;font-size:12.5px;padding:7px 10px}.altwh{display:flex;gap:6px;align-items:center;font-size:12.5px;color:#555;margin:6px 0}.altsel{flex:1;min-width:0;font-size:13px;padding:6px}"; document.head.appendChild(st); }catch(_){} })();
 
 function hmD(){ /* 앱 안쪽 hmData()와 같은 계산(밖에서 안 보여서 복사) */ var D=(TRIP&&TRIP.days)||[], has=!!TRIP&&TRIP.start!==true&&D.length>0;
   var ds=D.map(function(d){ return d.date; }).filter(Boolean).sort(), sd=hd(ds[0]), ed=hd(ds[ds.length-1]), cities=[];
