@@ -22466,6 +22466,34 @@ var css=R+" "+B+" > li.p758ride{list-style:none;background:#eaf2fc;border-radius
 var st=document.createElement("style"); st.textContent=css; try{ document.head.appendChild(st); }catch(_){}
 })();
 
+/* p758 일차 바꾸기(코멘트 91933b24): 같은 도시의 하루와 "도시 이동 일차"(그 도시 마지막 날 + 다음 도시 도착 날 묶음)를 서로 바꾸면,
+   이동 묶음 전체가 앞으로 와서 다음 도시가 둘로 갈라지던 문제 → 그 도시 안의 순서만 바꾸고 도시 이동은 그 도시의 마지막 날에 남긴다 */
+(function(){
+function hook(){ if(typeof moveDayGroup!=="function"||moveDayGroup.__p758) return; var o=moveDayGroup;
+  var w=function(from,to,before){ try{ var D=TRIP.days, gs=grpStart(from), ge=grpEnd(gs), ts=grpStart(to), te=grpEnd(ts);
+      var ck=function(i){ try{ return cityKey(bcity(D[i])); }catch(_){ return String((D[i]||{}).city||""); } };
+      var isTr=function(a,e){ return e>a&&D[a]&&(D[a].stops||[]).some(function(s){ return s&&s.dep; })&&ck(a+1)!==ck(a); };
+      var S=-1,T=-1;
+      if(isTr(gs,ge)&&ts===te&&ts===gs-1&&before&&!D[ts].alt&&!D[gs].alt) { S=ts; T=gs; }
+      else if(isTr(ts,te)&&gs===ge&&gs===ts-1&&!before&&!D[gs].alt&&!D[ts].alt) { S=gs; T=ts; }
+      if(S>=0&&ck(S)===ck(T)){ var sd=D[S], td=D[T]; var keep=function(x){ return x&&(x.dep||x.kind==="stay"); };
+        /* 날짜·탭·도시·이동 묶음은 자리에 두고 내용(장소·제목·동선)만 맞바꾼다. 숙소 카드와 도시 이동 카드는 그 자리에 남는다 */
+        var swapList=function(A,B){ var ia=A.stops.map(function(x,k){ return keep(x)?-1:k; }).filter(function(k){ return k>=0; }), ib=B.stops.map(function(x,k){ return keep(x)?-1:k; }).filter(function(k){ return k>=0; });
+          var ca=ia.map(function(k){ return A.stops[k]; }), cb=ib.map(function(k){ return B.stops[k]; });
+          var na=A.stops.filter(keep), nb=B.stops.filter(keep);
+          var put=function(arr,items){ var st=arr.filter(function(x){ return x.kind==="stay"; }), dp=arr.filter(function(x){ return x.dep; }); var head=[],tail=[]; st.forEach(function(x,k){ if(k===0&&st.length>1) head.push(x); else if(st.length===1&&k===0&&arr.indexOf(x)===0) head.push(x); else tail.push(x); }); return head.concat(items).concat(tail).concat(dp); };
+          A.stops=put(A.stops,cb); B.stops=put(B.stops,ca); };
+        swapList(sd,td);
+        var mv=/\s*·\s*[^·]*(으로|로) 이동\s*$/; var t1=String(sd.title||""), t2=String(td.title||""), suf=(t2.match(mv)||[""])[0]; if(suf) t2=t2.replace(mv,"");
+        sd.title=t2; td.title=t1.replace(mv,"")+suf; if(!sd.title) delete sd.title;
+        ["routeMode","route","theme","memo","note"].forEach(function(k){ var x=sd[k], y=td[k]; if(y===undefined) delete sd[k]; else sd[k]=y; if(x===undefined) delete td[k]; else td[k]=x; });
+        try{ fixBranches(); }catch(_){} try{ renumberTabs(); }catch(_){}
+        return S; } }catch(e){ try{ console.warn("p758 move",e); }catch(_){} }
+    return o.apply(this,arguments); };
+  w.__p758=1; moveDayGroup=w; try{ window.moveDayGroup=w; }catch(_){} }
+setTimeout(hook,0);
+})();
+
 function hmD(){ /* 앱 안쪽 hmData()와 같은 계산(밖에서 안 보여서 복사) */ var D=(TRIP&&TRIP.days)||[], has=!!TRIP&&TRIP.start!==true&&D.length>0;
   var ds=D.map(function(d){ return d.date; }).filter(Boolean).sort(), sd=hd(ds[0]), ed=hd(ds[ds.length-1]), cities=[];
   D.forEach(function(d){ var c=(d.city||"").trim(); if(c&&cities.indexOf(c)<0) cities.push(c); });
