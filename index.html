@@ -22454,6 +22454,18 @@ setTimeout(scan,0);
 var R2=":root".repeat(44); var cs=document.createElement("style"); cs.textContent=R2+" .mo3gh .p758car{border-color:#c4d0e6!important;background:#fff}"+R2+" .mo3gh .p758car:not(.none){border-style:solid!important}"+R2+" .mo3gh .p758car svg{width:20px;height:20px;flex:none}"+R2+" .mo3gh .p758car .mt b{color:#2f4a72!important}"+R2+" .mo3gh .p758car .mt b,"+R2+" .mo3gh .p758car .mt small{white-space:normal!important;overflow-wrap:anywhere}"+R2+" .mo3gh .p758tip{flex:0 0 100%;order:10;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;margin-top:4px;padding:10px 12px;border-radius:12px;background:#fff;border:1px solid #c4d0e6;font-size:12.5px;line-height:1.5;color:#3d4a5c}"+R2+" .mo3gh .p758tip>b{font-size:13px;color:#2f4a72}"+R2+" .mo3gh .p758tip span b{color:#2f4a72;margin-right:4px}"+R2+" .mo3gh .p758tip small{font-size:11px;color:#7a8698}"+R2+" .p758f .mbox{display:block;margin:0 0 12px}"+R2+" .p758f .mlab{display:block;font-size:13px;font-weight:700;margin:0 0 6px}"+R2+" .p758f input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #d9d7cb;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff}"; try{ document.head.appendChild(cs); }catch(_){}
 })();
 
+(function(){
+var R=":root".repeat(130), B="#main #tl";
+function run(){ var tl=document.getElementById("tl"); if(!tl) return; var f=tl.querySelector(":scope > li.stop.mo3grp.gcar.gfirst"); if(!f) return;
+  var rd=tl.previousElementSibling; while(rd&&!(rd.classList&&rd.classList.contains("mo3ride"))) rd=rd.previousElementSibling&&rd.previousElementSibling.id!=="tl"?rd.previousElementSibling:null;
+  if(rd&&rd.classList.contains("gcar")&&!tl.querySelector(":scope > li.p758ride")){ var li=document.createElement("li"); li.className="p758ride"; li.appendChild(rd); tl.insertBefore(li,f); f.classList.add("p758mid"); }
+  var l=tl.querySelector(":scope > li.stop.mo3grp.gcar.glast"); if(l&&!l.classList.contains("p758mid2")){ var n=l.nextElementSibling, run=[]; for(var i=0;i<3&&n;i++,n=n.nextElementSibling){ if(!n.classList.contains("stop")) break; run.push(n); if(n.classList.contains("nt-move")&&/돌아오는 길/.test(n.textContent)&&/렌터카/.test(n.textContent)){ run.forEach(function(x){ x.classList.add("p758ext"); }); run[run.length-1].classList.add("p758end"); l.classList.add("p758mid2"); break; } if(!n.classList.contains("nt-meal")) break; } } }
+try{ new MutationObserver(function(){ run(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
+setTimeout(run,0);
+var css=R+" "+B+" > li.p758ride{list-style:none;background:#eaf2fc;border-radius:18px 18px 0 0;padding:6px 6px 0;margin:6px 0 0;box-sizing:border-box}"+R+" "+B+" > li.p758ride > .mo3ride{margin:0!important}"+R+" "+B+" > li.stop.mo3grp.gcar.gfirst.p758mid{border-radius:0!important;margin-top:0!important}"+R+" "+B+" > li.stop.mo3grp.gcar.glast.p758mid2{border-radius:0!important;margin-bottom:0!important;padding-bottom:0!important}"+R+" "+B+" > li.stop.p758ext{background:#eaf2fc!important;margin-top:0!important;margin-bottom:0!important;padding:6px 6px 0!important;border-radius:0!important;box-sizing:border-box}"+R+" "+B+" > li.stop.p758ext.p758end{border-radius:0 0 18px 18px!important;padding-bottom:6px!important;margin-bottom:6px!important}";
+var st=document.createElement("style"); st.textContent=css; try{ document.head.appendChild(st); }catch(_){}
+})();
+
 function hmD(){ /* 앱 안쪽 hmData()와 같은 계산(밖에서 안 보여서 복사) */ var D=(TRIP&&TRIP.days)||[], has=!!TRIP&&TRIP.start!==true&&D.length>0;
   var ds=D.map(function(d){ return d.date; }).filter(Boolean).sort(), sd=hd(ds[0]), ed=hd(ds[ds.length-1]), cities=[];
   D.forEach(function(d){ var c=(d.city||"").trim(); if(c&&cities.indexOf(c)<0) cities.push(c); });
