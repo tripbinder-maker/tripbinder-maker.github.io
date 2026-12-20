@@ -22192,8 +22192,8 @@ async function altOpen(c,opt){ opt=opt||{}; var bg=tmaSheet(opt.indoor?"실내 �
    AI는 문장만 쓰고, 사실(운영시간·요금)은 아래 카드 자료에서만. 일정 바꾸기는 ACTION 줄 → 버튼으로 사용자가 확인 후 반영. 숙소·식당 추천 안 함. */
 var CH={busy:false,ab:null,skipPref:false};
 function chKey(){ try{ if(CH.forceNew||!TRIP||TRIP.start===true||!(TRIP.days||[]).length) return "p755|new"; var d=(TRIP.days[0]||{}).date||""; return "p755|"+String(TRIP.title||"").slice(0,30)+"|"+d; }catch(_){ return "p755|new"; } }
-function chLoad(){ try{ var v=JSON.parse(localStorage.getItem(chKey())||"[]"); return Array.isArray(v)?v.slice(-20):[]; }catch(_){ return []; } }
-function chSave(L){ try{ localStorage.setItem(chKey(),JSON.stringify(L.slice(-20))); }catch(_){} }
+function chLoad(){ try{ var v=JSON.parse(localStorage.getItem(chKey())||"[]"); return Array.isArray(v)?v.slice(-40):[]; }catch(_){ return []; } }
+function chSave(L){ try{ localStorage.setItem(chKey(),JSON.stringify(L.slice(-40))); }catch(_){} }
 function chHas(){ if(CH.forceNew) return false; try{ return !!TRIP&&TRIP.start!==true&&(TRIP.days||[]).length>0&&(TRIP.days||[]).some(function(d){ return d&&(d.city||(d.stops||[]).length); }); }catch(_){ return false; } }
 function chCities(){ var c=[]; (TRIP.days||[]).forEach(function(d){ var x=String(d.base||d.city||"").split(/\s*(?:→|->)\s*/).pop().trim(); if(x&&c.indexOf(x)<0) c.push(x); }); return c; }
 function chToday(){ var t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
@@ -22265,7 +22265,7 @@ function chClose(){ try{ if(CH.ab) CH.ab.abort(); }catch(_){} var o=document.que
 function chSend(bx,q,direct){ q=String(q||"").trim().slice(0,300); if(!q||CH.busy) return; var L=chLoad();
   if(!direct&&L.some(function(m){ return m.pq&&!m.done; })){ chAnswer(bx,[q]); return; }
   L.push({r:"u",t:q});
-  if(!direct&&!chHas()&&!L.some(function(m){ return m.pq; })){ CH.skip0=chSkipFor(q); chPrefSave({}); chNextQ(bx,L,"좋아요! 딱 맞는 일정을 짜 드리려고 몇 가지만 여쭤볼게요. "); return; }
+  if(!direct&&!chHas()&&!L.some(function(m){ return m.r==="a"; })){ CH.skip0=chSkipFor(q); chPrefSave({}); chNextQ(bx,L,"좋아요! 딱 맞는 일정을 짜 드리려고 몇 가지만 여쭤볼게요. "); return; }
   chSave(L); chRender(bx,L); chRun(bx,q,true); }
 async function chRun(bx,q,last){ var L=chLoad(); var st=bx.querySelector(".p755s"); CH.busy=true; st.textContent="생각하는 중…";
   var sm=null; try{ sm=await aiSampleGet(); }catch(_){} if(!sm){ CH.busy=false; st.textContent="이 화면에서는 AI를 쓸 수 없어요."; return; }
