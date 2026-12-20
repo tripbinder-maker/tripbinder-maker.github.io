@@ -22260,6 +22260,7 @@ async function chPrompt(hist,q){ var has=chHas(), now=chToday(), ctx="", cards={
   var pf=chPrefTxt();
   var rule="당신은 여행 앱 '트립바인더'의 여행 도우미예요. 친근한 한국어 존댓말로, 350자 안으로 답하세요(짧은 목록 가능, 마크다운 표·제목 금지).\n"+
     "말투 규칙(중요):\n- '확인되지 않았어요', '공식 사이트에서 확인', '구글 지도에서 찾아보세요' 같은 면책·안내 문장은 쓰지 마세요. 앱 화면에 이미 안내가 있어요.\n"+
+    "- 카드 자료에 없는 일반 정보(교통편·날씨·팁 등)는 본문과 섞지 말고, 본문 뒤 새 줄에 '일반:'으로 시작해 짧게 따로 쓰세요. 일반 정보가 없으면 쓰지 마세요.\n"+
     "- 운영시간·요금·휴무는 아래 카드 자료에 있을 때만 말하고, 없으면 그 항목은 말하지 마세요. 숫자를 지어내지 마세요. 걸음·거리·이동 시간 숫자도 쓰지 마세요(앱이 계산해요).\n"+
     "- 장소를 추천할 땐 카드 자료에 있는 곳만 고르세요.\n- 항공권 가격·날씨 예보 같은 실시간 정보는 사용자가 직접 물을 때만 '실시간 가격은 앱에서 볼 수 없어요' 한 문장으로 짧게 말하고, 바로 쓸모 있는 조언(언제 예약하면 좋은지 등)으로 넘어가세요.\n"+
     "- 숙소·식당은 사용자가 물을 때만 답하고, 특정 가게 이름은 추천하지 말고 '일정의 숙소·식사 칸에서 직접 고를 수 있어요'라고 한 문장만 쓰세요.\n"+
@@ -22272,7 +22273,7 @@ async function chPrompt(hist,q){ var has=chHas(), now=chToday(), ctx="", cards={
     "오늘 날짜: "+now+"\n[한국 공휴일·연휴 2027(정부 월력요항 기사 기준)] 신정 1/1(금) · 설 연휴 2/6(토)~2/9(화, 대체공휴일 포함) · 삼일절 3/1(월) · 추석 연휴 9/14(화)~9/16(목) · 주말 붙은 연휴 8/14~16, 10/2~4, 10/9~11, 12/25~27\n"+
     (pf?"[사용자 취향] "+pf+"\n":"")+"\n"+ctx+"\n\n[지난 대화]\n"+hist.slice(-6).map(function(m){ return (m.r==="u"?"사용자: ":"도우미: ")+String(m.t).slice(0,600); }).join("\n")+"\n\n사용자: "+q+"\n도우미:";
   return {p:rule,mode:mode,names:cards.names}; }
-function chParse(t){ t=String(t||"").trim(); var act=null, m=/\n?\s*ACTION\s*(\{[\s\S]*\})\s*$/.exec(t); if(m){ try{ act=JSON.parse(m[1]); }catch(_){ act=null; } t=t.slice(0,m.index).trim(); } t=t.replace(/^도우미:\s*/,""); return {t:t,act:act}; }
+function chParse(t){ t=String(t||"").trim(); var act=null, m=/\n?\s*ACTION\s*(\{[\s\S]*\})\s*$/.exec(t); if(m){ try{ act=JSON.parse(m[1]); }catch(_){ act=null; } t=t.slice(0,m.index).trim(); } t=t.replace(/^도우미:\s*/,""); var g="", gm=/(?:^|\n)\s*\**일반\**\s*[:：]\s*([\s\S]*)$/.exec(t); if(gm){ g=gm[1].trim(); t=t.slice(0,gm.index).trim(); } return {t:t,act:act,g:g}; }
 function chEsc(s){ return e(s).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
 function chActHtml(a,names){ if(!a) return ""; var h="";
   if(Array.isArray(a.add)){ a.add.slice(0,4).forEach(function(x,k){ var d=+x.day, ok=x&&x.name&&names&&names[x.name]&&TRIP.days[d-1]; if(ok) h+='<button type="button" class="p755act" data-ca="add" data-day="'+d+'" data-nm="'+e(x.name)+'">'+e(x.name)+' → '+d+'일차에 넣기</button>'; }); }
@@ -22294,7 +22295,7 @@ function chFQAns(k){ var D=(TRIP&&TRIP.days)||[], t="";
 function chFQ(bx,k){ if(CH.busy) return; var Q=CHFQ.filter(function(x){ return x[0]===k; })[0]; if(!Q) return; var L=chLoad(); var a=chFQAns(k);
   if(a){ L.push({r:"u",t:Q[1],fq:k}); L.push({r:"a",t:a,fq:k}); chSave(L); chRender(bx,L); return; }
   L.push({r:"u",t:Q[1],fq:k}); chSave(L); chRender(bx,L); chRun(bx,Q[1],true); }
-function chRender(bx,L){ var box=bx.querySelector(".p755l"), pend=L.some(function(m){ return m.pq&&!m.done; }); bx.classList.toggle("p755pfm",pend); box.innerHTML=L.map(function(m,k){ return '<div class="p755m '+(m.r==="u"?"u":"a")+(m.pq&&!m.done?' pfw':'')+'">'+chEsc(m.t)+(m.pq&&!m.done?chQHtml(m.pq):"")+(m.r==="a"&&!m.pq?chActHtml(m.a,m.n):"")+(m.dr&&k===L.length-1?'<div class="p755acts p755dr"><button type="button" class="p753q" data-cq="①로 만들어 주세요">①로 할게요</button><button type="button" class="p753q" data-cq="②로 만들어 주세요">②로 할게요</button><button type="button" class="p753q" data-cq="조금 바꾸고 싶어요">조금 바꾸고 싶어요</button></div>':"")+'</div>'; }).join("")||'<p class="p755e">'+(chHas()?"내 일정과 장소 카드 자료를 보고 답해요.":"어디로 떠나고 싶은지 편하게 말해 주세요.")+'</p>'+(function(){ try{ return localStorage.getItem(chKey()+"|prev")?'<button type="button" class="p755pskip" data-c="prev">이전 대화 이어 보기</button>':""; }catch(_){ return ""; } })(); if(!pend&&!CH.busy) box.insertAdjacentHTML("beforeend",chFQHtml(L)); box.scrollTop=box.scrollHeight; }
+function chRender(bx,L){ var box=bx.querySelector(".p755l"), pend=L.some(function(m){ return m.pq&&!m.done; }); bx.classList.toggle("p755pfm",pend); box.innerHTML=L.map(function(m,k){ return '<div class="p755m '+(m.r==="u"?"u":"a")+(m.pq&&!m.done?' pfw':'')+'">'+chEsc(m.t)+(m.g?'<div class="p755gen"><span>카드에 없는 일반 정보</span>'+chEsc(m.g)+'</div>':"")+(m.lim?chLimHtml(m):"")+(m.pq&&!m.done?chQHtml(m.pq):"")+(m.r==="a"&&!m.pq?chActHtml(m.a,m.n):"")+(m.dr&&k===L.length-1?'<div class="p755acts p755dr"><button type="button" class="p753q" data-cq="①로 만들어 주세요">①로 할게요</button><button type="button" class="p753q" data-cq="②로 만들어 주세요">②로 할게요</button><button type="button" class="p753q" data-cq="조금 바꾸고 싶어요">조금 바꾸고 싶어요</button></div>':"")+'</div>'; }).join("")||'<p class="p755e">'+(chHas()?"내 일정과 장소 카드 자료를 보고 답해요.":"어디로 떠나고 싶은지 편하게 말해 주세요.")+'</p>'+(function(){ try{ return localStorage.getItem(chKey()+"|prev")?'<button type="button" class="p755pskip" data-c="prev">이전 대화 이어 보기</button>':""; }catch(_){ return ""; } })(); if(!pend&&!CH.busy) box.insertAdjacentHTML("beforeend",chFQHtml(L)); box.scrollTop=box.scrollHeight; }
 function chClose(){ try{ if(CH.ab) CH.ab.abort(); }catch(_){} var o=document.querySelector(".p755bg"); if(o) o.parentNode.removeChild(o); CH.busy=false; }
 function chSend(bx,q,direct){ q=String(q||"").trim().slice(0,300); if(!q||CH.busy) return; var L=chLoad();
   var pq=L.filter(function(m){ return m.pq&&!m.done; })[0];
@@ -22303,13 +22304,16 @@ function chSend(bx,q,direct){ q=String(q||"").trim().slice(0,300); if(!q||CH.bus
   if(!direct&&!chHas()&&!L.some(function(m){ return m.r==="a"; })){ CH.skip0=chSkipFor(q); chPrefSave(/처음|첫 유럽|첫 여행/.test(q)?{first:"처음이에요"}:{}); chNextQ(bx,L,"좋아요! 딱 맞는 일정을 짜 드리려고 몇 가지만 여쭤볼게요. "); return; }
   chSave(L); chRender(bx,L); chRun(bx,q,true); }
 async function chRun(bx,q,last){ var L=chLoad(); var st=bx.querySelector(".p755s"); CH.busy=true; st.textContent="생각하는 중…"; var fqx=bx.querySelector(".p755fq"); if(fqx) fqx.parentNode.removeChild(fqx);
+  var lm=chLimit(); if(lm){ CH.busy=false; st.textContent=""; L=chLoad(); L.push({r:"a",t:lm.t,lim:lm.k,lq:String(q||"").slice(0,300)}); chSave(L); chRender(bx,L); return; }
   var sm=null; try{ sm=await aiSampleGet(); }catch(_){} if(!sm){ CH.busy=false; st.textContent="이 화면에서는 AI를 쓸 수 없어요."; return; }
   var P; try{ P=await chPrompt(last?L.slice(0,-1):L,q); }catch(err){ P=null; } if(!P){ CH.busy=false; st.textContent="질문을 준비하지 못했어요."; return; }
   var ab=null; try{ ab=new AbortController(); }catch(_){} CH.ab=ab; var r=null, err="";
   try{ var so={modelTier:"quick",cache:false,signal:ab?ab.signal:undefined}; try{ if(P.mode==="start"&&typeof aiHasClaude==="function"&&aiHasClaude()){ so.model="claude-sonnet-5-5"; so.modelTier="default"; so.effort="medium"; } }catch(_){} r=await sm(P.p,so); if(r&&r.modelApplied) CH.lastModel=r.modelApplied; }catch(x){ err=(x&&(x.message||x.code))||"오류"; }
-  CH.busy=false; if(!document.body.contains(bx)) return; if(!r||!r.text){ st.textContent="AI가 답을 주지 못했어요. "+String(err).slice(0,80); return; }
-  st.textContent=""; var o=chParse(r.text); L=chLoad(); L.push({r:"a",t:o.t||"(빈 답)",a:o.act,n:o.act&&o.act.add?P.names:null,dr:(q===CH_DRAFT&&!o.act)?1:0}); chSave(L); chRender(bx,L); }
+  CH.busy=false; if(!document.body.contains(bx)) return; if(!r||!r.text){ if(/budget|paused/i.test(String(err))){ st.textContent=""; L=chLoad(); L.push({r:"a",t:CH_LIMT.budget,lim:"budget"}); chSave(L); chRender(bx,L); return; } st.textContent="AI가 답을 주지 못했어요. "+String(err).slice(0,80); return; }
+  st.textContent=""; var o=chParse(r.text); L=chLoad(); chCount(); L.push({r:"a",t:o.t||"(빈 답)",g:o.g||"",a:o.act,n:o.act&&o.act.add?P.names:null,dr:(q===CH_DRAFT&&!o.act)?1:0}); chSave(L); chRender(bx,L); }
 async function chDoAct(b){ var k=b.dataset.ca;
+  if(k==="pass"){ soon("여행 이용권은 곧 열려요"); return; }
+  if(k==="mya"){ var tx=chMyAiText(b.dataset.lq||""); var ok=false; try{ await navigator.clipboard.writeText(tx); ok=true; }catch(_){} if(ok){ b.textContent="복사했어요. 쓰시는 AI 앱에 붙여 넣어 물어보세요"; } else { var ta=document.createElement("textarea"); ta.className="p755mya"; ta.value=tx; ta.readOnly=true; b.parentNode.appendChild(ta); ta.focus(); ta.select(); b.textContent="아래 글을 길게 눌러 복사해 주세요"; } b.disabled=true; return; }
   if(k==="add"){ var d=+b.dataset.day, nm=b.dataset.nm, D=TRIP.days[d-1]; if(!D) return; var p=null; Object.keys(LIB.data||{}).some(function(id){ var P=(LIB.data[id]&&LIB.data[id].picks)||{}; return Object.keys(P).some(function(cn){ return (P[cn]||[]).some(function(x){ if(x&&x.name===nm){ p=x; return true; } }); }); }); if(!p){ soon("카드를 찾지 못했어요"); return; }
     if((D.stops||[]).some(function(s){ return s&&s.name===nm; })){ soon(d+"일차에 이미 있어요"); return; }
     var o=n2RecStop(p), S=D.stops||(D.stops=[]), at=S.length; for(var q=S.length-1;q>=0;q--){ if(S[q]&&(S[q].kind==="stay"||S[q].imm==="in")) at=q; else break; } S.splice(at,0,o); try{ changed(); }catch(_){ try{ queueSave(); }catch(__){} } b.disabled=true; b.textContent=nm+" → "+d+"일차에 넣었어요"; soon(d+"일차 끝(숙소 앞)에 넣었어요"); return; }
@@ -22357,6 +22361,7 @@ function chatOpen(pre,focus){ chClose(); CH.skipPref=false; var has=chHas(); var
  ".p755e{color:#7d8f56;font-size:13px;line-height:1.5;text-align:center;margin:24px 10px}"+
  ".p755fq{margin:6px 2px 2px}.p755fq small{display:block;font-size:11.5px;color:#7a7f6a;margin:0 0 5px}.p755fq>div{display:flex;flex-wrap:wrap;gap:6px}.p755fqb{border:1px solid #c9d4b0;background:#f6f8ef;color:#4d5a2c;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:600}"+
  ".p755acts{display:flex;flex-direction:column;gap:6px;margin-top:8px}.p755dr{flex-direction:row;flex-wrap:wrap}.p755dr .p753q{border:1px solid #86a05a;background:#fff;color:#4d5a2c;border-radius:999px;padding:6px 12px;font-size:13px;min-height:32px}.p755act{border:1px solid #86a05a;background:#fff;color:#4d5a2c;border-radius:10px;padding:7px 10px;font-size:13px;text-align:left;font-weight:600}.p755act.p755go{background:#86a05a;color:#fff}.p755act:disabled{opacity:.6}"+
+  ".p755gen{margin-top:8px;padding:8px 10px;border-top:1px dashed #c9d3b0;background:#f6f8ef;border-radius:8px;font-size:13px;color:#4a4a42}.p755gen span{display:block;font-size:11.5px;font-weight:700;color:#6b7a3a;margin-bottom:3px}.p755mya{width:100%;min-height:120px;margin-top:6px;font-size:12px;border:1px solid #c9d3b0;border-radius:8px;padding:6px}"+
  ".p755qs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scrollbar-width:none}.p755qs .p753q{flex:none;white-space:nowrap;border:1px solid #d6dcc6;background:#f7f8f2;color:#4d5530;border-radius:999px;padding:6px 11px;font-size:12.5px}"+
  ".p755s{font-size:12px;color:#7d8f56;margin:0 0 4px;min-height:16px}.p755f{display:flex;gap:6px}.p755f input{flex:1;min-width:0;font-size:15px;padding:10px 12px;border:1px solid #cfd6bd;border-radius:12px}.p755f button{padding:0 14px;border-radius:12px;border:0;background:#86a05a;color:#fff;font-weight:700}"+
  ".p755k{font-size:11px;color:#9a9d8c;margin:6px 0 0;text-align:center}";
@@ -22398,6 +22403,17 @@ function chEvalOpen(){ if(document.querySelector(".p755ev")) return; var b=docum
   b.querySelector(".p755ev-q").addEventListener("click",function(){ b.dataset.stop="1"; b.remove(); try{ history.replaceState(null,"",location.pathname+location.search); }catch(_){} });
   b.querySelector(".p755ev-c").addEventListener("click",function(){ var s=JSON.stringify((b.__out||[]).map(function(x){ return {q:x.q,mode:x.mode,model:x.model,bad:x.bad,t:x.t}; })); try{ navigator.clipboard.writeText(s).then(function(){ soon("결과를 복사했어요"); },function(){ soon("복사 못 했어요"); }); }catch(_){ soon("복사 못 했어요"); } }); }
 window.p755Eval=chEvalOpen; (function(){ function chk(){ if(location.hash==="#aieval") setTimeout(chEvalOpen,1500); } chk(); window.addEventListener("hashchange",chk); })();
+
+/* p755l 안심형 무료 질문 한도(12-20 현민 님 "안심형"): 일정당 20번, 하루 10번(웹·앱만, 아티팩트는 세지 않음). 이용권(100/30)은 이용권이 생기면 CH_LIM에서 바꿈. 월 예산 멈춤은 워커가 budget 오류를 주면 표시. */
+var CH_LIM={trip:20,day:10}, CH_LIMT={trip:"무료 질문은 다 썼지만 일정·지도·장소 정보는 그대로 쓸 수 있어요. 더 물어보려면 이용권이나 \"내 AI에게 묻기\"를 써 보세요.",day:"오늘 무료 질문 10번을 다 썼어요. 내일 다시 10번이 생겨요.",budget:"지금은 무료 질문을 잠시 쉬고 있어요. 다음 달 1일에 다시 열려요."};
+function chLimOn(){ try{ return !(typeof aiHasClaude==="function"&&aiHasClaude()); }catch(_){ return true; } }
+function chToday(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function chCntGet(k){ try{ return +localStorage.getItem(k)||0; }catch(_){ return 0; } }
+function chCntSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(_){} }
+function chLimit(){ if(!chLimOn()) return null; if(chCntGet(chKey()+"|n")>=CH_LIM.trip) return {k:"trip",t:CH_LIMT.trip}; if(chCntGet("p755day|"+chToday())>=CH_LIM.day) return {k:"day",t:CH_LIMT.day}; return null; }
+function chCount(){ if(!chLimOn()) return; chCntSet(chKey()+"|n",chCntGet(chKey()+"|n")+1); var dk="p755day|"+chToday(); chCntSet(dk,chCntGet(dk)+1); }
+function chLimHtml(m){ if(m.lim!=="trip") return ""; return '<div class="p755acts"><button type="button" class="p755act" data-ca="pass">이용권 보기</button><button type="button" class="p755act" data-ca="mya" data-lq="'+e(m.lq||"")+'">내 AI에게 묻기</button></div>'; }
+function chMyAiText(q){ var h=["아래는 제 여행 일정이에요. 이 일정을 보고 질문에 답해 주세요.",""]; try{ (TRIP.days||[]).forEach(function(d,i){ var ns=(d.stops||[]).filter(function(s){ return s&&s.name&&!s.free&&s.kind!=="stay"; }).map(function(s){ return s.name; }); h.push((i+1)+"일차"+(d.city?" ("+d.city+")":"")+": "+(ns.join(", ")||"자유 일정")); }); }catch(_){} h.push(""); h.push("질문: "+(q||"")); return h.join("\n"); }
 
 /* p756: 추천 장소 창 지도를 목록 위로 + 구글 지도 JavaScript API(키가 있을 때, 웹사이트)로 추천 장소 표시 */
 var P756={div:null,map:null,mk:[],key:""};
