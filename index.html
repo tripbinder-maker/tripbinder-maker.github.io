@@ -22203,10 +22203,12 @@ function chPickHtml(){ var t=chTripOk(), nm=""; try{ nm=String(TRIP.title||"").s
   '<button type="button" class="p755pkb" data-cm="new"><b>새 여행 만들기</b><small>어디로, 며칠, 누구와 가는지 말하면 일정을 만들어요</small></button>'+
   (t?'<button type="button" class="p755pkb" data-cm="trip"><b>지금 여행 일정 이야기</b><small>'+e(nm||"내 여행")+' 일정을 보고 답해요</small></button>':'')+
   '<button type="button" class="p755pkb" data-cm="gen"><b>그냥 궁금한 것 묻기</b><small>여행 준비·나라 정보처럼 일정 없이 물어봐요</small></button></div>'; }
-var CH_MQ={new:["5일 동안 스페인 어때?","부모님과 가기 좋은 곳","3월에 이탈리아 7박","처음 유럽 가는데 어디가 좋아?"],gen:["유럽 처음인데 뭘 준비해?","이탈리아 기차는 어떻게 타?","유럽 팁 문화 알려 줘"],trip:[]};
+/* 12-20 코멘트 "질문이 계속 바뀌었으면": 묶음에서 열 때마다 무작위 4개(일반 3개) */
+var CH_MQ={new:["5일 동안 스페인 어때?","부모님과 가기 좋은 곳","3월에 이탈리아 7박","처음 유럽 가는데 어디가 좋아?","신혼여행으로 갈 만한 유럽","겨울에 가기 좋은 유럽 나라","파리 4박 런던 3박 가능해?","렌터카로 토스카나 돌고 싶어","아이랑 가기 좋은 유럽 도시","10일이면 몇 나라 갈 수 있어?","크리스마스 마켓 여행 짜 줘","추석 연휴에 갈 만한 곳","혼자 가기 좋은 유럽 도시","미술관 좋아하는데 어디가 좋아?","스위스 알프스 넣어서 8박","포르투갈 일주일 어때?","돌로미티 트레킹 여행","와인 좋아하는데 어디 갈까?"],gen:["유럽 처음인데 뭘 준비해?","이탈리아 기차는 어떻게 타?","유럽 팁 문화 알려 줘","소매치기 조심할 곳은?","유럽 유심은 어떻게 사?","환전은 얼마나 해 가?","유로스타 예약은 언제 해?","유럽 콘센트는 뭐 챙겨?","박물관 패스 살 만해?","유럽 렌터카 국제면허 필요해?"],trip:[]};
+function chMQPick(m){ var A=(CH_MQ[m]||[]).slice(); for(var i=A.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=A[i]; A[i]=A[j]; A[j]=t; } return A.slice(0,m==="gen"?3:4); }
 function chModeUI(bg){ try{ var m=CH.mode, inp=bg.querySelector(".p755f input"), qs=bg.querySelector(".p755qs"), md=bg.querySelector(".p755md");
   if(inp) inp.placeholder=m==="trip"?"내 여행에 대해 물어보세요":m==="gen"?"궁금한 것을 물어보세요":m==="new"?"어디로 갈지 말해 주세요":"골라 주시거나 바로 물어보세요";
-  if(qs) qs.innerHTML=(CH_MQ[m]||[]).map(function(x){ return '<button type="button" class="p753q" data-cq="'+e(x)+'">'+e(x)+'</button>'; }).join("");
+  if(qs) qs.innerHTML=chMQPick(m).map(function(x){ return '<button type="button" class="p753q" data-cq="'+e(x)+'">'+e(x)+'</button>'; }).join("");
   if(md) md.textContent=m==="trip"?"내 여행":m==="gen"?"일반 대화":m==="new"?"새 여행":""; }catch(_){} }
 function chCities(){ var c=[]; (TRIP.days||[]).forEach(function(d){ var x=String(d.base||d.city||"").split(/\s*(?:→|->)\s*/).pop().trim(); if(x&&c.indexOf(x)<0) c.push(x); }); return c; }
 function chToday(){ var t=new Date(); return t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0"); }
