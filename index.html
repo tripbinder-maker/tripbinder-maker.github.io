@@ -22334,6 +22334,37 @@ document.addEventListener("click",function(ev){ var b=ev.target.closest&&ev.targ
 try{ new MutationObserver(function(){ if(document.getElementById("startscr")) chWz(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
 (function(){ try{ var st=document.createElement("style"); st.textContent=".p755wz{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;margin:10px 0 4px;padding:10px 12px;border:1px solid #c9d3b0;background:#f5f7ee;border-radius:14px;text-align:left;cursor:pointer}.p755wz .cl img,.p755wz .cl svg{width:26px;height:26px;display:block}.p755wz b{display:block;font-size:14px;color:#3f4628}.p755wz small{display:block;font-size:11.5px;color:#7d8f56;line-height:1.35;margin-top:1px}"; document.head.appendChild(st); }catch(_){} })();
 
+/* p756: 추천 장소 창 지도를 목록 위로 + 구글 지도 JavaScript API(키가 있을 때, 웹사이트)로 추천 장소 표시 */
+var P756={div:null,map:null,mk:[],key:""};
+function p756Key(){ try{ return String(window.__GMAPS_KEY||"").trim(); }catch(_){ return ""; } }
+function p756Load(){ if(window.google&&google.maps&&google.maps.Map) return Promise.resolve(); if(P756.p) return P756.p;
+  P756.p=new Promise(function(res,rej){ window.__p756cb=function(){ res(); }; var s=document.createElement("script"); s.async=true; s.onerror=function(){ P756.p=null; rej(new Error("load")); };
+    s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(p756Key())+"&language=ko&region=KR&loading=async&callback=__p756cb"; document.head.appendChild(s); }); return P756.p; }
+function p756Pts(bg){ var di=+bg.dataset.di, L=[], ref=null; try{ L=n2RecList(di)||[]; }catch(_){} try{ var r=n2RecRef(di); if(r&&r.l) ref={ll:r.l,n:r.n}; }catch(_){}
+  return {ref:ref, L:L.map(function(p,i){ var ll=Array.isArray(p.ll)&&isFinite(p.ll[0])?p.ll:null; if(!ll){ try{ ll=stopLL({name:p.name}); }catch(_){} } return ll?{i:i,n:p.name,ll:ll}:null; }).filter(Boolean)}; }
+function p756Draw(bg,box){ var D=p756Pts(bg); if(!P756.div){ P756.div=document.createElement("div"); P756.div.className="p756m"; }
+  var f=box.querySelector("iframe"); if(f) f.parentNode.replaceChild(P756.div,f); else if(!box.contains(P756.div)) box.insertBefore(P756.div,box.firstChild);
+  if(!P756.map) P756.map=new google.maps.Map(P756.div,{center:{lat:D.L[0]?D.L[0].ll[0]:41.9,lng:D.L[0]?D.L[0].ll[1]:12.5},zoom:13,disableDefaultUI:true,zoomControl:true,clickableIcons:false,gestureHandling:"greedy"});
+  P756.mk.forEach(function(m){ m.setMap(null); }); P756.mk=[]; var B=new google.maps.LatLngBounds(), n=0;
+  if(D.ref){ var rm=new google.maps.Marker({map:P756.map,position:{lat:D.ref.ll[0],lng:D.ref.ll[1]},title:"기준: "+D.ref.n,zIndex:1,icon:{path:google.maps.SymbolPath.CIRCLE,scale:7,fillColor:"#3f4628",fillOpacity:1,strokeColor:"#fff",strokeWeight:2}}); P756.mk.push(rm); B.extend(rm.getPosition()); n++; }
+  D.L.slice(0,30).forEach(function(o,k){ var m=new google.maps.Marker({map:P756.map,position:{lat:o.ll[0],lng:o.ll[1]},title:o.n,zIndex:10+(30-k),label:{text:String(o.i+1),color:"#fff",fontSize:"11px",fontWeight:"700"},icon:{path:google.maps.SymbolPath.CIRCLE,scale:11,fillColor:"#86a05a",fillOpacity:1,strokeColor:"#fff",strokeWeight:2}});
+    m.addListener("click",function(){ var rows=bg.querySelectorAll(".n2rlist .n2rrow"), r=rows[o.i]; if(r){ r.scrollIntoView({block:"nearest",behavior:"smooth"}); r.classList.add("p756hi"); setTimeout(function(){ r.classList.remove("p756hi"); },1400); } }); P756.mk.push(m); B.extend(m.getPosition()); n++; });
+  if(n>1) P756.map.fitBounds(B,24); else if(n===1){ P756.map.setCenter(B.getCenter()); P756.map.setZoom(14); }
+  box.classList.add("p756g"); box.dataset.p756=String(D.L.length)+"|"+(D.ref?D.ref.n:""); }
+function p756Tick(){ var bg=document.getElementById("n2rsheet"); if(!bg) return; var box=bg.querySelector(".p679map"), list=bg.querySelector(".n2rlist"); if(!box||!list) return;
+  if(list.previousElementSibling!==box) list.parentNode.insertBefore(box,list); box.classList.add("p756top");
+  if(!p756Key()||box.classList.contains("p756g")||box.dataset.p756w) return; box.dataset.p756w="1";
+  p756Load().then(function(){ if(document.body.contains(box)) p756Draw(bg,box); }).catch(function(){ /* 실패하면 기존 지도(iframe) 그대로 */ }); }
+(function(){ try{ new MutationObserver(function(){ p756Tick(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
+  try{ var st=document.createElement("style"); st.id="p756css"; st.textContent=
+   ":root:root:root:root:root:root:root #n2rsheet .p679map.p756top{margin:0 0 10px}"+
+   ":root:root:root:root:root:root:root #n2rsheet .p679map.p756top iframe{height:190px}"+
+   ":root:root:root:root:root:root:root #n2rsheet .p679map .p756m{display:block;width:100%;height:210px}"+
+   ":root:root:root:root:root:root:root #n2rsheet .p679map.p756g::before{content:none}"+
+   ":root:root:root:root:root:root:root #n2rsheet .n2rrow.p756hi{border-color:#86a05a;box-shadow:0 0 0 2px #86a05a55}"+
+   "@media (max-height:700px){:root:root:root:root:root:root:root #n2rsheet .p679map.p756top iframe{height:140px}:root:root:root:root:root:root:root #n2rsheet .p679map .p756m{height:150px}}";
+   document.head.appendChild(st); }catch(_){} })();
+
 function hmD(){ /* 앱 안쪽 hmData()와 같은 계산(밖에서 안 보여서 복사) */ var D=(TRIP&&TRIP.days)||[], has=!!TRIP&&TRIP.start!==true&&D.length>0;
   var ds=D.map(function(d){ return d.date; }).filter(Boolean).sort(), sd=hd(ds[0]), ed=hd(ds[ds.length-1]), cities=[];
   D.forEach(function(d){ var c=(d.city||"").trim(); if(c&&cities.indexOf(c)<0) cities.push(c); });
