@@ -22425,6 +22425,33 @@ var st=document.createElement("style"); st.id="p757css"; st.textContent=":root:r
 window.__p757add=add; setTimeout(hook,0);
 })();
 
+/* p758 (12-20 코멘트): 투어 묶음 머리 집합 장소 줄 줄바꿈 · 렌터카 묶음 픽업·반납 · 넓은 화면 일차 줄 */
+(function(){
+var R=":root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root";
+var css=R+" #tl .mo3gh:has(> .gmeet):not(.dthd),"+R+" #tl .mo3gh:has(> .p758car):not(.dthd){flex-wrap:wrap!important}"+R+" #tl .mo3gh > .gt{flex:1 1 0;min-width:0}"+R+" #tl .mo3gh > .gmeet,"+R+" #tl .mo3gh > .p758car{flex:0 0 100%;box-sizing:border-box;order:9}";
+css+=R+R+R+" nav.tabs.mo-few .tabwrap{max-width:660px!important;margin:0 auto!important;box-sizing:border-box}"+R+R+R+" html.split nav.tabs.mo-few .tabwrap{max-width:780px!important}";
+css+=R+R+" #main #tl li.mo3grp .mo3leg{padding-left:52px!important}";
+var st=document.createElement("style"); st.id="p758css"; st.textContent=css; try{ document.head.appendChild(st); }catch(_){}
+})();
+
+(function(){
+function es(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var PI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z" fill="#eef2fb" stroke="#4a6a9a" stroke-width="1.6"/><circle cx="12" cy="10" r="2.3" fill="#fff" stroke="#4a6a9a" stroke-width="1.5"/></svg>';
+function st(di,si){ try{ var d=TRIP.days[di]; return d&&d.stops[si]; }catch(_){ return null; } }
+function row(di,si,s){ var c=s.car||{}; var has=c.p0||c.p1; return '<span class="gmeet p758car'+(has?'':' none')+'">'+PI+'<span class="mt">'+(has?'<b>픽업 '+es(c.p0||"미정")+'</b><small>반납 '+es(c.p1||c.p0||"미정")+'</small>':'렌터카 픽업·반납 장소를 넣어 주세요')+'</span><button type="button" data-p758car="'+di+'-'+si+'">'+(has?'수정':'픽업·반납 넣기')+'</button></span>'; }
+function scan(){ document.querySelectorAll("#tl .mo3gh.gcar").forEach(function(h){ if(h.querySelector(".p758car")) return; var b=h.querySelector("[data-gplus]"); if(!b) return; var a=String(b.dataset.gplus).split("-"), di=+a[0], si=+a[1], s=st(di,si); if(!s) return; try{ var r=window.rideOf&&window.rideOf(di); if(r&&r.k==="car"&&r.a<r.b) return; }catch(_){} h.insertAdjacentHTML("beforeend",row(di,si,s)); }); }
+function open(di,si){ var s=st(di,si); if(!s) return; var c=s.car||{}; var bg=document.createElement("div"); bg.className="mo-mtbg";
+  bg.innerHTML='<form class="mo-mt p758f" role="dialog" aria-modal="true" aria-label="렌터카 픽업·반납"><h3>렌터카 픽업·반납</h3><label class="mbox"><span class="mlab">픽업 장소</span><input name="p0" maxlength="60" placeholder="예) 밀라노 중앙역 렌터카 사무소" value="'+es(c.p0||"")+'"></label><label class="mbox"><span class="mlab">반납 장소</span><input name="p1" maxlength="60" placeholder="비우면 픽업한 곳에 반납" value="'+es(c.p1||"")+'"></label><div class="mo-mtb"><button type="button" data-x>닫기</button><button type="submit">저장</button></div></form>';
+  document.body.appendChild(bg); var f=bg.querySelector("form"); var close=function(){ bg.remove(); };
+  bg.addEventListener("click",function(e){ if(e.target===bg||e.target.closest("[data-x]")) close(); });
+  f.addEventListener("submit",function(e){ e.preventDefault(); var p0=f.p0.value.trim(), p1=f.p1.value.trim(); if(p0||p1) s.car={p0:p0,p1:p1}; else delete s.car; close(); try{ changed(); }catch(_){} try{ if(typeof refresh==="function") refresh(); }catch(_){} });
+  setTimeout(function(){ try{ f.p0.focus(); }catch(_){} },50); }
+document.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-p758car]"); if(!b) return; e.preventDefault(); e.stopPropagation(); var a=b.dataset.p758car.split("-"); open(+a[0],+a[1]); },true);
+try{ new MutationObserver(function(){ scan(); }).observe(document.body,{childList:true,subtree:true}); }catch(_){}
+setTimeout(scan,0);
+var R2=":root".repeat(44); var cs=document.createElement("style"); cs.textContent=R2+" .mo3gh .p758car{border-color:#c4d0e6!important;background:#fff}"+R2+" .mo3gh .p758car:not(.none){border-style:solid!important}"+R2+" .mo3gh .p758car svg{width:20px;height:20px;flex:none}"+R2+" .mo3gh .p758car .mt b{color:#2f4a72!important}"+R2+" .mo3gh .p758car .mt b,"+R2+" .mo3gh .p758car .mt small{white-space:normal!important;overflow-wrap:anywhere}"+R2+" .p758f .mbox{display:block;margin:0 0 12px}"+R2+" .p758f .mlab{display:block;font-size:13px;font-weight:700;margin:0 0 6px}"+R2+" .p758f input{width:100%;box-sizing:border-box;height:44px;border:1.5px solid #d9d7cb;border-radius:12px;padding:0 12px;font:inherit;font-size:15px;background:#fff}"; try{ document.head.appendChild(cs); }catch(_){}
+})();
+
 function hmD(){ /* 앱 안쪽 hmData()와 같은 계산(밖에서 안 보여서 복사) */ var D=(TRIP&&TRIP.days)||[], has=!!TRIP&&TRIP.start!==true&&D.length>0;
   var ds=D.map(function(d){ return d.date; }).filter(Boolean).sort(), sd=hd(ds[0]), ed=hd(ds[ds.length-1]), cities=[];
   D.forEach(function(d){ var c=(d.city||"").trim(); if(c&&cities.indexOf(c)<0) cities.push(c); });
