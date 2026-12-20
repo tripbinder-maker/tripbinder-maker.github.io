@@ -21975,7 +21975,7 @@ function before(H){ var t0=new Date(); t0.setHours(0,0,0,0); var P=photos(H), pk
   var m2=[]; if(H.rsv.length) m2.push('<button type="button" class="p753mi" data-hm="todo" data-k="rsv"><span class="ic" aria-hidden="true">'+EM("pin")+'</span><span class="tt"><small>예약할 곳</small><b>'+(rl.length?rl.length+"곳 남음":"다 했어요")+'</b><em>'+e(rl.length?rl.slice(0,1).map(function(x){ return x.n; }).join("")+(rl.length>1?" 외 "+(rl.length-1):""):H.rsv.length+"곳 예약 완료")+'</em></span>'+(rl.some(function(x){ return x.r==="예약 필수"; })?'<span class="dot" aria-hidden="true">!</span>':'')+'</button>');
   if(pk) m2.push('<button type="button" class="p753mi" data-p523="pack"><span class="ic" aria-hidden="true">'+EM("check")+'</span><span class="tt"><small>준비 체크</small><b>'+(pk.pk==="done"?"다 챙겼어요":pk.pk[0]+" / "+pk.pk[1])+'</b><em>여권·이심·보험…</em></span></button>');
   if(m2.length===1) m2.push('<span style="flex:1"></span>'); if(m2.length) b+='<div class="p753m2">'+m2.join("")+'</div>';
-  var td=[]; H.nost.slice(0,2).forEach(function(x){ td.push('<button type="button" class="p753todo" data-hm="todo" data-k="stay"><span class="i" aria-hidden="true">'+EM("bed")+'</span><span class="tt"><b>'+e(x.c)+' 숙소 정하기</b><small>아직 숙소가 비어 있어요</small></span><em>›</em></button>'); });
+  var td=[]; if(H.nost.length) td.push('<button type="button" class="p753todo" data-hm="todo" data-k="stay"><span class="i" aria-hidden="true">'+EM("bed")+'</span><span class="tt"><b>숙소 정하기'+(H.nost.length>1?' '+H.nost.length+'곳':'')+'</b><small>'+e(H.nost.map(function(x){ return x.c; }).join(" · "))+' 숙소가 비어 있어요</small></span><em>›</em></button>'); /* 12-20 코멘트 a42efa03: 한 줄로 */
   if(pk) pk.rows.forEach(function(r){ var m=/<b>([^<]*)<\/b><small>([^<]*)<\/small>/.exec(r.h)||["","",""]; td.push('<button type="button" class="p753todo" data-p523="'+r.k+'"><span class="i" aria-hidden="true">'+(r.k==="air"?EM("plane"):r.k==="sim"?EM("map"):"•")+'</span><span class="tt"><b>'+m[1]+'</b><small>'+m[2]+'</small></span><em>›</em></button>'); });
   if(td.length) b+='<div class="p753sec"><b>떠나기 전에</b></div><div class="p753card p753list">'+td.join("")+'</div>';
   b+=checkCard(H)+toursSec(H,null)+commSec("커뮤니티 인기 일정")+coursesSec();
@@ -22212,14 +22212,15 @@ var CH_ROUTES={"오스트리아": ["오스트리아 6박 7일 · 비엔나·잘�
 var CH_NIGHTS={"비엔나": "2~4", "잘츠부르크·할슈타트": "2~3", "두브로브니크": "2~4", "자그레브·플리트비체": "2~4", "슬로베니아": "2~4", "프라하": "2~4", "코펜하겐": "2~3", "헬싱키": "1~2", "파리": "2~5", "니스": "2~5", "마르세유": "2~4", "아비뇽": "2~4", "리옹": "2~4", "스트라스부르": "1~2", "콜마르": "1", "프랑스 남부": "4~7", "뮌헨": "2~3", "베를린": "2~4", "드레스덴": "1~2", "프랑크푸르트": "1~2", "뉘른베르크": "1~2", "아테네": "2~3", "산토리니": "2~4", "스페인·포르투갈": "7~10", "레이캬비크": "2~4", "더블린": "2~4", "골웨이": "1", "돌로미티": "2~4", "토스카나": "2~4", "밀라노": "1~2", "베네치아": "1~3", "피렌체": "1~3", "로마": "1~3", "나폴리·아말피": "1~3", "도쿄": "2~3", "오사카": "2~3", "교토": "2", "오슬로": "1~2", "베르겐": "2", "포르투": "2~5", "리스본": "2~5", "바르셀로나": "2~5", "마드리드": "2~5", "세비야": "2~5", "그라나다": "2~4", "산세바스티안": "2~4", "빌바오": "2~4", "스톡홀름": "2~3", "이스탄불": "2~4", "카파도키아": "2~3", "런던": "3~5", "에든버러": "2~3"};
 var CH_BASE={"영국":"런던·에든버러","독일":"뮌헨·베를린·프랑크푸르트","스위스":"인터라켄·루체른·취리히","아이슬란드":"레이캬비크·골든 서클","덴마크":"코펜하겐","노르웨이":"오슬로·베르겐","스웨덴":"스톡홀름","핀란드":"헬싱키","아일랜드":"더블린"};
 var CH_NEAR={"스페인":"포르투갈·프랑스","포르투갈":"스페인","프랑스":"스페인·이탈리아·스위스·영국(유로스타)·벨기에·독일","이탈리아":"프랑스·스위스·오스트리아·발칸반도(슬로베니아)","스위스":"프랑스·이탈리아·독일·오스트리아","독일":"체코·오스트리아·스위스·프랑스·덴마크","오스트리아":"체코·독일·이탈리아·스위스·발칸반도","체코":"오스트리아·독일","발칸반도":"오스트리아·이탈리아","그리스":"튀르키예·이탈리아(페리)","튀르키예":"그리스","영국":"프랑스(유로스타)·아일랜드","아일랜드":"영국","덴마크":"스웨덴·노르웨이·독일","스웨덴":"덴마크·노르웨이·핀란드","노르웨이":"스웨덴·덴마크","핀란드":"스웨덴"};
+var CH_CAR=/돌로미티|코르티나|볼차노|메라노|브레사노네|발 ?디 ?푸네스|토스카나|발도르차|피엔차|몬탈치노|코츠월드|스카이|하일랜드|프로방스|뤼베롱|아이슬란드|링로드|피오르|레이크 디스트릭트|안달루시아 백색|론다/;
 function chStartCtx(){ var L=[], fam={}; try{ fam=(typeof WZ_FAM_CITY!=="undefined"&&WZ_FAM_CITY)||{}; }catch(_){}
-  try{ libIdx().forEach(function(x){ var n=x.name, b=fam[n]||CH_BASE[n]||""; L.push(n+" | 기본 도시(한국인이 가장 많이 가는 곳): "+(b||"-")+(CH_ROUTES[n]?" | 정석 코스: "+CH_ROUTES[n].join(" / "):"")+(CH_NEAR[n]?" | 이어 가기 좋은 이웃 나라: "+CH_NEAR[n]:"")+"\n  코스가 있는 숙박 도시(가능한 박수): "+(x.all||[]).filter(function(c){ return CH_NIGHTS[c]; }).map(function(c){ return c+" "+CH_NIGHTS[c]+"박"; }).join(", ")+"\n  근교·당일치기 도시: "+((x.all||[]).filter(function(c){ return !CH_NIGHTS[c]; }).slice(0,25).join(", "))); }); }catch(_){} return L.join("\n").slice(0,9000); }
+  try{ libIdx().forEach(function(x){ var n=x.name, b=fam[n]||CH_BASE[n]||""; L.push(n+" | 기본 도시(한국인이 가장 많이 가는 곳): "+(b||"-")+(CH_ROUTES[n]?" | 정석 코스: "+CH_ROUTES[n].join(" / "):"")+(CH_NEAR[n]?" | 이어 가기 좋은 이웃 나라: "+CH_NEAR[n]:"")+(function(){ try{ var A=(typeof N2_IOAIR!=="undefined"&&N2_IOAIR[n])||[]; return A.length?" | 한국에서 들어가고 나오기 좋은 공항 도시: "+A.join(", "):""; }catch(_){ return ""; } })()+(function(){ var C=(x.all||[]).filter(function(c){ return CH_CAR.test(c); }); return C.length?" | 렌터카가 거의 필요한 곳: "+C.join(", "):""; })()+"\n  코스가 있는 숙박 도시(가능한 박수): "+(x.all||[]).filter(function(c){ return CH_NIGHTS[c]; }).map(function(c){ return c+" "+CH_NIGHTS[c]+"박"; }).join(", ")+"\n  근교·당일치기 도시: "+((x.all||[]).filter(function(c){ return !CH_NIGHTS[c]; }).slice(0,25).join(", "))); }); }catch(_){} return L.join("\n").slice(0,9000); }
 var CHP=[["when","언제 떠나요?",["아직 미정","1~2월","3~5월","6~8월","9~11월","12월","2027 설 연휴 (2/6~2/9)","2027 추석 연휴 (9/14~9/16)"],0],
  ["days","며칠 동안?",["3~4일","5~6일","7~9일","10일 이상"],0],
  ["first","여행 경험",[],0],
  ["who","누구와 가요?",["혼자","친구","연인·배우자","아이와 가족","부모님"],0],
  ["pace","여행 속도",["여유 있게","보통","알차게"],0],
- ["like","좋아하는 것 (여러 개)",["미술관·박물관","건축","자연·풍경","역사 유적","쇼핑","야경·사진","소도시·근교"],1],
+ ["like","좋아하는 것 (여러 개)",["미술관·박물관","건축","자연·풍경","역사 유적","소도시·근교","야경·사진","미식·와인","바다·휴양","카페·산책","쇼핑","공연·축구","트레킹·액티비티"],1],
  ["tour","근교 이동",[],0],
  ["io","항공권·들어가고 나오는 도시",[],0]];
 function chPref(){ try{ return JSON.parse(localStorage.getItem("p755pref")||"{}")||{}; }catch(_){ return {}; } }
@@ -22231,7 +22232,7 @@ var CHQ=[["who","누구랑 함께 가세요?",["혼자","친구","연인·배우
  ["when","언제쯤 떠날 생각이세요?",["1~2월","3~5월","6~8월","9~11월","12월","2027 설 연휴 (2/6~2/9)","2027 추석 연휴 (9/14~9/16)"],0],
  ["days","여행은 며칠 정도 생각하세요?",["3~4일","5~6일","7~9일","10일 이상"],0],
  ["pace","하루를 꽉 채워 다니는 편이세요, 여유롭게 다니는 편이세요?",["여유 있게","보통","알차게"],0],
- ["like","여행에서 특히 끌리는 게 있으세요? 여러 개 골라도 돼요.",["미술관·박물관","건축","자연·풍경","역사 유적","쇼핑","야경·사진","소도시·근교"],1],
+ ["like","여행에서 특히 끌리는 게 있으세요? 여러 개 골라도 돼요.",["미술관·박물관","건축","자연·풍경","역사 유적","소도시·근교","야경·사진","미식·와인","바다·휴양","카페·산책","쇼핑","공연·축구","트레킹·액티비티"],1],
  ["tour","근교는 투어로 편하게 다녀올까요, 직접 찾아가는 게 좋으세요?",["투어로 편하게","직접 찾아가기","상관없어요"],0],
  ["ctry","마음에 두신 나라가 있으세요? 여러 개 골라도 돼요.",null,1],
  ["io","비행기 표는 정하셨어요? 정했다면 아래 칸에 들어가고 나오는 도시를 적어 주세요. (예: 로마 인, 파리 아웃)",["아직이에요","같은 도시로 왕복"],0]];
@@ -22242,7 +22243,7 @@ function chSkipFor(q){ var s=chSkipMem(null,true); if(/혼자|친구|부모|엄�
 function chQHtml(k){ var Q=CHQ.filter(function(x){ return x[0]===k; })[0]; if(!Q) return ""; var opts=Q[2]||chCtrys(), multi=Q[3];
   return '<div class="p755pq" data-k="'+k+'"'+(multi?' data-m="1"':'')+'><div>'+opts.map(function(x){ return '<button type="button" class="p755pc" data-v="'+e(x)+'">'+e(x)+'</button>'; }).join("")+'<button type="button" class="p755pc sk" data-v="">잘 모르겠어요</button></div>'+(multi?'<button type="button" class="p755pgo" data-c="pnext">다음</button>':'')+'</div>'; }
 function chNextQ(bx,L,ack){ var first=L.filter(function(m){ return m.pq; })[0], skip=(first&&first.skip)||{}, asked={}; L.forEach(function(m){ if(m.pq) asked[m.pq]=1; });
-  var lk=(chPref().like||[]).join(" "); var nx=CHQ.filter(function(x){ return !skip[x[0]]&&!asked[x[0]]&&(x[2]||chCtrys().length)&&(x[0]!=="tour"||/소도시|근교|자연/.test(lk)); })[0];
+  var lk=(chPref().like||[]).join(" "); var nx=CHQ.filter(function(x){ return !skip[x[0]]&&!asked[x[0]]&&(x[2]||chCtrys().length)&&(x[0]!=="tour"||/소도시|근교|자연|트레킹/.test(lk)); })[0];
   if(!nx){ chSave(L); chRender(bx,L); chRun(bx,"지금까지 대화와 제 취향에 맞는 여행을 추천해 주세요."); return; }
   var m={r:"a",pq:nx[0],t:(ack||"")+nx[1]}; if(!first) m.skip=CH.skip0||{}; L.push(m); chSave(L); chRender(bx,L); }
 function chAnswer(bx,vals){ var L=chLoad(), m=L.filter(function(x){ return x.pq&&!x.done; })[0]; if(!m) return; m.done=1; vals=vals.filter(function(v){ return v; });
@@ -22261,6 +22262,7 @@ async function chPrompt(hist,q){ var has=chHas(), now=chToday(), ctx="", cards={
     "- 숙소·식당은 사용자가 물을 때만 답하고, 특정 가게 이름은 추천하지 말고 '일정의 숙소·식사 칸에서 직접 고를 수 있어요'라고 한 문장만 쓰세요.\n"+
     "- 사용자 취향(아래)을 꼭 반영하고, 정보가 모자라면 답 끝에 질문을 하나만 하세요.\n- 여행 기간 취향은 처음 생각한 기준일 뿐이에요. 사용자가 나라·도시를 더하고 싶어 하면 기존 도시의 박수를 줄여 쪼개지 말고, 더한 곳의 박수만큼 전체 기간을 늘려 제안하세요(예: 스페인 5일에 이탈리아를 더하면 스페인은 그대로, 이탈리아 3~4박 추가). 사용자가 '5일 안에서'처럼 기간을 지키라고 할 때만 나눠 주세요. 늘린 뒤 전체 기간을 한 줄로 알려 주세요.\n"+
     (mode==="start"?"- 숙박 도시는 반드시 '코스가 있는 숙박 도시' 목록에서만, 괄호의 가능한 박수 안에서 고르세요(그 밖의 박수는 앱이 일정을 못 채워 빈 날이 생겨요). '근교·당일치기 도시'와 토스카나·친퀘테레 같은 근교 지역은 박수를 따로 주지 말고 거점 도시(피렌체·로마 등)에서 당일치기나 투어로 다녀오는 것으로 설명하세요. 근교 지역에서 자고 싶다고 직접 말할 때만 그 지역 박수를 주세요.\n- 도시 고르기 순서(중요): ① 그 나라 기본 도시와 정석 코스를 뼈대로 ② 취향(미술·건축·소도시 등)은 기본 도시 안의 장소나 1~2박·당일치기로 더하기 ③ 나라를 더할 때는 마지막 도시의 이웃 나라 먼저. 처음 가는 사람이면 전체 박수의 70% 이상을 기본 도시에 두고, 한 곳 4박 이상은 그 나라 대표 대도시(로마·파리·런던·바르셀로나 등)만. 취향 하나 때문에 한 지역에 3박 이상 몰지 마세요.\n- 앱이 대화로 취향을 이미 물어봤어요(대화 기록 참고). 같은 질문을 다시 하지 말고, 모르는 항목은 무난한 기본값(7박, 보통 속도)으로 정하세요.\n- 답은 완성된 여행안으로: 첫 줄에 여행 제목 한 줄, 그다음 도시·박수 구성(앱 도시 목록에서, 큰 도시 하나에 길게 머무는 한국인 선호 패턴), 도시마다 무엇을 즐기는 일정인지 한 줄씩(취향 반영), 맞는 이유 한 줄. 그리고 반드시 맨 끝에 ACTION start를 쓰세요(떠나는 달을 알면 from에 그 달의 적당한 날짜, 모르면 빈 문자열). 일정의 장소·식사·이동은 버튼을 누르면 앱이 확인된 카드로 채워요.\n":"")+
+    "- 동선(중요): 첫 숙박 도시와 마지막 숙박 도시는 '한국에서 들어가고 나오기 좋은 공항 도시'(또는 사용자가 적은 인·아웃 도시)로 하세요. 공항이 없는 산악·시골 지역(돌로미티 등)은 첫날이나 마지막 날에 두지 말고 가장 가까운 공항 도시 바로 다음·앞에 두세요(예: 베네치아로 들어가면 베네치아 → 돌로미티 순). 장시간 비행 뒤 첫날 긴 이동은 한국인에게 부담이 커요.\n- '렌터카가 거의 필요한 곳'을 숙박 도시로 넣으면 그 도시 줄에 '대중교통이 드물어 렌터카가 거의 필요해요(운전이 부담되면 거점 도시에서 투어 당일치기)'를 한 줄로 꼭 쓰세요. 부모님·아이 동반이거나 운전 이야기가 없으면 투어 당일치기 대안을 먼저 권하세요.\n"+
     "- 취향에 들어가고 나오는 도시(인·아웃)가 적혀 있으면 첫 숙박 도시는 들어가는 도시, 마지막 숙박 도시는 나오는 도시로 맞추세요. '같은 도시로 왕복'이면 첫 도시와 마지막 도시를 같은 도시나 그 도시로 돌아오기 쉬운 곳으로 하세요. 근교 이동이 '투어로 편하게'면 근교는 거점 도시에서 출발하는 투어 당일치기로, '직접 찾아가기'면 기차·버스로 가는 당일치기로 설명하세요.\n"+
     "- 일정을 바꾸거나 여행을 만들자고 제안할 때만 답 맨 끝 줄에 다음 형식을 쓰세요(사용자가 버튼으로 확인해요):\n"+
     (mode==="trip"?"ACTION {\"add\":[{\"day\":일차숫자,\"name\":\"카드 자료의 정확한 이름\"}]}\n":"ACTION {\"start\":{\"cities\":[{\"city\":\"앱 도시 목록의 도시 이름\",\"n\":박수}],\"from\":\"YYYY-MM-DD 또는 빈 문자열\"}}\n")+
