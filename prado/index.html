@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프라도 오디오 가이드 v4 30편 (표시 시안)</title>
+<meta name="claude:search" content="마드리드 프라도 미술관 한국어 오디오 가이드의 30편 시안입니다. 작품 카드를 누르면 녹음된 해설이 재생되고, 말하는 문장에 밑줄이 따라가며 그림의 해당 부분이 표시되고 확대됩니다. 관람 기록과 앨범, 1시간·2시간 코스를 함께 볼 수 있습니다. 박물관 오디오 가이드 앱과 비슷한 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f5f3ee;--ink:#22201d;--mute:#6f6a63;--blue:#8f6d32;--deep:#2b2926;--card:#ebe7e0;--line:#dcd7cf;--acc:#c4553f;--ok:#2f8a5c}
+h1,.g-head h2,.pad h2,.w-card h3,.al h3{font-family:"Noto Serif KR",serif;font-weight:600}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:84px}
+header{background:var(--deep);color:#f2efe9;padding:14px 18px 12px}
+header small{opacity:.8;font-size:13px}
+h1{font-size:26px;line-height:1.15;margin:2px 0 0}
+.loc{margin:10px 0 0;background:rgba(255,255,255,.06);border-radius:12px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:8px}
+.loc p{margin:0;flex:1;font-size:14px}
+.loc b{font-size:15px;color:#e2c88f}
+.loc .row{flex-wrap:nowrap;gap:6px}.loc .btn{min-height:40px;padding:0 12px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;font-weight:500;font-size:15px}
+.btn.w{background:#f2efe9;color:#22201d}.btn.g{background:rgba(255,255,255,.12);color:#f2efe9}
+.btn.p{background:var(--acc);color:#fff}.btn.o{border:1.5px solid var(--line);background:var(--bg)}
+.floors{display:flex;gap:8px;padding:10px 18px 8px;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--line)}
+.floors button{flex:1;min-height:46px;border-radius:12px;background:var(--card);font-weight:700;font-size:16px;line-height:1.2}
+.floors button span{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.floors button[aria-pressed=true]{background:var(--deep);color:#f5f3ee}
+.floors button[aria-pressed=true] span{color:inherit;opacity:.85}
+.fl-intro{padding:14px 18px 2px;color:#b5aea3;font-size:14px;margin:0}
+#v-guide.on{background:#1a1917;margin-bottom:-84px;padding-bottom:84px}
+#v-guide .note{color:#a9a297;padding:0 18px 24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:12px 18px 18px}
+.w-card{text-align:left;display:block;border-radius:14px;overflow:hidden;background:#2a2825;position:relative;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.thumb{aspect-ratio:1/1;position:relative;display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:12px}
+.thumb .ph{position:absolute;inset:0}
+.thumb em{position:relative;font-style:normal;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.num{position:absolute;top:8px;left:8px;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.hi{position:absolute;top:8px;right:8px;background:var(--acc);color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px}
+.done{position:absolute;bottom:8px;right:8px;width:32px;height:32px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+.done svg{width:18px;height:18px}
+.w-card .meta{padding:9px 11px 12px}
+.w-card h3{margin:0;font-size:15px;line-height:1.35;color:#f2efe9}
+.w-card p{margin:2px 0 0;font-size:13px;color:#b5aea3}
+.stage{background:#1f1d1a;color:#f2efe9;padding-bottom:20px;margin-bottom:20px}
+.stage .cr,.stage .g-head .orig,.stage .where i{color:#a9a297}
+.stage .where{background:rgba(255,255,255,.08)}
+.stage .top span{color:#a9a297!important}
+.part{position:absolute;bottom:0;left:0;height:4px;background:var(--acc)}
+/* guide sheet */
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;display:none}
+.sheet.on{display:block}
+.sheet .in{max-width:520px;margin:0 auto;padding-bottom:170px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 10px 0}
+.icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px}
+.big{aspect-ratio:4/3;margin:8px 18px 0;border-radius:16px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:12px;color:#fff;font-size:13px}
+.big .ph{position:absolute;inset:0}.big em{position:relative;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.g-head{padding:16px 18px 0}
+.g-head h2{font-size:26px;line-height:1.2;margin:0}
+.g-head .orig{color:var(--mute);font-size:14px;margin:4px 0 0}
+.where{display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:14px;background:var(--card);padding:6px 12px;border-radius:12px}
+.where i{font-style:normal;color:var(--mute);font-size:13px}
+.player{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:520px;z-index:25;padding:10px 16px 12px;border-radius:18px 18px 0 0;background:rgba(28,26,23,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);color:#f2efe9;box-shadow:0 -6px 20px rgba(0,0,0,.18)}
+.player .row{align-items:center;flex-wrap:nowrap}
+.play{width:52px;height:52px;border-radius:50%;background:#fff;color:var(--deep);display:grid;place-items:center;flex:none}
+.play svg{width:28px;height:28px}
+.bar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.seek{flex:1;position:relative;padding:16px 0;cursor:pointer;touch-action:none;display:flex;align-items:center}
+.seek .knob{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4);pointer-events:none}
+.seek:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:8px}
+.seek.drag .knob{width:26px;height:26px;margin:-13px 0 0 -13px}
+.nhint{margin:0;padding:0 18px 8px;font-size:13px;color:var(--mute)}
+.bar div{height:100%;background:var(--acc);width:0}
+.ptime{font-size:13px;opacity:.85;margin-top:8px;display:flex;justify-content:space-between;gap:8px}
+.skip{font-size:13px;text-decoration:underline;opacity:.85;min-height:32px}
+.narr{padding:0 18px;font-size:17px;line-height:1.8}
+.narr span{transition:background .2s}
+.narr span.cur{background:light-dark(#ffe3dc,#4a2a24);border-radius:4px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;padding:20px 18px}
+.nav .btn{flex:1}
+.nav .tolist{flex:1 1 100%}
+.toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:24px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .3s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.toast.see{background:rgba(34,32,29,.5);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.28)}
+/* tabs */
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--line);z-index:10}
+nav.tabs .wrap{max-width:520px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;min-height:64px;font-size:14px;color:var(--mute);font-weight:500}
+nav.tabs button[aria-current=page]{color:var(--blue);font-weight:700;box-shadow:inset 0 3px 0 var(--blue)}
+.view{display:none}.view.on{display:block}
+.pad{padding:18px}
+.pad h2{font-size:26px;margin:4px 0 4px;line-height:1.2}
+.lead{color:var(--mute);margin:0 0 16px;font-size:15px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.stat div{background:var(--card);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:28px;line-height:1.1;color:var(--blue)}
+.stat span{font-size:13px;color:var(--mute)}
+.fbar{margin:0 0 12px}
+.fbar .lab{display:flex;justify-content:space-between;font-size:14px}
+.fbar .t{height:10px;border-radius:5px;background:var(--card);overflow:hidden;margin-top:4px}
+.fbar .t div{height:100%;background:var(--blue)}
+.log{list-style:none;margin:16px 0 0;padding:0}
+.log li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.log .sw{width:48px;height:48px;border-radius:10px;flex:none}
+.log b{display:block;font-size:15px;line-height:1.3}
+.log small{color:var(--mute);font-size:13px}
+.reset{width:100%;margin-top:22px;color:#b3412e;border-color:rgba(179,65,46,.45)}
+.reset.arm{background:#b3412e;color:#fff;border-color:#b3412e}
+.reset+small{display:block;margin-top:8px;color:var(--mute);font-size:13px;text-align:center}
+.empty{background:var(--card);border-radius:14px;padding:18px;color:var(--mute);font-size:15px}
+.trip{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:14px}
+.trip b{color:var(--ink)}
+.al{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.al .ph-area{aspect-ratio:16/10;position:relative;display:flex;align-items:flex-end;padding:10px;color:#fff;font-size:12px}
+.al .ph-area img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.al .ph-area .ph{position:absolute;inset:0}
+.al .ph-area em{position:relative;font-style:normal;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.al .body{padding:12px 14px 14px}
+.al h3{margin:0;font-size:17px;line-height:1.3}
+.al .sub{font-size:13px;color:var(--mute);margin:2px 0 10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);font-size:14px;display:inline-flex;align-items:center;gap:6px;background:var(--bg)}
+.chip[aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:700}
+.chip input{position:absolute;width:1px;height:1px;opacity:0}
+label.chip{cursor:pointer;position:relative}
+textarea{width:100%;margin-top:10px;font:16px/1.5 inherit;font-family:inherit;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;min-height:64px}
+.voice{font-size:13px;color:var(--mute);margin-top:8px}
+.end{width:100%;margin-top:6px}
+/* summary card */
+.sum{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.sum.on{display:flex}
+.card{background:#fff;color:#141a26;width:100%;max-width:400px;border-radius:20px;overflow:hidden}
+.card .hd{background:var(--deep);color:#fff;padding:20px}
+.card .hd small{opacity:.8;font-size:13px}
+.card .hd h2{margin:4px 0 0;font-size:28px;line-height:1.15}
+.card .hd p{margin:6px 0 0;font-size:14px;opacity:.9}
+.card ol{margin:0;padding:14px 20px 4px 40px;font-size:15px}
+.card ol li{padding:3px 0}
+.card .best{margin:8px 20px 0;background:#fdece8;border-radius:12px;padding:12px;font-size:14px}
+.card .best b{display:block;font-size:16px}
+.card .ft{display:flex;gap:8px;padding:16px 20px 20px;flex-wrap:wrap}
+.card .ft .btn{flex:1}
+.card .btn.o{background:#fff;color:#141a26;border-color:#dde2ea}
+.note{font-size:12px;color:var(--mute);padding:6px 18px 0;margin:0}
+.ph{overflow:hidden}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ph img.bl{object-fit:cover;filter:blur(16px) brightness(.55);transform:scale(1.2)}
+.w-card.wide{grid-column:1/-1}.w-card.wide .thumb{aspect-ratio:2/1}
+.big{aspect-ratio:auto;padding:0;display:block;background:#16191f}
+.big .ph.fit{position:relative;inset:auto;min-height:140px;background:#16191f!important}
+.big .ph.fit img{position:relative;width:100%;height:auto;max-height:68vh;object-fit:contain}
+.big .ph.fit img.bl{position:absolute;inset:0;height:100%;max-height:none;object-fit:cover}
+.cr{font-size:12px;color:var(--mute);padding:6px 18px 0;margin:0}
+.pt{margin:0 0 6px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .pt{color:#bdb6ab}
+/* design v2: light cover, refined type */
+body{font-family:"Pretendard Variable",Pretendard,"IBM Plex Sans KR",system-ui,sans-serif;letter-spacing:-.01em;line-height:1.65}
+h1,.g-head h2,.pad h2,.w-card h3,.al h3,.card .hd h2{font-family:"Noto Serif KR",serif;font-weight:700;letter-spacing:-.02em}
+header{background:linear-gradient(180deg,#fbf9f5 0%,#f1ece3 100%);color:var(--ink);padding:22px 20px 16px}
+header .eyebrow{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);opacity:1;font-weight:600}
+h1{font-size:30px;line-height:1.15;margin:4px 0 0}
+.loc{background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(0,0,0,.05);margin-top:14px}
+.loc b{color:var(--blue)}
+.btn.w{background:var(--deep);color:#fff}.btn.g{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.floors{background:#f1ece3;border-bottom:1px solid var(--line);padding:4px 20px 12px}
+.floors button{background:#fff;border:1px solid var(--line);font-family:"Noto Serif KR",serif;font-weight:700}
+.floors button span{font-family:"Pretendard Variable",Pretendard,"IBM Plex Sans KR",system-ui,sans-serif;font-weight:500}
+.floors button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.fl-intro{padding:18px 20px 4px;line-height:1.6}
+.grid{padding:14px 20px 22px;gap:12px}
+.w-card .meta{padding:10px 12px 13px}
+.w-card h3{font-size:15.5px}
+.num{background:rgba(255,255,255,.92);color:#22201d;font-family:"Noto Serif KR",serif}
+.hi{background:rgba(196,85,63,.92);font-weight:600}
+.g-head h2{font-size:28px}
+.narr{line-height:1.9;color:#2e2b27}
+.pad h2{font-size:28px}
+.stat b{font-family:"Noto Serif KR",serif}
+nav.tabs{background:rgba(251,249,245,.96);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+nav.tabs button[aria-current=page]{color:var(--ink);box-shadow:inset 0 2px 0 var(--ink)}
+
+/* v3: zoom, speed, spots, floor map */
+button.big{width:calc(100% - 36px);text-align:left;cursor:zoom-in}
+.big .zb{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(20,18,16,.72);color:#fff;font-size:13px;font-weight:600;padding:5px 10px;border-radius:12px;pointer-events:none}
+.spots{position:absolute;inset:0;pointer-events:none;z-index:2}
+.spot{position:absolute;border:3px solid #ffd27a;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 18px rgba(255,210,122,.55);transform:translate(-50%,-50%);animation:spIn .35s ease-out}
+.spot b{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);white-space:nowrap;background:rgba(20,18,16,.88);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px}
+.spot.up b{top:auto;bottom:100%;transform:translate(-50%,-6px)}
+.spot.l b{left:0;transform:translate(0,6px)}.spot.r b{left:auto;right:0;transform:translate(0,6px)}
+.spot.up.l b{transform:translate(0,-6px)}.spot.up.r b{transform:translate(0,-6px)}
+@keyframes spIn{from{opacity:0;scale:1.4}to{opacity:1;scale:1}}
+.looks{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 18px 0}
+.looks>span{font-size:13px;color:#a9a297;margin-right:2px}
+.look{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(255,255,255,.22);font-size:14px;color:#f2efe9}
+.look[aria-pressed=true]{background:#ffd27a;border-color:#ffd27a;color:#22201d;font-weight:600}
+.narr span.has{border-bottom:2px dotted #c9a45c;cursor:pointer}
+.narr span{cursor:pointer}
+.speed{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid rgba(255,255,255,.3);font-size:14px;font-weight:600;color:#fff}
+.zoom{position:fixed;inset:0;z-index:50;background:#0d0c0b;display:none;align-items:center;justify-content:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.zoom.on{display:flex}
+.zoom img{max-width:100vw;max-height:100vh;object-fit:contain;transform-origin:center;will-change:transform;-webkit-user-drag:none}
+.zoom .zx{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.14);color:#fff;z-index:2}
+.zoom .zh{position:absolute;left:0;right:0;bottom:18px;margin:0;text-align:center;color:#cfc8bd;font-size:14px;pointer-events:none}
+.zoom .zt{position:absolute;left:16px;top:18px;right:70px;margin:0;color:#f2efe9;font-size:15px;font-family:"Noto Serif KR",serif;font-weight:700;pointer-events:none}
+.vt{padding:10px 20px 0;display:flex;gap:8px}
+.vt button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(255,255,255,.25);color:#f2efe9;font-size:14px;font-weight:600}
+.vt button[aria-pressed=true]{background:#f2efe9;color:#22201d;border-color:#f2efe9}
+.fmap{margin:12px 20px 4px;background:#24221f;border-radius:16px;padding:12px 12px 10px;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.fmap .mw{position:relative;aspect-ratio:340/210}
+.fmap svg{position:absolute;inset:0;width:100%;height:100%}
+.fmap svg text{fill:#8f887d;font-size:10px;font-family:inherit}
+.md{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#f2efe9;color:#22201d;font-size:13px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 3px #24221f}
+.md.ok{background:var(--ok);color:#fff}.md.hi{box-shadow:0 0 0 3px #24221f,0 0 0 5px #c4553f}
+.md::after{content:"";position:absolute;inset:-7px}
+.fmap .mk{margin:8px 2px 0;font-size:13px;color:#a9a297;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v4: 볼 곳 표시 (영역 강조, 자동 확대, 문장 타이밍) */
+.big .ph.fit.cw{min-height:0}
+.cam{position:absolute;top:0;left:0;transform-origin:50% 50%;transition:transform 1.4s cubic-bezier(.33,0,.2,1);will-change:transform;--s:1;z-index:1}
+.big .ph.fit .cam img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill}
+.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ov .dim{fill:rgba(8,7,6,.6);transition:opacity 1s ease}
+.ov .shs{filter:drop-shadow(0 0 3px rgba(0,0,0,.75))}
+.ov .sh{fill:none;stroke:#ffd27a;stroke-width:calc(2.5px / var(--s,1));vector-effect:non-scaling-stroke}
+.ov .sh.new{animation:shIn .9s ease-out,shPulse 2.4s ease-in-out .9s 1}
+.ov .sh.out,.ov .mk .out{animation:shOut .9s ease forwards}.ov .mk .new{animation:shIn .9s ease-out}
+@keyframes shIn{from{opacity:0}to{opacity:1}}@keyframes shOut{from{opacity:1}to{opacity:0}}@keyframes shPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.labs{position:absolute;inset:0;pointer-events:none}
+.labs .lab{position:absolute;width:0;height:0;transform:scale(calc(1 / var(--s,1)));transform-origin:0 0}
+.labs .lab b{position:absolute;left:0;top:0;white-space:nowrap;background:rgba(20,18,16,.9);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px;border:1px solid rgba(255,210,122,.55)}
+.labs .lab.new b{animation:labIn .9s ease-out}
+@keyframes labIn{from{opacity:0}to{opacity:1}}
+.zw{position:relative;flex:none;transform-origin:center;will-change:transform;--s:1}
+.zoom .zw img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none}
+.zl{position:absolute;left:0;right:0;bottom:46px;display:flex;gap:6px;overflow-x:auto;padding:0 14px;z-index:2;touch-action:pan-x;scrollbar-width:none}
+.zl .look{flex:none;background:rgba(20,18,16,.72)}
+.look.all{border-style:dashed}
+.lv{display:flex;gap:8px;padding:4px 18px 12px}
+.lv button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all}
+.lv button small{font-size:13px;font-weight:400;color:var(--mute)}
+.lv button[aria-pressed=true]{border-color:#22201d;background:#22201d;color:#fff}
+.lv button[aria-pressed=true] small{color:#d9d3c7}
+.labs .lab b{transform:none!important}
+
+/* v9: pinned photo, home level choice, gold reading mark, gallery summary card, demo button */
+.pinw{position:fixed;top:0;left:0;right:0;margin:0 auto;max-width:520px;z-index:6;background:#1f1d1a;border-radius:0 0 16px 16px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.35);transform:translateY(-105%);transition:transform .3s ease;visibility:hidden}
+.pinw.on{transform:none;visibility:visible}
+.pin{display:block;width:100%;padding:0;margin:0;position:relative;cursor:pointer}
+.pcw{position:relative;overflow:hidden;background:#16191f}
+.pcw .cam img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.pcw img.bl{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(16px) brightness(.55);transform:scale(1.2)}
+.pinx{position:absolute;right:8px;top:8px;z-index:3;min-height:32px;padding:0 12px;border-radius:16px;background:rgba(20,18,16,.72);color:#fff;font-size:13px;font-weight:600}
+.pinpill{position:fixed;top:10px;right:max(12px,calc(50% - 248px));z-index:6;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(31,29,26,.92);color:#f2efe9;font-size:13px;font-weight:600;border:1px solid rgba(201,164,92,.6);box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.pinpill[hidden]{display:none}
+/* v15: pinned photo slides and fades in, info band under it */
+.pinw{opacity:0;transform:translateY(-100%);transition:transform .55s cubic-bezier(.22,.8,.25,1),opacity .35s ease,visibility 0s linear .55s}
+.pinw.on{opacity:1;transform:none;transition:transform .55s cubic-bezier(.22,.8,.25,1),opacity .45s ease,visibility 0s}
+.pband{padding:9px 16px 11px;background:#1f1d1a;color:#f2efe9;border-top:1px solid rgba(201,164,92,.35);text-align:left}
+.pbt{margin:0;font:600 15px/1.35 "Noto Serif KR",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbt small{font:400 13px/1.35 Pretendard,system-ui,sans-serif;color:#b9b2a6;margin-left:4px}
+.pbm{margin:4px 0 0;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;line-height:1.4}
+#pbnow{color:#d9b86c;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pbleft{color:#b9b2a6;flex:none}
+@media (prefers-reduced-motion:reduce){.pinw,.pinw.on{transition:none}}
+.lvg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.lvg>span{width:100%;font-size:13px;color:var(--mute)}
+.lvg button{flex:1;min-height:52px;border-radius:14px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:15px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;word-break:keep-all}
+.lvg button small{font-size:13px;font-weight:400;color:var(--mute)}
+.lvg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.lvg button[aria-pressed=true] small{color:#c9a45c}
+.lv{align-items:center;gap:6px;padding:2px 18px 10px}
+.lv>span{font-size:13px;color:var(--mute);margin-right:2px}
+.lv button{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border-width:1px;font-size:14px;flex-direction:row}
+#narr p{margin:0 0 1.1em;text-align:justify;text-justify:inter-word}
+#narr p:last-child{margin-bottom:0}
+#narr{margin-top:22px}
+#narr span.cur{background:#efdfb4;box-shadow:0 0 0 2px #efdfb4;border-radius:4px}
+.card{background:#fbf8f2;color:var(--ink)}
+.card .hd{background:#1f1d1a;border-bottom:2px solid #c9a45c}
+.card .hd small{color:#c9a45c;opacity:1;letter-spacing:.06em}
+.card ol li::marker{color:#8f6d32;font-weight:700}
+.card .best{background:#f3ead6;border-left:3px solid #c9a45c}
+.card .best b{font-family:"Noto Serif KR",serif}
+.card .btn.o{background:transparent;color:var(--ink);border-color:var(--line)}
+.demo{margin:0;padding:22px 18px 0;text-align:center}
+.demo .skip{color:var(--mute);font-size:13px;opacity:1}
+
+/* v11: whole pinned photo, play bar that hides while reading */
+.player{transition:transform .28s ease}
+.player.hid{transform:translateY(calc(100% + 8px))}
+.pmini{position:fixed;left:50%;bottom:14px;z-index:24;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 6px;border-radius:22px;background:rgba(28,26,23,.94);color:#f2efe9;font-size:13px;font-weight:600;border:1px solid rgba(201,164,92,.55);box-shadow:0 6px 16px rgba(0,0,0,.28);overflow:hidden;transform:translate(-50%,calc(100% + 24px));transition:transform .28s ease;visibility:hidden}
+.pmini.on{transform:translate(-50%,0);visibility:visible}
+.pmi{width:32px;height:32px;border-radius:50%;background:#fff;color:#1f1d1a;display:grid;place-items:center;flex:none}
+.pmi svg{width:16px;height:16px}
+.pml{color:#e2c88f}
+.pmt{color:#d9d3c7;font-weight:400}
+.pmb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
+.pmb b{display:block;height:100%;width:0;background:#c9a45c}
+@media (prefers-reduced-motion:reduce){.player,.pmini{transition:none}}
+
+/* v12: museum intro label, hide button on the play bar */
+.hi.intro{background:rgba(31,29,26,.88);color:#e2c88f;border:1px solid rgba(201,164,92,.6)}
+.phd{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.phd .pt{flex:1;min-width:0;margin:0}
+.plist{flex:none;min-height:32px;padding:0 10px;border-radius:16px;color:#d9d3c7;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.phide{flex:none;display:inline-flex;align-items:center;gap:2px;min-height:32px;padding:0 6px 0 10px;border-radius:16px;color:#d9d3c7;font-size:13px;font-weight:600;background:rgba(255,255,255,.08)}
+.phide svg{width:16px;height:16px}
+.pauto{flex:none;min-height:32px;padding:0 10px;border-radius:16px;color:#d9d3c7;font-size:13px;font-weight:600;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+.pauto b{font-weight:700}.pauto[aria-pressed=true]{background:#c9a45c;color:#1f1d1a;border-color:#c9a45c}
+.top3{padding:12px 18px 6px;background:#f1ece3}
+.crs{display:flex;gap:6px}.crs button{flex:1;min-height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.crs button span{font-size:12.5px;font-weight:500;color:var(--mute)}.crs button[aria-pressed=true]{background:var(--deep);color:#f2efe9;border-color:var(--deep)}.crs button[aria-pressed=true] span{color:#d9c08a}
+.prog{margin:12px 0 2px}.prog .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}.prog .lab b{color:var(--ink)}.prog .t{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.prog .t div{height:100%;background:#c9a45c;border-radius:3px}
+.cin{font-size:14px;color:var(--mute);margin:10px 0 8px;line-height:1.6;word-break:keep-all}.cgo{width:100%}
+.offl{margin:12px 0 6px}.offl .btn{width:100%}.offl p{font-size:13px;color:var(--mute);margin:6px 2px 0;line-height:1.55;word-break:keep-all}.offl .ob{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.offl .ob div{height:100%;width:0;background:#c9a45c;transition:width .2s}
+.zh{grid-column:1/-1;margin:8px 0 -4px;font-size:13px;font-weight:700;letter-spacing:.02em;color:#c9a45c}
+.seen{padding:22px 18px 0;text-align:center}.seen .btn{min-width:180px}.seen p{font-size:13px;color:var(--mute);margin:8px 0 0;word-break:keep-all}
+
+.crs button{font-size:13px;padding:0 2px;word-break:keep-all}.crs button span{font-size:12px}
+.w-card .wa{margin:0 0 3px;font-size:12.5px;font-weight:700;color:#d9b56c;letter-spacing:.01em;line-height:1.3}
+.w-card .wa+h3{margin:0}
+.zh.za{font-size:14.5px;color:#e6c47e;margin-top:14px;scroll-margin-top:12px}.zh.za span{font-weight:500;color:#a99f90;font-size:12.5px;margin-left:4px}
+.arc{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;margin-top:4px;-webkit-overflow-scrolling:touch}
+.arc button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;white-space:nowrap}
+.arc button span{color:var(--mute);font-weight:500;margin-left:2px}
+.g-head .gart{margin:0 0 4px;font-size:14px;font-weight:700;color:#d9b56c}
+/* v16: softer pinned-photo entrance: short drop with fade, ease-out */
+.pinw{opacity:0;transform:translate3d(0,-28px,0);will-change:transform,opacity;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .3s ease-out,visibility 0s linear .42s}
+.pinw.on{opacity:1;transform:none;transition:transform .42s cubic-bezier(.16,1,.3,1),opacity .38s ease-out,visibility 0s}
+@media (prefers-reduced-motion:reduce){.pinw,.pinw.on{transition:opacity .2s linear,visibility 0s;transform:none}}
+/* v17: art movement chip on each work */
+.mvw{margin-top:10px}
+.mvc{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid rgba(201,164,92,.6);color:#d9c08a;font-size:14px;font-weight:600;background:rgba(201,164,92,.08)}
+.mvc svg{width:14px;height:14px;transition:transform .2s ease-out}.mvc[aria-expanded=true] svg{transform:rotate(180deg)}
+.mvd{margin-top:8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.65;color:#e8e3da}
+.mvd ul{margin:0;padding-left:18px}.mvd li+li{margin-top:4px}
+</style>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f1d1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="프라도">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+</head>
+<body>
+<div class="app">
+  <section class="view on" id="v-guide">
+    <header>
+      <small class="eyebrow">Museo del Prado · Audio Guide</small>
+      <h1>프라도 미술관</h1>
+      <p style="margin:6px 0 0;font-size:13px;color:#6b6257">v4 대본 30편 · 일레븐랩스 녹음 · 그림 표시 시안</p>
+    </header>
+    <div class="top3" id="top3"></div>
+    <div class="floors" id="floors" role="group" aria-label="층 선택"></div>
+    <p class="fl-intro" id="flIntro"></p>
+    <div class="vt"><button id="mapBtn" aria-pressed="false">층 배치도 보기</button></div>
+    <div class="fmap" id="fmap" hidden></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="view" id="v-log">
+    <div class="pad">
+      <small style="color:var(--mute)">관람 기록</small>
+      <h2>오늘 관람한 작품</h2>
+      <p class="lead" id="logLead"></p>
+      <div class="stat" id="stat"></div>
+      <div id="fbars"></div>
+      <ul class="log" id="logList"></ul>
+      <button class="btn o reset" id="resetLog">관람 기록 초기화</button>
+      <small>관람한 작품 표시, 들은 시간, 앨범의 하트·메모·사진이 모두 지워져요. 고른 코스, 재생 속도, 내려받은 음성은 그대로 남아요.</small>
+    </div>
+  </section>
+
+  <section class="view" id="v-album">
+    <div class="pad">
+      <small style="color:var(--mute)">앨범</small>
+      <h2 id="albumTitle">프라도 관람 앨범</h2>
+      <p class="lead">해설을 끝까지 듣거나 '봤어요'를 누른 작품이 자동으로 담겨요. 사진, 하트, 메모를 남겨 보세요.</p>
+      <div class="trip"><span aria-hidden="true">🗓</span><div>여행 앱에서는 이 앨범이 <b>마드리드 여행 첫째 날 · 프라도</b> 일정에 자동으로 붙어요. <span style="color:var(--mute)">(시제품에서는 연결 안 됨)</span></div></div>
+      <div id="albumList"></div>
+      <button class="btn p end" id="endBtn">관람 마치고 요약 카드 만들기</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" aria-label="화면"><div class="wrap">
+  <button data-v="guide" aria-current="page">가이드</button>
+  <button data-v="log">관람 기록</button>
+  <button data-v="album">앨범</button>
+</div></nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="작품 해설"><div class="in" id="sheetIn"></div></div>
+<div class="sum" id="sum" role="dialog" aria-modal="true" aria-label="관람 요약 카드"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="사진 크게 보기"></div>
+
+<script>
+{
+const FLOORS={"0": {"name": "0층", "sub": "아래층", "intro": "플랑드르와 이탈리아 초기 그림, 뒤러, 그리고 고야의 「5월 3일」과 검은 그림이 있어요."}, "1": {"name": "1층", "sub": "중심층", "intro": "벨라스케스의 「시녀들」을 중심으로 스페인 황금시대, 티치아노, 루벤스, 고야의 궁정 그림이 있어요."}, "2": {"name": "2층", "sub": "위층", "intro": "고야가 왕실 태피스트리를 위해 그린 밝은 밑그림과, 프라도에 하나뿐인 렘브란트 그림이 있어요."}};
+const W=[{"id": "building", "f": "0", "t": "프라도 미술관 이야기", "o": "Edificio Villanueva, 1785 · 미술관 개관 1819", "a": "프라도 미술관 건물", "room": "0층 · 미술관 소개", "c": ["#b1bac8", "#7796c1", "#526d8f"], "intro": 1, "v": 1, "zone": "미술관 소개"}, {"id": "cardinal", "f": "0", "t": "추기경의 초상", "o": "El cardenal, 1510–1511", "a": "라파엘로", "room": "0층 · 이탈리아 르네상스", "c": ["#945d3f", "#633117", "#2b200e"], "v": 1, "zone": "이탈리아 르네상스"}, {"id": "angelico", "f": "0", "t": "수태고지", "o": "La Anunciación, 1425–1426", "a": "프라 안젤리코", "room": "0층 · 이탈리아 르네상스", "c": ["#bba68f", "#8f7360", "#4d413f"], "hi": 1, "zone": "이탈리아 르네상스", "v": 1}, {"id": "mantegna", "f": "0", "t": "성모의 죽음", "o": "El Tránsito de la Virgen, 1462년경", "a": "안드레아 만테냐", "room": "0층 · 이탈리아 르네상스", "c": ["#9e907c", "#695d4a", "#473929"], "v": 1, "zone": "이탈리아 르네상스"}, {"id": "bruegel", "f": "0", "t": "죽음의 승리", "o": "El triunfo de la Muerte, 1562–1563", "a": "피터르 브뤼헐 (아버지)", "room": "0층 · 플랑드르 회화", "c": ["#ab946c", "#846a46", "#543c2a"], "hi": 1, "v": 1, "zone": "플랑드르 회화"}, {"id": "garden", "f": "0", "t": "쾌락의 정원", "o": "El jardín de las delicias, 1490–1500", "a": "히에로니무스 보스", "room": "0층 · 플랑드르 회화", "c": ["#a5a57e", "#847b4e", "#453e27"], "hi": 1, "v": 1, "zone": "플랑드르 회화"}, {"id": "weyden", "f": "0", "t": "십자가에서 내려지심", "o": "El Descendimiento, 1443년 이전", "a": "로히어르 판데르 베이던", "room": "0층 · 플랑드르 회화", "c": ["#655f46", "#372e22", "#160d0a"], "hi": 1, "zone": "플랑드르 회화", "v": 1}, {"id": "durer", "f": "0", "t": "자화상", "o": "Autorretrato, 1498", "a": "알브레히트 뒤러", "room": "0층 · 독일 회화", "c": ["#7e6f45", "#4d4122", "#272112"], "v": 1, "zone": "독일 회화"}, {"id": "adameve", "f": "0", "t": "아담과 이브", "o": "Adán y Eva, 1507", "a": "알브레히트 뒤러", "room": "0층 · 독일 회화", "c": ["#a47d61", "#533b2a", "#191615"], "v": 0, "zone": "독일 회화"}, {"id": "may2", "f": "0", "t": "1808년 5월 2일", "o": "El 2 de mayo de 1808 en Madrid o \"La lucha con los mamelucos\", 1814", "a": "프란시스코 고야", "room": "0층 · 고야", "c": ["#95846a", "#776048", "#533a25"], "hi": 1, "v": 1, "zone": "고야"}, {"id": "may3", "f": "0", "t": "1808년 5월 3일", "o": "El 3 de mayo en Madrid o \"Los fusilamientos\", 1814", "a": "프란시스코 고야", "room": "0층 · 고야", "c": ["#8c704e", "#4a3b29", "#241f19"], "hi": 1, "v": 1, "zone": "고야"}, {"id": "saturn", "f": "0", "t": "아들을 먹어 치우는 사투르누스", "o": "Saturno, 1820–1823", "a": "프란시스코 고야", "room": "0층 · 고야", "c": ["#64573d", "#222327", "#070b16"], "hi": 1, "zone": "고야", "v": 1}, {"id": "dog", "f": "0", "t": "개", "o": "Perro semihundido, 1820–1823", "a": "프란시스코 고야", "room": "0층 · 고야", "c": ["#c4a773", "#ae9360", "#6f542e"], "zone": "고야", "v": 1}, {"id": "caravaggio", "f": "1", "t": "다윗과 골리앗", "o": "David vencedor de Goliat, hacia 1600", "a": "카라바조", "room": "1층 · 이탈리아 바로크", "c": ["#896a43", "#192014", "#04120e"], "v": 0, "zone": "이탈리아 바로크"}, {"id": "greco_noble", "f": "1", "t": "가슴에 손을 얹은 기사", "o": "El caballero de la mano en el pecho, 1580년경", "a": "엘 그레코", "room": "1층 · 엘 그레코", "c": ["#56452c", "#312515", "#110e0a"], "hi": 1, "v": 1, "zone": "엘 그레코"}, {"id": "greco_trinity", "f": "1", "t": "삼위일체", "o": "La Trinidad, 1577–1579", "a": "엘 그레코", "room": "1층 · 엘 그레코", "c": ["#b3a986", "#968464", "#67573f"], "zone": "엘 그레코", "v": 1}, {"id": "agnus", "f": "1", "t": "하느님의 어린 양", "o": "Agnus Dei, 1635–1640", "a": "프란시스코 데 수르바란", "room": "1층 · 스페인 바로크", "c": ["#8f7b5a", "#393322", "#16150f"], "v": 0, "zone": "스페인 바로크"}, {"id": "breda", "f": "1", "t": "브레다의 항복", "o": "Las lanzas o La rendición de Breda, hacia 1635", "a": "디에고 벨라스케스", "room": "1층 · 벨라스케스", "c": ["#98acaa", "#777863", "#433425"], "hi": 1, "v": 1, "zone": "벨라스케스"}, {"id": "vulcan", "f": "1", "t": "불카누스의 대장간", "o": "La fragua de Vulcano, 1630", "a": "디에고 벨라스케스", "room": "1층 · 벨라스케스", "c": ["#826a49", "#5a4621", "#342a10"], "v": 1, "zone": "벨라스케스"}, {"id": "meninas", "f": "1", "t": "시녀들", "o": "Las Meninas, 1656", "a": "디에고 벨라스케스", "room": "1층 · 벨라스케스", "c": ["#57422a", "#231a0f", "#110d09"], "hi": 1, "v": 1, "zone": "벨라스케스"}, {"id": "christ", "f": "1", "t": "십자가의 그리스도", "o": "Cristo crucificado, hacia 1632", "a": "디에고 벨라스케스", "room": "1층 · 벨라스케스", "c": ["#7d6446", "#1e201a", "#161713"], "zone": "벨라스케스", "v": 1}, {"id": "spinners", "f": "1", "t": "실 잣는 여인들", "o": "Las hilanderas o La fábula de Aracne, 1655–1660", "a": "디에고 벨라스케스", "room": "1층 · 벨라스케스", "c": ["#897b6b", "#5e4b36", "#382b1f"], "hi": 1, "v": 1, "zone": "벨라스케스"}, {"id": "soult", "f": "1", "t": "무염시태 (술트의 무염시태)", "o": "La Inmaculada Concepción de los Venerables, 1660–1665", "a": "바르톨로메 에스테반 무리요", "room": "1층 · 무리요", "c": ["#b3a295", "#866b58", "#453225"], "v": 1, "zone": "무리요"}, {"id": "graces", "f": "1", "t": "삼미신", "o": "Las tres Gracias, 1630–1635", "a": "페테르 파울 루벤스", "room": "1층 · 플랑드르 바로크", "c": ["#dbcab0", "#988461", "#51422a"], "hi": 1, "v": 1, "zone": "플랑드르 바로크"}, {"id": "charles5", "f": "1", "t": "뮐베르크의 카를 5세", "o": "El emperador Carlos V, a caballo, en Mühlberg, 1548", "a": "티치아노", "room": "1층 · 베네치아 회화", "c": ["#6f5c41", "#3b3020", "#241a0e"], "hi": 1, "v": 1, "zone": "베네치아 회화"}, {"id": "danae", "f": "1", "t": "다나에", "o": "Dánae recibiendo la lluvia de oro, 1560–1565", "a": "티치아노", "room": "1층 · 베네치아 회화", "c": ["#c3b394", "#736143", "#2f2317"], "v": 1, "zone": "베네치아 회화"}, {"id": "family", "f": "1", "t": "카를로스 4세의 가족", "o": "La familia de Carlos IV, 1800", "a": "프란시스코 고야", "room": "1층 · 고야", "c": ["#987d58", "#5d442b", "#2d1e14"], "hi": 1, "zone": "고야", "v": 1}, {"id": "maja_d", "f": "1", "t": "옷 벗은 마하", "o": "La maja desnuda, 1795–1800", "a": "프란시스코 고야", "room": "1층 · 고야", "c": ["#9b845e", "#433c2c", "#27261d"], "hi": 1, "zone": "고야", "v": 1}, {"id": "maja_v", "f": "1", "t": "옷 입은 마하", "o": "La maja vestida, 1800–1807", "a": "프란시스코 고야", "room": "1층 · 고야", "c": ["#9f968e", "#3e3835", "#1d1512"], "hi": 1, "zone": "고야", "v": 1}, {"id": "rembrandt", "f": "2", "t": "유디트", "o": "Judit en el banquete de Holofernes, 1634", "a": "렘브란트 판레인", "room": "2층 · 네덜란드 회화", "c": ["#75623d", "#0f0905", "#010101"], "zone": "네덜란드 회화", "v": 1}];
+/* 해설 두 가지: b 입문 2분 (처음 보는 분), e 심화 3분 (미술을 아는 분). 빈 줄은 문단 */
+const TX={"building":{"b":"프라도 미술관에 오신 것을 환영해요. 지금 보고 계신 건물은 스페인의 건축가 후안 데 비야누에바가 1785년에 설계했어요. 원래는 미술관이 아니라 왕 카를로스 3세가 자연사 박물관으로 쓰려고 지은 건물이었어요. 그러니까 처음부터 그림을 위한 건물은 아니었던 셈이죠.\n\n건물 한가운데에는 앞으로 튀어나온 입구가 있어요. 커다란 기둥 여섯 개가 지붕을 떠받치고 있어요. 고대 그리스와 로마의 신전을 본뜬 모습이에요. 이런 양식을 신고전주의라고 하는데, 비야누에바는 스페인 신고전주의를 대표하는 건축가예요. 그 위쪽, 지붕 바로 아래에는 사람들이 줄지어 새겨진 부조가 있어요. 이들은 회화, 조각, 건축 등 다양한 학문과 예술 분야를 의인화한 형상들입니다. 한데 줄지어 왕을 향해 모이는 구도는 스페인 왕실의 권위가 이 모든 지성과 아름다움을 품고 지킨다는 뜻이에요.\n\n그렇다면 자연사 박물관으로 지은 건물이 어떻게 미술관이 되었을까요? 건물은 완성될 무렵 나폴레옹 전쟁을 맞아 크게 파손되었어요. 전쟁이 끝난 뒤 건물을 복구하는 과정에서 페르난도 7세의 왕비 마리아 이사벨이 왕실의 방대한 회화를 대중에게 공개하는 미술관으로 쓰자고 적극적으로 설득하여 미술관으로 용도가 바뀌었어요. 1819년 11월, 전후 침체된 국가 위신을 세우고 스페인 회화의 우수성을 알리기 위해 프라도 미술관이 대중에게 문을 열었습니다.\n\n입구 앞에는 의자에 앉은 사람의 동상이 있어요. 바로 이 미술관을 대표하는 화가 벨라스케스예요. 그래서 이쪽 문을 벨라스케스 문이라고 불러요. 안에는 벨라스케스, 고야, 엘 그레코는 물론이고 티치아노, 루벤스, 보스의 걸작도 있어요. 작품이 워낙 많아 하루에 모두 보기는 어려워요. 꼭 보고 싶은 그림 몇 점을 정해 두고 그 앞에서 충분히 머무는 편이 훨씬 좋아요. 자, 이제 천천히 안으로 들어가 보세요."},"cardinal":{"b":"라파엘로의 「추기경의 초상」입니다. 추기경은 가톨릭 교회에서 교황 바로 아래의 높은 성직자예요. 르네상스 시대 이탈리아를 대표하는 화가 라파엘로가 로마에 온 지 얼마 안 된 1510년 무렵에 이 그림을 그렸어요.\n\n먼저, 갸름한 얼굴에 길게 뻗은 콧날, 꼭 다문 얇은 입술이 눈에 띄어요. 몸은 살짝 옆으로 돌렸는데 차가운 눈길만은 우리 쪽을 응시하고 있죠. 이런 모습에서 세련되고 영리하면서도 속을 알 수 없는 인상이 전해져요. 머리에 쓴 붉은 모자와 어깨의 붉은 망토는 추기경의 상징이에요. 붉은 옷차림과 표정을 함께 보면, 르네상스 시대의 냉철하고 지적인 추기경의 면모가 살아납니다.\n\n하지만, 이 인물이 누구인지는 지금도 확실하지 않아요. 교황 율리오 2세의 측근이던 알리도시 추기경으로 보는 의견이 가장 유력하지만 단정할 수는 없기 때문에, 작품 제목을 「추기경의 초상」으로 붙였어요.\n\n이번에는 회화 기법을 살펴볼게요. 라파엘로는 이 작은 그림에 여러 지역의 전통을 한꺼번에 녹여 냈어요. 살갗의 미세한 굴곡까지 다듬은 얼굴에는 플랑드르 초상화의 사실성이 담겼고, 빛의 광택과 옷감의 촉각적 질감, 깊이 있는 색채에는 베네치아 회화의 영향이 스며 있어요. 몸 전체는 위가 좁고 아래가 넓은 삼각형 모양인데, 레오나르도 다빈치가 「모나리자」에서 쓴 안정된 구도를 배운 거예요. 떠나기 전, 이름 모를 추기경의 차가운 눈빛을 잠시 마주해 보세요."},"angelico":{"b":"프라 안젤리코의 「수태고지」입니다. 수태고지란 천사가 마리아를 찾아와 하느님의 아들을 낳게 될 거라고 알려 주는 장면을 말해요. 안젤리코는 피렌체 근처 피에솔레의 수도원에 살던 수사였고, 이 그림은 그 수도원 성당을 위해 그린 제단화예요.\n\n화면 가운데에서는 천사 가브리엘이 무릎을 굽히고 있어요. 금빛 날개를 달고 두 손을 가슴에 모은 채 마리아에게 인사하고 있죠. 오른쪽의 마리아는 무릎 위에 책을 펼쳐 놓고 있다가, 두 팔을 가슴에 엇갈려 모으며 고개를 숙여요. 하느님의 뜻을 겸손하게 받아들이는 몸짓이에요.\n\n시선을 왼쪽 위 구석의 황금빛으로 옮겨 볼까요. 거기서 시작된 빛줄기가 비스듬히 내려와 마리아에게 닿고, 그 빛줄기 안에 작고 하얀 비둘기가 있어요. 이 비둘기는 성령을 뜻해요. 빛줄기의 끝은 마리아의 귀를 향합니다. 하느님의 말씀으로 아기를 갖게 되는 순간을 나타낸 거예요.\n\n한편, 왼쪽 정원에는 뜻밖의 장면이 있어요. 아담과 이브가 붉은 옷의 천사에게 쫓겨나고 있죠. 기둥 사이 쇠막대 위에 앉은 작은 새도 찾아보세요. 이 새는 겨울이 끝나고 봄이 오는 것을 가장 먼저 알리는 제비로 해석돼요. 아담과 이브의 죄로 어둠에 갇힌 겨울 같은 세상에, 하느님의 아들이 사람의 몸으로 태어나 봄이 오듯 인류를 구원할 것임을 상징하는 거예요.\n\n그림 아래 칸에는 작은 다섯 장면으로 마리아의 일생이 차례로 그려져 있으니, 이 부분도 한번 눈여겨보세요."},"mantegna":{"b":"안드레아 만테냐의 「성모의 죽음」입니다. 예수의 어머니 마리아가 세상을 떠나는 순간, 제자들이 모여 장례 예식을 올리는 장면이에요. 세로가 50센티미터쯤에 불과한 작은 그림인데, 위쪽이 일부 잘려 나가 지금의 크기가 되었어요.\n\n방 한가운데에는 성모가 누워 있어요. 두 손을 모은 채 눈을 감고 있죠. 그 뒤에서 책을 펴 든 흰 수염의 노인은 베드로예요. 예식의 기도문을 읽고 있어요. 앞쪽에서 몸을 깊이 숙인 제자도 예식을 돕고, 다른 제자들은 양쪽 촛대 곁에서 초를 들고 노래를 불러요. 맨 왼쪽에서 요한은 초 대신 야자나무 가지를 들고 있어요. 기독교 미술에서 야자나무는 시들지 않고 푸름을 유지하는 특성 때문에 영원한 생명을 상징해요. 따라서 이 가지는 천사가 성모에게 아들이 있는 영원한 생명의 나라, 곧 천국으로 돌아갈 것임을 알리며 건넨 낙원의 가지입니다. 성모의 죽음이 단순한 죽음이 아니라 영원한 생명을 의미한다는 것을 이해하면, 이 장면이 한층 다르게 다가올 거예요.\n\n이번에는 바닥을 보세요. 타일의 선이 창 쪽으로 갈수록 점점 좁아지죠. 멀리 있는 것을 작게 그려 깊이를 만드는 원근법이 적용되었어요. 이 바닥 무늬가 우리 눈길을 자연스럽게 성모의 침대로 이끌어요.\n\n눈을 들어 창밖을 보세요. 잔잔한 호수 위로 긴 다리가 뻗어 있죠. 이건 상상의 풍경이 아니라, 만테냐가 궁정 화가로 일하던 이탈리아 도시 만토바의 실제 모습이에요. 성경 이야기 속 방의 창 너머에 자기가 사는 도시를 그려 넣은 거예요. 이 장면은 이탈리아 회화에서 그림에 실제 장소를 그려낸 가장 이른 작품 중 하나로 꼽혀요."},"bruegel":{"b":"피터르 브뤼헐의 「죽음의 승리」입니다. 화면 가득 해골들이 몰려와 산 사람들을 덮치고 있어요. 왕도, 성직자도, 농부도 예외가 없습니다. 브뤼헐은 이 그림에 두 전통을 하나로 묶었어요. 해골이 신분을 가리지 않고 산 사람의 손을 잡아끄는 북유럽의 '죽음의 무도', 그리고 죽음이 개선장군처럼 행진하는 이탈리아의 '죽음의 승리' 전통을 합친 모습이에요.\n\n왼쪽 아래 구석부터 볼까요. 왕관을 쓴 왕이 쓰러져 있고, 해골 하나가 그 곁에서 모래시계를 들이밀고 있어요. 이제 시간이 다 됐다는 경고죠. 그가 모은 금화는 다른 해골이 쓸어 담습니다. 재물에 매달려 회개할 줄 몰랐던 왕의 어리석음을 꼬집는 장면이에요.\n\n이제 가운데로 눈을 옮겨 보세요. 붉은 말을 탄 해골이 큰 낫을 휘두르며 사람들을 몰아갑니다. 이 해골은 바로 죽음 그 자체를 의미합니다. 해골 군대를 이끌고 산 사람들을 덮치러 오는 거죠. 그 뒤로는 관 뚜껑을 방패처럼 든 해골 군대가 끝없이 줄지어 있어요. 사람들은 오른쪽의 거대한 관 속으로 떠밀려 들어가는데, 관 위에는 십자가가 그려져 있죠. 이 관은 죽음의 문이자 사람들을 가두는 덫 역할을 합니다.\n\n오른쪽 아래로 내려가면 잔칫상이 뒤집히고 어릿광대가 식탁 밑으로 숨으려 해요. 맨 구석의 연인 한 쌍만이 류트 연주와 노래에 빠져, 등 뒤에서 함께 연주하는 해골을 알아차리지 못합니다. 쾌락과 사랑, 젊음의 순간에 취해 죽음의 임박함을 보지 못하는 인간의 무지와 허망함을 의미해요.\n\n멀리 지평선에는 처형대와 바퀴가 늘어서고, 바다에서는 배가 불타며 가라앉아요. 브뤼헐은 가까이 있는 인물의 옷주름과 표정은 선명하고 밀도 있게 그리면서, 멀리 떨어진 언덕과 바다, 연기는 한 겹 옅은 대기층을 거친 듯 부드럽고 투명하게 처리해 넓고 깊은 공간감을 살렸어요.\n\n이 그림은 2018년에 세월이 흐르며 짙어진 바니시를 걷어 내는 복원을 거쳐, 브뤼헐이 의도한 원래 색감과 명암 대비를 되찾았어요."},"garden":{"b":"히에로니무스 보스의 「쾌락의 정원」입니다. 세 폭의 판을 이어 붙인 큰 그림으로, 양쪽 날개를 닫으면 회색으로 그린 천지 창조 장면이 나타나죠. 제단화의 형식을 빌렸지만 성당이 아니라 귀족의 궁전을 위해 그려진 것으로 알려져 있어요. 이제 그림의 왼쪽에서 오른쪽으로 이야기를 시작해 볼게요.\n\n먼저 왼쪽 판의 아래쪽에서 아담과 이브를 찾아보세요. 가운데 분홍 옷의 하느님이 이브를 아담에게 데려가고 있어요. 하느님이 두 사람을 맺어 주는, 결혼의 시작이에요. 아직 아담과 이브가 죄를 짓지 않은 낙원의 모습이지만, 자세히 보면 동물들이 서로 잡아먹는 장면이 그려져 있어요. 완벽해 보이는 이 낙원에도 이미 악의 씨앗이 자라고 있다는 뜻이에요.\n\n가운데 판에는 벌거벗은 사람들이 수없이 많아요. 한가운데 연못 둘레에서는 말과 짐승을 탄 남자들이 빙글빙글 돌고, 연못 안에는 여인들이 모여 있죠. 남자들이 여인들의 눈길을 끌려고 도는 이 행렬은, 목표 없이 끝없이 맴도는 세속적 욕망을 나타냅니다. 사람보다 커다란 딸기와 체리 같은 열매도 곳곳에 있어요. 달콤하지만 금세 물러 버리는 열매는 덧없는 쾌락을 상징하죠. 유리 구슬 안에 들어간 연인도 찾아보세요. 깨지기 쉬운 유리처럼 이 즐거움도 순식간에 부서질 수 있는 한시적 쾌락에 불과하다는 뜻이에요. 모두 즐거워 보이지만, 이곳은 욕망이 지배하는 거짓 낙원이에요.\n\n오른쪽 판은 낙원의 상실과 파멸을 나타낸 지옥이에요. 하늘은 캄캄하고 멀리 불타는 도시가 보이죠. 가운데에는 몸통이 깨진 알처럼 생긴 나무 인간이 이쪽을 돌아봅니다. 몸통 속은 술집이에요. 탐식과 음주, 방탕한 향락이 결국 영혼을 갉아먹는 빈 껍데기라는 풍자입니다. 이 얼굴을 보스 자신의 자화상으로 보는 학자도 있어요.\n\n한편, 나무 인간 아래에는 하프와 류트 같은 커다란 악기에 사람들이 매달려 벌을 받고 있어서, 이 판을 '음악 지옥'이라고도 불러요. 즐거움을 위해 쓰던 악기가 여기서는 고문 도구가 된 거예요. 의자에 앉은 새 머리 괴물은 사람을 삼키고 아래 구멍으로 다시 내보내죠. 탐욕과 쾌락이 남김없이 소모되고 흘러내리며 고통으로 되돌아오는 모습을 보여 줍니다. 가운데 판에서 누린 쾌락이 그대로 고통이 되어 돌아오는 셈이죠. 작품을 떠나기 전, 욕망에 빠진 즐거움 뒤에 무엇이 오는지 보스가 남긴 경고를 마음에 담아 보세요."},"weyden":{"b":"로히어르 판데르 베이던의 「십자가에서 내려지심」입니다. 십자가에서 숨을 거둔 예수의 시신을 사람들이 내리는 장면이에요. 판데르 베이던은 15세기 플랑드르, 지금의 벨기에와 네덜란드 지역에서 활동한 화가예요.\n\n먼저 한가운데 축 늘어진 예수의 몸을 보세요. 머리에는 아직 가시관이 씌워져 있고, 피부는 핏기 없는 잿빛이에요. 방금 전까지 이어진 수난의 생생한 흔적이죠. 맨 위 사다리에 올라선 젊은이가 못을 들고 있고, 양쪽의 두 노인이 몸을 받치고 있어요. 이들은 복음서에서 예수의 장례를 맡은 인물들, 니고데모와 아리마태아의 요셉입니다. 화면 왼쪽 아래 땅 위에는 해골이 하나 놓여 있어요. 인류의 첫 사람 아담의 해골로, 아담의 죄로 시작된 죽음을 예수의 죽음이 씻어 낸다는 구원의 뜻이 담겨 있습니다.\n\n이번에는 예수의 몸 아래로 눈을 내려 보세요. 파란 옷을 입은 성모가 아들의 죽음을 보고 정신을 잃고 쓰러져 있어요. 그런데 성모의 몸이 아들의 몸과 거의 같은 곡선을 그리고 있죠. 어머니가 아들의 고통을 함께 겪는다는 뜻을 몸의 모양으로 보여 준 거예요. 붉은 옷의 요한이 뒤에서 성모를 붙잡고, 맨 오른쪽에서는 막달라 마리아가 두 손을 꽉 맞잡고 있습니다.\n\n자, 이제 한 발자국 앞으로 다가와 얼굴마다 흐르는 눈물을 가까이에서 찾아보세요. 15세기 플랑드르에서는 유화 기법이 크게 발달했습니다. 얇고 투명한 물감 층을 여러 번 겹쳐 발라 빛이 투과되고 반사되는 효과를 낸 덕분에, 뺨을 타고 흐르는 작은 눈물방울까지 생생하게 표현할 수 있었어요.\n\n한편, 위쪽 두 구석의 장식 속에는 작은 석궁이 숨어 있어요. 이 그림을 주문한 사람들이 지금의 벨기에 도시, 뢰번의 석궁 조합이었기 때문이에요. 활처럼 휜 예수의 몸도 석궁 모양을 떠올리게 그렸죠. 주문한 사람들의 상징을 구원의 장면 속에 자연스럽게 녹여 넣은 셈입니다."},"durer":{"b":"알브레히트 뒤러의 「자화상」입니다. 독일 뉘른베르크 출신의 뒤러가 스물여섯 살이던 1498년에 그렸어요. 그 무렵 독일에서 화가는 먹고사는 기술자로 취급받았지만, 이탈리아에서는 학자처럼 존경받고 있었죠. 뒤러는 자기도 그런 대접을 받을 만한 사람이라고 생각했습니다. 그래서 오직 자기 자신만을 주인공으로 삼아 단독 초상화를 그렸어요. 그 시절 독일에서는 아주 새로운 시도였습니다.\n\n먼저 얼굴을 보세요. 어깨까지 내려오는 곱슬머리를 한 올 한 올 정성껏 그렸고, 눈은 곁눈으로 우리를 바라봐요. 진지하면서도 자신감이 넘치는 표정이죠. 스스로를 한 사람의 예술가로 의식하는 얼굴이에요.\n\n이제 차림새로 눈을 옮겨 보세요. 머리에는 검은색과 흰색 줄무늬 모자를 썼고, 옷도 같은 흑백으로 맞춰 입었어요. 어깨에는 회갈색 망토를 걸치고 파랗고 하얀 끈으로 묶었죠. 이탈리아 유행을 따른 값비싼 차림이에요. 작업복 입은 장인이 아니라 교양 있는 신사로 자신을 보여 주려 한 거예요. 두 손에는 부드러운 가죽 장갑을 끼고 있어요. 장갑은 손으로 거친 일을 하지 않는 높은 신분의 표시였죠. 그림은 손재주가 아니라 지식인의 학문이라는 뒤러의 생각이 이 장갑에 담겨 있습니다.\n\n한편, 오른쪽 위 창밖으로는 눈 덮인 산과 강이 아득하게 펼쳐져요. 이 산은 알프스로 알려져 있죠. 뒤러는 젊은 시절 알프스를 넘어 이탈리아에 다녀왔고, 창밖 풍경은 그 여행으로 넓어진 화가의 세계를 떠올리게 해요. 창 아래 벽에는 독일어로 “나는 내 모습을 이렇게 그렸다, 나는 스물여섯 살이었다”라는 글귀와 서명이 적혀 있어요. 자기 이름과 나이를 이렇게 또렷이 남긴 것도, 이 그림의 주인이 바로 화가 자신이라는 선언이에요."},"adameve":{"b":"알브레히트 뒤러의 「아담과 이브」입니다. 왼쪽 판에 아담, 오른쪽 판에 이브가 그려진 두 장의 그림이에요. 사람 키보다 큰 판에 성경 속 첫 남자와 첫 여자를 거의 실제 크기로 그렸죠. 1507년, 뒤러가 두 번째 이탈리아 여행에서 돌아온 직후의 작품입니다.\n\n먼저 왼쪽 판의 아담을 보세요. 입을 반쯤 벌린 채 이브 쪽을 바라봐요. 이브에게 끌리는 마음이 그대로 드러난 표정이죠. 손에는 사과가 달린 나뭇가지를 들고 있어요.\n\n오른쪽 판의 이브는 한쪽 다리를 살짝 앞으로 내디디며 걸어 나오는 듯한 자세예요. 긴 머리카락은 바람에 날리듯 뒤로 흩어져 있죠. 이브 곁에는 나무 한 그루가 서 있고, 그 가지에 뱀이 감겨 열매를 내밀어요. 그런데 이브의 손에는 이미 열매 하나가 쥐어져 있어요. 아직 열매를 먹기 전, 곧 낙원에서 쫓겨나기 바로 직전의 순간이죠. 두 사람은 따로 그려졌지만, 서로를 향한 눈길과 몸짓이 두 판을 하나의 이야기로 이어 줍니다.\n\n이번에는 배경을 보세요. 두 사람 뒤는 풍경도 동물도 없이 그저 새까매요. 그래서 밝은 두 몸이 어두운 배경 위로 또렷하게 떠오릅니다. 이 그림에서 뒤러가 정말 보여 주고 싶었던 건 성경 이야기보다, 오래 연구해 온 이상적인 인체 비율이었어요. 머리 여덟 개 길이의 옛 비례 대신 머리 아홉 개 길이의 더 우아한 비례를 써서 늘씬한 몸을 만들었죠. 이탈리아에서 만난 고전의 아름다움을 독일 화가가 자기 방식으로 완성한 결과예요.\n\n한편, 이 그림은 한때 스페인 왕이 벗은 몸이 민망하다며 없애라고 명령한 적도 있어요. 궁정 화가 멩스가 화가들의 공부에 꼭 필요하다고 말린 덕분에, 오늘 우리가 이 그림을 볼 수 있게 됐습니다."},"may2":{"b":"프란시스코 고야의 「1808년 5월 2일」입니다. 1808년 봄, 나폴레옹의 프랑스 군대가 스페인에 들어와 있었죠. 5월 2일, 참다못한 마드리드 시민들이 거리로 뛰쳐나와 프랑스 군대에 맞섰어요. 이 하루의 봉기가 이베리아 반도 전쟁의 시작이 되었습니다. 고야는 프랑스군이 물러난 1814년에 그날의 싸움을 그렸어요.\n\n먼저 가운데의 하얀 말을 보세요. 놀라서 몸을 비틀고, 그 등에서 빨간 바지를 입은 기병이 끌려 떨어지고 있죠. 그 위쪽에는 칼을 높이 쳐든 검은 얼굴의 기병이 있어요. 머리에 터번을 감은 이들은 '맘루크'라고 부르는 나폴레옹 근위대의 정예 기병이었습니다. 용맹하기로 이름난 이 부대에 마드리드 시민들이 덤벼든 거예요. 터번을 쓴 모습은 스페인 사람들에게 옛날 스페인을 지배했던 이슬람 세력, 무어인을 떠올리게 해서, 종교적, 민족적 적개심을 더욱 자극하는 장면으로 그려졌어요.\n\n이번에는 사람들의 옷차림을 보세요. 사람마다 다 다르죠. 귀족이나 정규군이 아니라, 마드리드에 모여 살던 여러 지방 출신의 평범한 서민과 노동자, 상인들이 신분과 고향을 가리지 않고 하나로 뭉쳤음을 보여 줍니다.\n\n한편, 화면을 끝까지 둘러봐도 영웅 한 명은 따로 보이지 않아요. 고야는 전통적인 전쟁화라면 꼭 배치했을 왕이나 장군 같은 중심인물을 두지 않고, 뒤엉킨 싸움의 혼란 그 자체를 그렸죠. 말과 사람, 칼과 팔이 한데 얽혀 어디가 앞이고 어디가 끝인지 모를 만큼 숨 가쁘게 몰아쳐요. 이 혼란 속에서 이름 없는 시민 모두가 이 그림의 주인공인 셈입니다."},"may3":{"b":"프란시스코 고야의 「1808년 5월 3일」입니다. 5월 2일 마드리드 시민들이 프랑스 군대에 맞서 일어난 다음 날 밤, 붙잡힌 사람들이 줄줄이 총살당했죠. 고야는 그 밤의 비극을 그렸어요.\n\n먼저 바닥에 놓인 네모난 등불을 보세요. 캄캄한 밤에 이 등불 하나가 장면 전체를 비추고, 뒤편 어둠 속에는 교회 탑과 건물이 희미하게 보입니다. 등불 빛이 가장 환하게 닿는 곳에 하얀 셔츠를 입은 남자가 있어요. 무릎을 꿇은 채 두 팔을 활짝 벌리고 총구를 똑바로 바라보죠. 노란 바지에 흰 셔츠, 평범한 일꾼의 차림이에요. 팔을 벌린 이 모습은 십자가에 못 박힌 예수를 떠올리게 합니다. 오른손에는 못 자국 같은 상처까지 그려져 있어요. 이름 없는 한 사람의 죽음을 예수의 희생과 겹쳐 놓은 거예요.\n\n이제 그 주변으로 눈을 옮겨 보세요. 곁에는 기도하는 수도사가 있고, 그 뒤로 얼굴을 감싸 쥐고 차례를 기다리는 사람들이 이어집니다. 앞쪽 땅바닥에는 이미 쓰러진 사람들이 피를 흘리며 누워 있어요. 이미 죽은 사람, 지금 죽는 사람, 곧 죽을 사람이 한 화면에 차례로 놓여 있죠.\n\n오른쪽에는 총을 겨눈 병사들이 한 줄로 늘어서 있어요. 모두 등을 돌리고 있어서 얼굴이 보이지 않죠. 얼굴도 감정도 없는 한 덩어리, 마치 사람을 죽이는 기계처럼 보입니다. 길게 뻗은 총검이 남자에게 거의 닿을 만큼 가까이 와 있어요. 빛은 희생자 쪽에, 어둠은 처형자 쪽에 있습니다.\n\n이 그림에서 고야는 전쟁을 영광스러운 영웅담으로 그리던 관례를 깨뜨렸어요. 영웅의 승리가 아니라 이름 없는 사람의 죽음을 그린 이 그림은, 훗날 마네와 피카소가 전쟁의 폭력을 고발하는 작품을 그릴 때 본보기가 되었습니다. 끝으로 총구 앞에 선 남자의 얼굴과 마주해 보세요. 공포보다 슬픔에 가까운 고뇌가 느껴질 거예요."},"saturn":{"b":"프란시스코 고야의 「아들을 먹어 치우는 사투르누스」입니다. 미술사에서 가장 섬뜩한 그림 가운데 하나로 자주 꼽히죠. 사투르누스는 로마 신화의 신인데, 자기 아이가 언젠가 자신을 몰아낼 거라는 예언을 듣고 태어나는 아이들을 차례로 삼켜 버렸어요.\n\n먼저 어둠 속에서 튀어나온 얼굴을 보세요. 헝클어진 잿빛 머리카락 사이로 눈이 튀어나올 듯 크게 뜨여 있죠. 넋이 나간 미친 사람의 얼굴이면서, 자기가 저지르는 짓에 스스로 놀라 겁에 질린 얼굴이기도 해요. 광기와 공포가 한 얼굴에 겹쳐 있습니다.\n\n그 아래에서는 크게 벌린 입이 아들의 몸을 막 물어뜯고 있어요. 아들은 아이라기보다 다 자란 어른의 몸처럼 보입니다. 그래서 갓난아이를 삼키는 추상적인 신화 장면보다 훨씬 육중하고 직접적인 폭력의 인상을 남기죠. 머리와 왼팔 일부는 이미 없고, 붉은 피가 흘러내려요. 두 손은 몸통을 꽉 움켜쥐어 손가락이 살을 파고듭니다. 놓지 못하는 손과 겁에 질린 눈이 부딪치며, 멈출 수 없는 충동의 끔찍함을 보여 줍니다.\n\n이 그림은 원래 고야의 집 벽에 그린 벽화였어요. 고야는 일흔이 넘어 마드리드 외곽에 집을 한 채 샀는데, 이전 주인이 귀가 들리지 않는 사람이어서 '귀머거리의 집'이라 불렸죠. 고야 자신도 마흔여섯 살 무렵 큰 병을 앓은 뒤 귀가 들리지 않았어요. 그는 이 집 벽에 어두운 그림 열네 점을 그렸고, 지금은 이 연작을 '검은 그림'이라고 부릅니다. 「사투르누스」는 아래층 방에 있었고, 고야는 이 그림들에 제목도 설명도 남기지 않았어요.\n\n그래서 이 그림은 여러 갈래로 해석됩니다. 사투르누스는 모든 것을 삼키는 시간으로, 또 전쟁과 혁명 속에서 제 자식들을 잃은 스페인으로 읽혀요. 1819년 큰 병을 앓은 고야 자신의 늙음과 우울이 담겼다는 견해도 있죠. 프라도 미술관에는 루벤스가 그린 같은 주제의 그림도 있는데, 신화의 전통을 따른 루벤스와 달리 고야의 사투르누스는 이성을 잃은 사람처럼 그려졌어요. 여러분의 눈에는 사투르누스의 감정이 어떻게 느껴지시나요?"},"dog":{"b":"프란시스코 고야의 「개」입니다. 고야가 말년에 자기 집 벽에 그린 '검은 그림' 연작 가운데 하나예요.\n\n먼저 화면 맨 아래를 보세요. 개의 머리만 보이죠. 어두운 비탈 너머로 작은 머리 하나가 겨우 솟아 있을 뿐이에요. 흙더미에 파묻힌 건지, 언덕 너머에 있는 건지 그림은 알려 주지 않습니다. 흔히는 흙이나 모래에 빠져 가는 개가 위를 올려다보며 도움을 구하는 모습으로 읽어요.\n\n이제 개의 눈길을 따라 위를 보세요. 그림의 대부분은 누렇고 텅 빈 공간입니다. 세로 131센티미터 화면에서 개가 차지하는 건 맨 아래 작은 부분뿐이죠. 19세기에 찍은 옛 사진을 보면 원래 하늘에 새 두 마리가 날고 있었는데, 벽화를 캔버스로 옮기는 과정에서 사라졌어요. 개는 바로 그 새들을 올려다보고 있었던 거예요. 지금은 개가 바라보는 곳에 아무것도 남아 있지 않죠. 거대한 빈 공간이 작은 개의 외로움을 더 크게 만듭니다.\n\n가까이 가서 개의 머리를 보세요. 몇 번의 붓질만으로 그렸어요. 그래서 넓은 색면 위에서 개가 더 또렷하게 드러나죠. 형태를 줄이고 빈 공간으로 감정을 전하는 이 방식 덕분에, 훗날 많은 화가가 이 작품을 특히 아꼈습니다. 호안 미로는 프라도를 마지막으로 찾았을 때 이 그림을 보고 싶어 했고, 스페인 화가 안토니오 사우라는 세상에서 가장 아름다운 그림이라고 했어요.\n\n하지만 이 그림이 무엇을 뜻하는지는 아무도 확실히 모릅니다. 고야는 이 연작에 제목도 설명도 남기지 않았죠. 「개」라는 제목도 후대 사람들이 붙였고, 「반쯤 묻힌 개」라고도 불러요. 버려짐과 외로움으로 읽기도 하고, 보이지 않는 힘에 맞선 헛된 몸부림으로 보기도 합니다. 미술평론가 로버트 휴스는 무슨 뜻인지 우리는 모르지만, 이야기를 넘어선 애처로움이 우리를 움직인다고 했어요."},"caravaggio":{"b":"카라바조의 「다윗과 골리앗」입니다. 1600년 무렵의 작품이에요. 양치기 소년 다윗이 돌팔매 하나로 거인 골리앗을 쓰러뜨린 성경 이야기인데, 이 그림은 싸움이 막 끝난 직후의 순간을 보여 줍니다.\n\n먼저 화면 위쪽, 고개를 숙인 소년 다윗을 보세요. 이긴 사람인데도 기뻐하는 기색이 없죠. 승리를 뽐내기보다 묵묵히 할 일에 몰두하고 있어요. 두 손에는 밧줄을 쥐고 있는데, 잘린 거인의 머리를 이 밧줄로 묶으려는 참이에요. 영웅의 자랑 대신 조용한 침착함이 이 소년을 더 커 보이게 합니다.\n\n이제 시선을 오른쪽 아래로 옮기면 골리앗의 머리가 보입니다. 이마에는 다윗의 돌이 맞은 상처가 남아 있죠. 카라바조는 싸움 장면을 그리지 않고도, 이 상처 하나로 무슨 일이 있었는지 알려 줘요. 화면 왼쪽 아래 구석에는 거인의 커다란 손이 툭 튀어나와 있습니다. 소년의 가느다란 맨발과 비교해 보면 얼마나 큰 몸이었는지 짐작이 가실 거예요. 작은 소년이 거대한 힘을 이겼다는 이야기의 핵심이 이 크기의 대비에 담겨 있어요.\n\n다윗 이야기는 보통 돌을 던지는 순간이나 잘린 머리를 높이 들어 올린 승리의 모습으로 그려지죠. 카라바조는 그 대신 싸움 뒤의 조용한 순간을 골랐어요. 떠들썩한 승리 대신 고요 속에 남은 긴장이 이 장면을 더 무겁게 만듭니다.\n\n한편, 카라바조는 이 장면을 빛과 명암으로 연출했어요. 왼쪽 위에서 들어온 한 줄기 빛이 소년의 어깨와 팔, 흰 옷, 그리고 거인의 머리를 비추고, 나머지는 어두운 배경 속에 잠기죠. 그래서 그림의 초점은 거인의 고통이 아니라 다윗의 두 손과 그 행동에 맞춰져 있어요. 밝음과 어둠을 극적으로 맞붙이는 이 방식은 곧 유럽 전역으로 퍼져, 카라바조를 따르는 수많은 화가를 낳았습니다."},"greco_noble":{"b":"엘 그레코의 「가슴에 손을 얹은 기사」입니다. 그리스 크레타섬 출신의 엘 그레코가 1580년 무렵에 그린 초상화예요. 그는 비잔틴 이콘화의 전통과 이탈리아 베네치아의 화려한 색채, 로마의 극적인 인체 표현을 익힌 뒤 스페인 톨레도에 정착해 독자적인 양식을 완성했습니다.\n\n먼저 남자의 얼굴을 보세요. 서른 살쯤 된 남자가 정면에서 우리를 바라보고 있어요. 크게 뜬 눈과 단정하게 다듬은 수염이 보입니다. 진지한 표정에 생각에 잠긴 눈빛이에요. 배경에는 아무것도 없는 잿빛만 칠해져 있죠. 그 덕분에 밝게 그린 얼굴과 손이 또렷하게 드러나고, 검은 옷과 흰 주름 깃이 이 사람의 절제된 품위를 보여 줍니다.\n\n이제 시선을 조금 내리면 제목이 된 오른손이 있어요. 가슴 위에 손을 펼쳐 얹었고, 그 아래로 금빛 칼자루가 보이죠. 값비싼 칼은 이 사람이 신분이 높은 인물임을 알려 줘요. 그림에서 가슴에 손을 얹는 이 손짓은 초상화보다 종교화에 더 자주 나타납니다. 성화에서 쓰던 엄숙한 몸짓을 초상화로 가져와, 이 사람의 진실함과 충성을 드러낸 거예요.\n\n하지만 이 기사가 누구인지는 아무도 확실히 모릅니다. 『돈키호테』의 작가 세르반테스라는 이야기도 있었지만, 프라도 미술관은 펠리페 2세의 신하였던 몬테마요르의 후작, 후안 데 실바 이 리베라를 가장 유력한 후보로 꼽아요. 실제로 그가 왕에게 맹세하며 관직에 오르는 순간을 기념해 그린 초상화로 보면, 가슴에 얹은 엄숙한 손짓의 의미도 자연스럽게 풀립니다."},"greco_trinity":{"b":"엘 그레코의 「삼위일체」입니다. 삼위일체는 하느님이 아버지와 아들과 성령, 세 모습이면서 하나라는 기독교의 믿음을 말하죠. 이 그림은 그 셋을 한 화면에 모두 담았어요.\n\n먼저 맨 위의 하얀 비둘기부터 볼까요. 비둘기는 삼위일체 장면에서 성령을 뜻합니다. 성경에서 성령은 비둘기의 모습으로 내려왔다고 전하거든요. 그 아래, 흰 수염에 뾰족한 흰 모자를 쓴 노인이 아버지 하느님, 곧 성부예요. 성부가 두 팔로 안고 있는 사람은 죽은 아들 예수죠. 세 모습이 위에서 아래로 한 줄로 이어지며, 셋이 하나라는 믿음을 그대로 보여 줍니다.\n\n이제 축 늘어진 예수의 몸을 보세요. 머리는 뒤로 젖혀지고 팔은 힘없이 늘어졌지만, 얼굴은 잠든 듯 평온하죠. 고통보다 고요한 희생을 앞세운 모습이에요. 인물들 아래쪽에는 구름이 펼쳐져 있습니다. 이 장면이 하늘에서 벌어지는 일이라는 뜻이죠.\n\n구도에도 눈여겨볼 점이 있어요. 흔히 성모 마리아가 죽은 아들을 무릎에 안는 '피에타' 장면을, 여기서는 아버지 하느님이 대신하고 있죠. 아들의 죽음을 하늘의 아버지가 직접 받아 안는 모습이에요.\n\n이 그림은 1577년 스페인에 온 엘 그레코가 처음 맡은 큰 작업이었습니다. 톨레도의 산토 도밍고 엘 안티구오 수녀원 성당, 그 중앙 제단 장식의 맨 위 칸에 걸 작품이었죠. 그래서 아래에서 올려다볼 때 잘 보이도록 인물들을 크고 조각처럼 묵직하게 그렸어요. 단단한 예수의 몸에는 미켈란젤로의 영향이, 흙빛이 도는 창백한 살빛에는 베네치아 화가 틴토레토의 영향이 보입니다. 이탈리아 시절의 공부가 이 그림에 고스란히 담긴 거예요."},"agnus":{"b":"프란시스코 데 수르바란의 「하느님의 어린 양」입니다. 가로가 60센티미터쯤 되는 작은 그림이니 조금 가까이 다가가서 보셔도 좋아요.\n\n먼저 배경을 보세요. 아무것도 없는 깊은 어둠 속에서 하얀 어린 양 한 마리만 빛을 받아 떠오릅니다. 양은 회색 판 위에 엎드려 있어요. 어둠과 빛만으로 화면 전체가 고요하고 엄숙해지죠. 마치 제단 위에 올려진 제물처럼 보입니다.\n\n이제 조금 더 다가가 양털을 보세요. 동글동글 곱슬거리는 털 한 올 한 올이, 쓰다듬으면 폭신할 것처럼 그려져 있어요. 머리 쪽으로 가면 동그랗게 말린 뿔이 보이고, 그 앞에 눈을 반쯤 감은 얼굴이 있죠. 속눈썹 한 올까지 보일 정도예요. 이 양은 아직 살아 있습니다. 다가올 운명을 받아들이는 듯한 반쯤 감긴 눈이 이 그림에 깊은 감정을 실어 줍니다.\n\n그리고 앞쪽을 보세요. 네 다리가 끈으로 한데 묶여 있어요. 이 양은 곧 제물로 바쳐질 운명이죠. 기독교에서는 사람들의 죄를 대신 지고 십자가에서 죽은 예수를 어린 양에 빗대어 불렀어요. 저항하지 않고 조용히 엎드린 양은, 자신의 운명과 희생을 묵묵히 받아들인 예수의 태도를 보여 줍니다.\n\n한편, 수르바란이 그린 다른 「하느님의 어린 양」 버전들 중에는 후광이나 라틴어 문구를 함께 넣어 의미를 직접 설명한 작품들도 있어요. 하지만 이 작품에서는 그런 장치를 덜어 냈습니다. 그 덕분에 일상적 사물의 사실적인 관찰이 곧 종교적 묵상으로 이어지는 독특한 깊이를 얻게 되었어요."},"breda":{"b":"디에고 벨라스케스의 「브레다의 항복」입니다. 1625년, 지금의 네덜란드 땅에 있는 브레다라는 도시가 열 달 가까운 포위 끝에 스페인 군대에 항복했죠. 이 그림은 그 항복의 순간을 담았어요.\n\n먼저 화면 한가운데, 두 사람 사이의 작은 열쇠를 보세요. 도시의 열쇠를 넘겨준다는 건 그 도시를 내준다는 뜻이었어요. 열쇠를 내미는 사람은 브레다를 지키던 네덜란드 쪽 대장 유스티누스입니다. 몸을 숙여 무릎을 꿇으려는 참이죠. 그 앞의 스페인 군 사령관 스피놀라는 상대의 어깨에 손을 얹고 있어요. 무릎 꿇으려는 상대를 말리는 거예요. 승자가 패자를 같은 높이에서 맞이하는 이 손짓이 그림 전체의 주제입니다. 굴복과 짓밟힘이 아니라, 인간 대 인간의 존중과 기사도적 예의를 보여 주는 대목이죠.\n\n이제 눈을 오른쪽 위로 옮기면 하늘을 향해 곧게 선 수많은 창이 보여요. 그래서 이 작품은 「창」이라는 별명이 있죠. 반대로 왼쪽의 네덜란드 병사들은 숫자도 적고 무기도 제각각입니다. 곧게 선 창과 흐트러진 무기가 이긴 쪽과 진 쪽의 처지를 보여 줘요. 저 멀리 들판 위로 피어오르는 연기도 찾아보세요. 앞쪽의 정중한 항복 의식 뒤에도, 열 달에 걸친 포위전의 소모와 상처가 분명히 남아 있다는 걸 일깨워 줍니다.\n\n승리를 자랑하려고 왕궁의 큰 방에 걸 그림이었는데도, 벨라스케스는 승리를 내세우거나 이긴 쪽이 진 쪽을 깔보지 않고 예의를 지키는 모습을 한가운데에 두었어요. 실제로 스피놀라는 병사들에게 패자를 조롱하지 말라고 명령했기 때문이죠. 진정한 승리는 상대를 존중하는 데 있다는 메시지입니다.\n\n마지막으로 오른쪽 맨 아래 구석에는 빈 종이가 그려져 있어요. 보통 화가가 이름을 적는 자리인데, 벨라스케스는 비워 두었죠. 이런 그림을 그릴 수 있는 사람은 벨라스케스뿐이라는 화가의 자신감으로 읽힙니다."},"vulcan":{"b":"디에고 벨라스케스의 「불카누스의 대장간」입니다. 불카누스는 로마 신화에서 불과 대장장이의 신이에요. 벨라스케스가 이탈리아 로마에 머물던 1630년에 그린 작품이죠.\n\n먼저 왼쪽에 온몸이 빛나는 젊은이를 바라보세요. 머리에 쓴 월계관이 그가 태양의 신 아폴론임을 알려 줍니다. 몸에 걸친 주황빛 옷과 머리 둘레의 빛은 어두운 대장간 안을 눈부시게 비추고 있어요. 검지를 들어 올린 손가락은 지금 무언가를 알리고 있다는 몸짓이죠. 고대 로마 시인 오비디우스의 이야기에서 태양신은 모든 것을 가장 먼저 보는 신이라, 지금 전하려는 비밀도 맨 먼저 목격했습니다.\n\n과연, 그가 전하려는 비밀은 뭘까요? 이제 그 옆, 하얀 두건을 쓴 남자에게로 눈을 옮겨 보세요. 그가 대장간의 주인 불카누스예요. 입을 벌린 채 그대로 굳어 있죠. 아폴론이 전한 소식은 이랬습니다. 불카누스의 아내인 사랑의 여신 비너스가 전쟁의 신 마르스와 몰래 만나고 있다는 거예요. 모루 위의 시뻘건 쇠도 그대로 식어 가고, 오른쪽의 대장장이들도 일손을 멈췄죠. 모두가 충격에 빠진 그 순간을 생생하게 그려 냈습니다.\n\n다음으로, 회화기법을 살펴볼까요? 이번에는 등을 보인 남자의 근육을 보세요. 벨라스케스는 이탈리아에서 고대 조각을 공부한 뒤 이 그림을 그렸는데, 조각 같은 묵직한 양감이 이 단단한 몸에 담겨 있어요. 동시에 바닥의 갑옷, 선반 위의 하얀 항아리처럼 평범한 작업장의 물건도 하나하나 진짜처럼 생생합니다. 사물의 질감과 빛의 반사를 세밀하게 포착하던 화가의 장점이 로마에서 익힌 고전적 인체 표현과 만나, 화면에 묵직한 공간감을 불어넣고 있어요.\n\n벨라스케스는 이 그림을 통해 한 신화를 신이 아닌 사람의 드라마로 바꾸어 놓았습니다. 불카누스도 신이라기보다 평범한 대장장이처럼 그렸고, 대장간 역시 스페인에서 보았을 법한 작업장 모습이에요. 그래서 이 작품은 신들의 이야기보다, 질투와 배신 앞에서 흔들리는 사람들의 이야기로 다가옵니다."},"meninas":{"b":"디에고 벨라스케스의 「시녀들」입니다. 1656년 작품이에요. 먼저 한가운데의 금발 소녀를 보세요. 펠리페 4세의 딸 마르가리타 공주입니다. 이때 다섯 살이었죠. 공주 왼쪽에는 무릎 꿇은 시녀가 작은 붉은 잔에 마실 것을 건네고, 오른쪽에도 몸을 살짝 숙인 시녀가 있습니다. 그 오른쪽에는 왕실에서 함께 지내던 왜소증을 가진 여인 마리바르볼라와 소년 니콜라시토가 서 있고, 바닥에는 커다란 개가 졸고 있어요.\n\n당시 유럽 왕실에서는 왜소증이 있는 사람들을 왕족의 곁에 두고 말벗이나 놀이 상대로 삼는 관습이 있었습니다. 하지만 벨라스케스는 이들을 구석의 소품처럼 숨기지 않고, 공주 바로 옆 빛이 잘 드는 앞자리에 사실적으로 배치했죠. 그의 시선이 신분을 떠나 모든 인간을 동등하게 바라보고 있었음을 보여 줍니다. 덕분에 이 그림은 격식 있는 왕실 초상화라기보다, 살아 숨 쉬는 궁정의 한 장면을 포착한 듯 자연스럽게 다가옵니다.\n\n이제 시선을 왼쪽으로 옮겨 보세요. 붓과 팔레트를 든 남자, 바로 화가 벨라스케스 자신이에요. 궁정 화가가 왕족 곁에 자기 모습을 직접 그려 넣은 거죠. 화가의 가슴에는 붉은 십자가가 보입니다. 귀족에게 주는 산티아고 기사단의 표시인데, 벨라스케스는 그림을 완성하고 3년 뒤에야 이 영예를 받았어요. 그래서 나중에 십자가를 덧그린 거예요. 그는 이 작품을 통해 그림 그리기가 단순한 손재주가 아니라, 귀족에게 어울리는 지적인 일이라고 드러낸 것이죠.\n\n화가 앞에는 뒷면만 보이는 커다란 캔버스가 서 있어요. 그는 무엇을 그리고 있을까요? 힌트는 뒷벽의 작은 거울에 있습니다. 거기에 희미하게 비친 두 사람이 바로 펠리페 4세와 마리아나 왕비예요. 왕과 왕비는 지금 우리가 서 있는 그림 밖 자리에서 이 장면을 바라보고 있죠. 화가와 공주, 그리고 여러 인물이 일제히 정면, 곧 우리 쪽을 향하는 이유도 바로 그 때문입니다.\n\n결국 이 그림 앞에 선 우리는 왕과 왕비의 자리, 곧 화가가 그리는 모델의 자리에 서게 됩니다. 관람객인 우리가 그림의 모델이 되었다는 사실을 깨닫는 순간, 보는 사람과 보이는 사람의 관계가 뒤바뀌는 거예요. 그림의 차원을 넘어 관람객과 작품의 관계까지 그려 낸 벨라스케스, 정말 대단하지 않나요?"},"christ":{"b":"디에고 벨라스케스의 「십자가의 그리스도」입니다. 1632년 무렵 마드리드의 산 플라시도 수녀원을 위해 그린 그림이라, 「산 플라시도의 그리스도」라고도 불려요. 어두운 배경 앞에 십자가에 매달린 예수가 홀로 있습니다. 풍경도, 슬퍼하는 사람도 없이 거의 실제 사람 크기로 그려졌죠. 다른 것에 눈을 돌리지 않고, 오직 예수와 마주하게 하는 작품이에요.\n\n먼저 맨 위에 걸린 명패를 보세요. 히브리어, 그리스어, 라틴어 세 가지 언어로 죄명이 적혀 있습니다. ‘나자렛 사람 예수, 유다인들의 임금’이라는 뜻이에요. 빌라도가 예수를 처형하는 이유로 십자가에 써 붙인 글이죠. 요한복음에 그 글이 세 언어로 쓰여 있었다고 나오는데, 벨라스케스는 그 기록을 그대로 따랐습니다.\n\n이제 명패 아래로 내려오면 머리 주위에 희미한 빛이 감돌아요. 성스러운 사람을 나타내는 표시죠. 바깥에서 비추는 후광이라기보다, 몸에서 번져 나오는 빛 같아요. 얼굴은 흘러내린 머리카락이 반쯤 덮고 있습니다. 몸은 균형 잡혀 있고, 못 박힌 손과 허리의 흰 천 말고는 고난의 흔적이 거의 드러나지 않아요. 고통보다 고요함과 위엄을 앞세운 모습입니다.\n\n마지막으로 시선을 맨 아래로 내려 볼까요. 나란히 놓인 두 발이 작은 나무 받침 위에 있고, 발마다 못이 하나씩 박혀 있어요. 흔히 보던 그림처럼 두 발을 겹쳐 못 하나로 박은 게 아니죠. 두 발이 받침 위에 안정적으로 놓여 몸이 아래로 크게 찢기듯 처지지 않기 때문에, 죽음의 참혹한 고통보다 조용히 숨을 고르며 평안을 머금은 듯한 위엄이 또렷하게 나타납니다. 설명 한마디 없이도 군더더기 없는 고요함으로 전해지는, 벨라스케스만의 깊고 단정한 울림이에요."},"spinners":{"b":"디에고 벨라스케스의 「실 잣는 여인들」입니다.\n\n먼저 앞쪽을 보세요. 왼쪽에는 머릿수건을 쓴 여인이 물레를 돌리고 있어요. 물레는 양털 같은 섬유를 꼬아 실로 만드는 도구죠. 가운데에는 주황색 치마를 입은 여인이 바닥에 앉아 있고, 오른쪽에는 흰 블라우스를 입은 젊은 여인이 등을 반쯤 돌린 채 실타래를 감고 있습니다. 발치의 고양이, 벽에 기댄 사다리, 왼쪽의 붉은 커튼까지 작업장 일상의 모습이 가득해요. 여기까지만 보면 실을 만드는 작업장의 평범한 하루를 그린 것 같죠.\n\n자, 이제 안쪽 한 단 높은 밝은 방으로 눈을 옮겨 보세요. 이 작품의 주제를 담은 고대 그리스의 아라크네 신화가 커다란 벽걸이 융단, 즉 태피스트리에 펼쳐져 있습니다. 신화에서 아라크네는 베를 짜는 데 천재적인 솜씨를 지닌 여인이었어요. 신보다 뛰어난 실력을 뽐내며 아테나 여신과 베 짜기 솜씨를 겨루어 이겼지만, 분노한 여신이 그녀를 거미로 바꾸어 버렸죠.\n\n태피스트리 속 장면을 자세히 살펴보세요. 아라크네는 제우스가 흰 소로 변해 에우로페를 납치하는 모습을 짜 넣으며 신들을 조롱하고 있고, 갑옷을 입은 아테나가 그 천을 찢으려는 모습이 보입니다. 이는 르네상스 화가 티치아노의 「에우로페의 납치」를 인용한 장면이에요.\n\n뒤쪽 방에 담긴 신화를 이해하고 앞쪽 방으로 돌아오면, 이 그림은 단순한 풍속화가 아닌 신화로 다시 읽힙니다. 왼쪽의 노파는 할머니로 변장해 찾아온 아테나 여신, 오른쪽의 젊은 여인은 도전자 아라크네로 보는 거예요. 여기서 노파의 치마 아래를 살짝 눈여겨보세요. 나이가 든 모습과 달리, 왼쪽 다리가 젊은 사람처럼 탄탄하고 매끈하게 그려져 있습니다. 변장한 여신의 정체를 알아차리도록 화가가 심어 둔 단서죠. 결국 앞쪽 어두운 방은 변장한 여신이 경고하며 대결이 시작되는 순간이고, 뒤쪽 밝은 방은 정체를 드러낸 여신이 심판하는 결말인 셈이에요. 한 그림 속에 교묘하게 여러 장면을 층층이 담아, 하나의 이야기를 완성하고 있습니다.\n\n그렇다면 이 두 세계를 한 화면에 담은 뜻은 무엇일까요? 지금도 해석이 갈립니다. 신에게 맞선 아라크네의 비극적 결말은 질서를 거스르는 오만에 대한 경고이자, 부당한 모습 앞에 분노로 상대를 짓밟는 권력의 단면을 비추는 듯하죠. 한편으로는 회화의 지위를 변호한 그림으로도 읽힙니다. 당시 스페인에서 화가는 물감을 개고 손을 쓰는 기술자로 낮게 취급받곤 했는데, 앞쪽 공방의 육체노동이 뒤쪽 밝은 방의 신화로 승화하는 구도는 회화가 고차원의 예술이라는 선언에 가깝습니다. 여러분의 눈에는 벨라스케스의 「실 잣는 여인들」이 어떻게 다가오나요?"},"soult":{"b":"지금 보시는 작품은 17세기 스페인 바로크 회화의 거장, 바르톨로메 에스테반 무리요의 「무염시태」입니다. 무염시태란 성모 마리아가 어머니 뱃속에 생겨날 때부터 원죄 없이 깨끗했다는 가톨릭의 믿음을 말해요. 스페인 사람들은 이 믿음을 특히 열렬히 따랐고, 무리요 역시 평생 이 주제를 스무 번 넘게 그렸습니다.\n\n먼저 화면 한가운데의 성모를 보세요. 아직 앳된 소녀의 얼굴로 황홀한 듯 하늘을 올려다보고 있습니다. 당시 세비야의 화가이자 이론가였던 파체코의 영향인데요, 원죄 없는 순수함을 가장 잘 드러내기 위해, 성모를 열두세 살의 모습으로 그리라고 권했기 때문입니다. 두 손은 가슴 위에 곱게 포개고 있고, 길게 늘어진 흰 옷은 티 없는 순결함을 뜻합니다. 바람에 날리듯 크게 부푼 푸른 망토는 하늘과 영원성을 상징하는데, 푸른색은 예로부터 성모의 고귀함을 나타내는 고유한 색이었습니다.\n\n이제 성모의 발밑을 보세요. 가느다란 초승달이 걸려 있습니다. 성경 요한 묵시록에 나오는 ‘해를 입고 발밑에 달을 둔 여인’에서 가져온 상징이죠. 흥미로운 점은 다른 무염시태 그림에 빼곡히 등장하는 여러 상징물이 이 작품에는 초승달 말고는 거의 보이지 않는다는 거예요. 화면에서 과감히 덜어낸 덕분에, 우리의 시선이 흩어지지 않고 오롯이 성모의 순수한 모습 자체에 집중하게 됩니다.\n\n구름 사이에서는 아기 천사들이 성모를 떠받치고 있습니다. 뒤쪽의 금빛 하늘은 성모 주위에서 가장 환하게 빛나다 가장자리로 갈수록 어두워지는데요. 바로 묵시록 속 ‘해를 입은 성모’를 눈부신 빛의 아우라로 표현한 것입니다. 대각선으로 휘날리는 푸른 망토와 어우러져, 그림 전체가 하늘로 빠르게 솟구치는 듯한 바로크 특유의 역동적인 승리의 움직임을 만들어 내죠. 높이가 2미터 70센티미터가 넘는 대작인 만큼, 가까이서 고개를 들어 올려다보면 그 압도적인 상승감이 훨씬 생생하게 느껴질 겁니다.\n\n한편, 이 그림에는 ‘술트의 무염시태’라는 조금 씁쓸한 별명이 붙어 있습니다. 원래 세비야에서 나이 든 사제들을 돌보던 병원을 위해 그려졌는데, 나폴레옹 군대가 스페인에 쳐들어왔을 때 프랑스의 술트 원수가 약탈해 가 버렸거든요. 그 뒤 오랫동안 파리 루브르 박물관에 걸려 있다가, 1941년에야 마침내 고국 스페인으로 돌아온 극적인 사연을 품고 있습니다."},"graces":{"b":"지금 보시는 작품은 플랑드르 바로크의 거장, 페테르 파울 루벤스의 「삼미신」입니다. 삼미신은 그리스 신화에 나오는 세 자매 여신으로, 사람들에게 아름다움과 기쁨, 그리고 너그러움을 나눠 주는 존재로 여겨졌어요. 1630년대, 루벤스 말년에 완성된 걸작입니다.\n\n먼저 둥글게 모여 서로를 껴안은 세 여신을 보세요. 금발에 진주 장식을 한 왼쪽 여신은 가운데 여신과 따뜻한 눈을 맞추고 있습니다. 등을 보인 가운데 여신을 향해 오른쪽 여신이 팔을 둘러 두 사람을 감싸 안고 있죠. 루벤스는 이들을 차가운 조각상처럼 이상화하지 않았습니다. 살짝 접힌 살과 둥근 무릎까지 가감 없이 그려내어, 온기와 탄력이 살아 숨 쉬는 육체로 표현했죠. 풍만한 몸과 장밋빛 피부는 당시 건강과 풍요의 상징으로 여겨지기도 했습니다. 머리 위로 드리워진 장미 화환, 그리고 오른쪽 분수 꼭대기의 아기가 든 풍요의 뿔에서 쉴 새 없이 쏟아지는 물도 화면 전체에 넘치는 생명력과 풍요를 더해 줍니다.\n\n이제 세 사람의 팔을 따라 시선을 옮겨 보세요. 서로의 어깨를 감싼 팔과 얇은 비단 천이 하나의 고리처럼 부드럽게 이어져 있습니다. 발뒤꿈치를 살짝 든 발의 움직임을 보면, 마치 원을 그리며 천천히 춤을 추는 듯하죠. 고대 로마의 철학자 세네카는 손을 맞잡은 삼미신을 ‘은혜의 순환’으로 풀이했습니다. 베푼 호의가 손에서 손으로 건너가 다시 베푼 사람에게 돌아올 때 비로소 완성되며, 그 고리가 하나라도 끊기면 아름다움도 사라진다는 뜻이죠.\n\n한편, 이 그림에는 화가 개인의 애틋한 이야기도 담겨 있습니다. 왼쪽 여신의 얼굴은 루벤스가 늦은 나이에 새로 맞은 두 번째 아내, 엘레나 푸르망을 닮았거든요. 유럽 왕실과 교회의 수많은 주문을 소화하던 거장이었지만, 이 작품은 누구의 의뢰도 없이 자신을 위해 그린 것으로 보입니다. 세상을 떠날 때까지 곁에 두고 아꼈던 그림으로, 루벤스 사후 스페인 국왕 펠리페 4세가 사들이면서 오늘날 프라도 미술관에 자리 잡게 되었죠. 늦게 찾아온 사랑과 삶의 기쁨을 담은, 화가 자신을 위한 찬가인 셈입니다."},"charles5":{"b":"지금 보시는 작품은 베네치아 르네상스의 거장, 티치아노의 「뮐베르크의 카를 5세」입니다. 높이가 3미터를 넘는 압도적인 크기의 그림이죠. 말을 탄 인물은 스페인의 왕이자 신성 로마 제국의 황제였던 카를 5세입니다. 1547년 독일 뮐베르크에서 자신에게 맞선 신교도 제후들의 연합군을 물리쳤고, 이듬해 티치아노가 그 승리를 기념해 이 초상화를 완성했습니다.\n\n먼저 황제의 얼굴을 보세요. 전투에서 이긴 사람인데도 웃고 있지 않습니다. 승리에 들뜨기보다 감정을 절제한 채, 차분하고 흔들림 없는 눈빛으로 앞을 응시하고 있죠. 이성과 의무를 앞세우는 이 침착함에서 황제의 깊은 위엄이 전해집니다. 빛을 받아 반짝이는 갑옷은 실제로 이 무렵 황제가 입었던 것으로, 지금도 마드리드 왕궁 무기고에 남아 있습니다.\n\n이제 황제가 오른손에 쥔 긴 창을 보세요. 창끝이 곧게 앞을 향해 있습니다. 용을 물리친 기사 성인, 성 게오르기우스를 떠올리게 하는 모습으로, 황제를 신앙을 수호하는 그리스도교 기사로 그려 낸 것이죠. 여기서 시선을 조금 위로 옮겨 투구와 말 머리의 붉은 깃털, 가슴을 가로지른 띠를 따라가 보세요. 그 붉은빛은 아래로 내려와 말 등을 감싼 덮개까지 자연스럽게 이어집니다. 당시 종교 전쟁에서 가톨릭 진영을 뜻하던 색이자, 어두운 배경 속에서 황제의 존재감을 또렷하게 살려 주는 장치입니다.\n\n황제의 얼굴에 담긴 이 절제는 화면 전체로도 이어집니다. 전쟁의 승리를 기념하는 작품인데 적군도, 쓰러진 병사도 보이지 않아요. 패배한 제후들 역시 결국 황제가 계속 다스려야 할 사람들이었기 때문이죠. 당시 문필가 아레티노는 신앙과 명성을 뜻하는 상징들을 함께 그려 넣자고 제안했지만, 티치아노는 이것도 따르지 않았습니다. 황제를 자기 백성을 꺾은 정복자가 아니라, 여러 나라와 신앙을 아우르는 통합의 통치자로 그리려 한 것입니다.\n\n그래서 화면에는 요란한 싸움 대신, 어두운 숲을 등지고 빛이 번지는 하늘을 향해 나아가는 황제 한 사람만 고요히 자리하고 있습니다. 혼란을 뒤로하고 새로운 질서를 열어가는 듯한 이 실물 크기의 유화 기마 초상화는, 훗날 루벤스와 벨라스케스로 이어지는 유럽 궁정 기마 초상의 확고한 본보기가 되었습니다."},"danae":{"b":"지금 보시는 작품은 베네치아 르네상스의 거장, 티치아노의 후기 걸작 「다나에」입니다. 그리스 신화 속 이야기를 담았습니다. 아르고스의 왕은 손자의 손에 죽게 된다는 예언을 듣고, 딸 다나에를 바깥과 차단된 청동 방에 가둬 버렸습니다. 하지만 신들의 왕 제우스가 황금 비로 변해 그 방에 스며들었죠.\n\n먼저 침대 위에 누운 다나에를 보세요. 눈을 반쯤 감고 입술을 살짝 벌린 채 하늘을 올려다보고 있습니다. 신의 방문을 온몸으로 받아들이는 황홀한 표정이죠. 왼쪽의 깊은 붉은 커튼과 구겨진 흰 시트가 다나에의 따뜻하고 환한 피부를 한층 돋보이게 합니다. 이제 다나에의 시선을 따라 위로 올라가 보세요. 구름이 갈라진 틈에서 금빛 비가 쏟아지고 있습니다. 자세히 보면 빗방울이 아니라 반짝이는 금화예요. 바로 이것이 제우스입니다.\n\n이번에는 오른쪽의 늙은 유모로 눈을 옮겨 보세요. 주름진 얼굴과 어두운 피부가 다나에의 젊고 환한 몸과 정반대의 모습을 보여 줍니다. 유모는 앞치마를 펼쳐 떨어지는 금화를 챙기느라 정신이 없어요. 똑같은 황금 비를 마주하고도 다나에는 신의 사랑을, 유모는 돈을 보고 있는 셈이죠. 그래서 젊음과 늙음, 사랑과 탐욕의 대비로 읽히기도 합니다. 티치아노는 이 주제를 여러 번 그렸는데, 처음 그린 작품에서는 다나에 곁에 사랑의 신 큐피드가 있었습니다. 하지만 스페인 국왕 펠리페 2세를 위한 버전부터 큐피드 대신 유모를 등장시켰고, 이 그림 역시 같은 구성을 택해 한층 극적인 드라마를 만들어 냈습니다.\n\n한편, 티치아노는 나이가 들수록 붓을 더 거침없이 놀렸습니다. 가까이 다가가 보면 붓 자국이 짧게 툭툭 끊겨 있고, 물감을 얇게 펴 발라 캔버스의 천 무늬가 비쳐 보이는 곳도 있어요. 그래서 그 시대에도 그의 말년 그림은 가까이서는 무엇을 그렸는지 알아보기 어렵지만, 멀리서 보면 완벽하게 보인다는 말을 들었습니다. 이런 대담한 붓질은 훗날 벨라스케스와 인상주의 화가들에게까지 이어졌죠. 이제 몇 걸음 물러서 보세요. 흩어져 있던 붓 자국이 모여, 눈부신 빛과 부드러운 살결로 바뀌는 게 보일 거예요."},"family":{"b":"지금 보시는 작품은 프란시스코 고야의 대표작 「카를로스 4세의 가족」입니다. 1800년, 스페인 국왕 카를로스 4세와 그 가족을 한 화폭에 담은 큰 초상화인데요. 화가 자신까지 모두 열네 명이 등장합니다. 왕실 수석 화가가 된 고야는 먼저 왕족 한 사람씩 따로 얼굴을 그려 둔 뒤, 이 큰 화면으로 구성했습니다.\n\n먼저 화면 한가운데에 선 왕비 마리아 루이사를 보세요. 한 손으로 딸을 감싸고, 다른 손으로는 빨간 옷을 입은 막내 왕자의 손을 잡고 있습니다. 전통적인 왕실 초상화라면 국왕이 정중앙을 차지하기 마련이지만, 여기서는 왕비가 당당히 중심에 서 있죠. 그 시절 실제 권력을 쥔 사람은 왕비라는 소문이 돌았거든요. 그림의 구도 자체가 당시 궁정 권력의 중심을 고스란히 보여 주는 셈입니다.\n\n이제 양옆으로 시선을 옮겨 보세요. 오른쪽 앞에 선 국왕은 가슴에 훈장과 띠를 잔뜩 달고 있습니다. 하지만 화려한 권력의 표식에 비해 표정은 차분하고 다소 무덤덤해 보여, 강렬한 시선을 보내는 왕비와 묘한 대비를 이루죠. 그 옆 오른쪽 무리에는 아기를 안은 공주도 보입니다. 왕조가 다음 세대로 굳건히 이어질 것임을 상징하듯, 어린 아기의 몸에도 이미 왕실 훈장 띠가 둘러져 있어요.\n\n왼쪽 앞의 푸른 옷을 입은 왕자는 왕위 계승자 페르난도입니다. 그런데 그 바로 뒤를 보면, 우리 쪽을 보지 않고 고개를 완전히 돌린 젊은 여인이 있죠. 아직 혼처가 정해지지 않은 페르난도의 미래 신부를 위한 자리로 보는 해석이 많아요. 얼굴을 그릴 수 없는 사람의 자리까지 마련해 둔 것이라면, 왕실 초상화가 현재의 기록을 넘어 왕조의 미래까지 담으려 한 셈이죠.\n\n한편, 왼쪽 가장 뒤 짙은 그림자 속을 들여다보세요. 커다란 캔버스 너머로 이쪽을 응시하는 남자가 바로 화가 자신, 고야입니다. 왕실 가족 곁에 그림을 그리는 자신을 그려 넣은 것은 선배 거장 벨라스케스의 「시녀들」에 바친 경의죠. 다만 고야는 「시녀들」에 있던 뒷벽의 거울을 없애고, 왕족들과 자신 모두가 정면을 바라보게 배치했습니다. 덕분에 지금 우리가 서 있는 자리에 보이지 않는 거대한 거울이 놓여 있는 듯한 독특한 시선이 만들어집니다."},"maja_d":{"b":"지금 보시는 작품은 프란시스코 고야의 가장 유명한 문제작, 「옷 벗은 마하」입니다. ‘마하’는 그 시절 마드리드 서민 동네에서 화려하게 멋을 부리던 당당한 젊은 여성을 가리키던 말이에요. 바로 옆에는 똑같은 크기와 자세로 그려진 「옷 입은 마하」가 나란히 걸려 있죠. 옷을 입은 쪽은 몇 년 뒤에 그려졌다고 보는 견해가 많습니다.\n\n먼저 여인의 눈을 보세요. 수줍어하지도, 눈을 피하지도 않고 우리를 똑바로 응시하고 있습니다. 두 팔은 머리 뒤로 깍지를 끼어 몸을 조금도 가리지 않았죠. 단순히 바라봄을 당하는 대상이 아니라, 보는 사람의 시선을 정면으로 되받는 주체적인 태도가 느껴집니다. 그 아래를 보면 깊은 초록색 소파 위에 풍성한 하얀 베개를 겹쳐 쌓고, 얇은 하얀 시트를 깔아 두었는데요. 차분한 색채와 부드러운 질감이 어두운 배경 속에서 여인의 환한 피부 톤을 한층 돋보이게 합니다.\n\n그렇다면 이 그림은 미술사에서 왜 그토록 특별할까요? 그때까지 서양 미술, 특히 가톨릭의 영향력이 강했던 스페인에서 여성 누드는 비너스나 다나에 같은 신화 속 여신이라는 명분을 빌려야만 허용되었습니다. 하지만 고야는 그 신화의 이름표를 과감히 떼어 버렸어요. 이 여인은 여신이 아니라 동시대를 살아가는 실제 여성입니다. 이상화된 조각 같은 몸 대신 현실의 신체를 가감 없이 그려냈기에 당시로서는 무척 대담한 그림이었고, 훗날 마네의 「올랭피아」로 이어지는 근대적 누드화의 출발점이 되었죠.\n\n한편, 이 그림을 둘러싼 논쟁과 사연은 이백 년 넘게 이어져 왔습니다. 최초의 소장자는 당시 스페인의 실권자였던 총리 마누엘 고도이로, 저택의 은밀한 방에 이 그림을 걸어 두었어요. 하지만 그가 권력을 잃은 뒤 종교재판소가 외설적이라는 이유로 그림을 압수했고, 고야를 직접 불러 해명하게 하라는 명령까지 내려졌습니다. 그 심문 결과는 기록으로 남아 있지 않아요. 모델이 누구였는지도 지금껏 수수께끼입니다. 고도이의 연인이었던 페피타 투도라는 설이 가장 유력하게 꼽히지만, 확실한 증거는 아직 없습니다.\n\n이제 잠시 시선을 옮겨 옆의 「옷 입은 마하」와 나란히 비교해 보세요. 오히려 몸에 꼭 맞는 옷을 입은 쪽이 더 대담하게 느껴지기도 하는데요. 신화의 가면을 벗겨 내고 현실의 여인을 정면으로 마주 세운 고야의 파격이 두 작품 사이에서 한층 선명하게 다가올 겁니다."},"maja_v":{"b":"방금 보신 「옷 벗은 마하」 바로 옆에 나란히 걸린 작품, 프란시스코 고야의 「옷 입은 마하」입니다. 똑같은 여인이 똑같은 자세로 소파에 누워 있지만, 두 그림을 번갈아 들여다보면 분위기가 사뭇 다르게 다가옵니다.\n\n먼저 하얀 베개에 기댄 여인의 얼굴을 보세요. 볼에 감도는 따뜻한 홍조와 짙은 눈썹, 곱슬곱슬한 검은 머리까지 한층 생기 있게 그려 냈습니다. 우리를 똑바로 응시하는 눈빛에서 당차고 적극적인 성격이 고스란히 전해지죠. 옷을 입었는데도 그 존재감과 태도만으로 벗은 몸 못지않게 강렬하고 매혹적으로 느껴집니다.\n\n이제 시선을 아래로 옮겨 옷차림을 살펴보세요. 어깨에는 검은 장식이 달린 노란 재킷을 걸쳤고, 허리에는 넓은 분홍색 비단 띠를 묶었습니다. 발끝에 신은 작은 노란 구두까지, 당시 마드리드 멋쟁이 여성들의 화려한 차림새를 생생하게 담았죠. 그렇다고 옷을 입혀 정숙해진 것은 아닙니다. 몸의 선을 따라 착 달라붙는 얇은 흰색 천이 신체의 윤곽을 그대로 드러내고 있거든요. 감추는 듯하면서 오히려 시선을 붙잡는, 또 다른 방식의 도발적인 관능입니다.\n\n이번에는 한 걸음 가까이 다가가 두 그림의 붓질을 비교해 보세요. 옆의 「옷 벗은 마하」가 피부와 인체의 형태를 매끄럽고 꼼꼼하게 그려 냈다면, 이 그림의 의상은 훨씬 빠르고 자유로운 붓질로 물감을 두껍게 올려 완성했습니다. 노란 재킷의 무늬와 분홍 비단 띠, 얇은 드레스의 주름 위로 번지는 반짝임을 보세요. 형태를 정교하게 다듬던 데서 나아가, 천의 질감과 빛의 생동감을 단숨에 포착하는 고야의 대담한 붓 놀림이 돋보입니다.\n\n그렇다면 고야는 왜 몇 년 뒤에 옷 입은 그림을 따로 그렸을까요? 정확한 이유는 알려져 있지 않지만, 총리 고도이가 주문한 것으로 보입니다. 고도이는 벨라스케스의 「거울을 보는 비너스」 같은 누드화를 따로 모아 둔 방을 갖고 있었어요. 옷 입은 그림을 짝으로 그리게 한 것도 그의 은밀한 취미에서 나왔을 거라고 보기도 해요. 옷 입은 그림을 앞에 걸어 두고 끈을 당기면 뒤의 옷 벗은 그림이 나타나게 했다는 이야기도 전해지지만, 확인된 사실은 아니에요.\n\n이제 두 그림 사이에서 한 걸음 물러서 보세요. 한쪽은 매끄러운 피부로, 다른 한쪽은 거침없는 붓질의 옷감으로 한 여인을 그렸습니다. 드러냄과 감춤을 각각 그린 그림이 한 벽에 나란히 걸려, 고야가 그려 내고자 한 당당한 여인의 모습을 보여 줍니다. 고야는 이 두 그림으로, 곧 다가올 새로운 시대의 미술을 한발 앞서 보여주었습니다."},"rembrandt":{"b":"렘브란트의 「유디트」, 정식 제목은 「홀로페르네스의 연회에 나타난 유디트」입니다. 1634년에 그린 작품으로, 화면에 렘브란트의 서명과 날짜가 적혀 있어요. 다만 이 서명은 진짜인지 의심하는 견해도 있습니다. 프라도 미술관이 소장한 유일한 렘브란트 작품이라 더욱 귀한 그림이죠.\n\n먼저 어둠 속에서 빛을 받으며 앉아 있는 여인을 보세요. 왼쪽 아래에서는 무릎을 꿇은 하녀가 등을 보인 채 조개껍데기로 만든 화려한 잔을 내밀고 있어요.\n\n그런데 이 여인은 과연 누구일까요? 이 그림은 오랫동안 「아르테미시아」라는 제목으로 불렸어요. 죽은 남편의 재를 술에 타 마신 고대 왕비의 이야기로 여겼기 때문이죠. 하지만 지금은 이 여인을 성경 속 인물인 유디트로 봅니다. 유디트는 고향을 구하기 위해 적장 홀로페르네스의 연회에 찾아가, 그가 술에 취해 잠든 사이 목을 벤 용감한 과부예요.\n\n이제 왼쪽 뒤편 어둠 속을 찬찬히 들여다보세요. 그림자 너머로 늙은 여인의 얼굴이 희미하게 떠오릅니다. 잘 보이지 않지만 이 노파는 손에 자루를 들고 있는데, 바로 적장의 머리를 담아 갈 자루예요. 이 숨은 단서가 밝혀지면서 그림의 제목도 바뀌었습니다. 화려하게 차려입은 여인의 고요한 얼굴 뒤에, 곧 벌어질 서늘한 사건이 조용히 숨어 있는 셈이에요."}};
+const AUD={"building":{"src":"audio/01_1218.mp3","dur":139.58,"b":[0,2.89,10.61,17.61,22.87,26.86,30.81,34.48,41.86,48.0,55.89,66.36,72.33,77.7,93.75,105.97,109.67,113.67,117.52,125.67,129.48,135.74]},"cardinal":{"src":"audio/02_1218.mp3","dur":110.95,"b":[0,3.49,9.29,19.47,26.84,33.07,39.4,45.46,54.28,58.81,71.04,74.44,80.52,95.1,105.1]},"angelico":{"src":"audio/03_1221c.mp3","dur":108.168,"b":[0,3.86,11.48,21.77,26.5,32.32,39.95,44.7,49.33,58.23,61.19,64.64,70.0,73.97,78.12,82.22,88.36,99.88]},"mantegna":{"src":"audio/04_1221d.mp3","dur":124.92,"b":[0,4.15,11.52,20.55,23.87,27.16,31.54,34.66,44.01,49.43,57.76,68.98,78.81,80.99,85.03,90.56,96.56,98.89,102.92,111.45,116.98]},"bruegel":{"src":"audio/05_1218.mp3","dur":150.22,"b":[0,3.79,8.48,13.12,17.44,31.4,33.96,40.18,43.06,46.73,52.94,55.98,61.11,65.5,69.68,75.99,83.56,89.73,96.21,104.8,114.19,121.31,139.26]},"garden":{"src":"audio/06_1218.mp3","dur":177.02,"b":[0,4.12,12.33,19.27,24.8,30.08,35.19,39.84,49.09,55.68,59.65,68.24,76.83,81.54,87.05,90.24,97.9,104.14,109.19,113.57,119.67,122.02,129.85,135.07,145.76,150.72,156.7,163.82,169.06]},"weyden":{"src":"audio/07_1218.mp3","dur":140.62,"b":[0,5.18,10.57,18.53,22.82,28.7,32.76,39.99,47.52,51.74,61.76,65.66,71.19,77.01,83.21,92.54,99.79,104.7,117.89,123.34,130.2,134.9]},"durer":{"src":"audio/08_1218.mp3","dur":131.93,"b":[0,3.63,10.26,18.7,23.58,29.35,33.85,35.9,43.48,47.07,51.91,54.96,62.31,68.25,71.79,77.88,81.58,87.0,95.02,101.49,104.58,114.03,124.11]},"adameve":{"src":"audio/09_1218.mp3","dur":127.18,"b":[0,3.95,9.2,15.92,22.84,26.01,29.79,33.66,38.22,44.93,49.09,55.27,59.72,65.86,74.18,76.44,81.05,86.41,95.39,103.73,111.2,118.93]},"may2":{"src":"audio/10_1218.mp3","dur":118.78,"b":[0,5.04,10.66,17.34,21.98,28.51,31.56,37.95,42.93,49.95,55.11,68.83,71.71,73.82,87.57,93.28,104.46,112.86]},"may3":{"src":"audio/11_1218.mp3","dur":138.82,"b":[0,4.69,13.51,17.37,21.0,30.32,35.62,40.94,45.51,50.46,54.44,60.24,63.64,71.59,76.87,85.14,89.68,93.51,100.43,105.74,111.22,117.85,129.77,134.45]},"saturn":{"src":"audio/12_1218.mp3","dur":152.52,"b":[0,5.06,9.75,20.63,24.28,30.11,37.86,42.47,47.58,52.29,60.62,65.57,70.65,78.81,83.18,92.75,98.37,106.59,115.27,119.02,128.17,135.78,147.83]},"dog":{"src":"audio/13_1218.mp3","dur":136.34,"b":[0,3.54,9.71,12.44,14.38,19.41,25.64,33.16,36.62,40.62,47.57,57.1,61.34,65.79,71.71,74.56,76.99,81.68,90.85,102.7,107.89,112.98,119.25,126.82]},"caravaggio":{"src":"audio/14_1218.mp3","dur":132.22,"b":[0,3.53,6.24,17.94,22.78,26.01,30.48,36.96,43.55,48.68,52.56,59.31,65.35,72.05,79.62,87.34,92.09,99.4,104.75,115.73,123.06]},"greco_noble":{"src":"audio/15_1218.mp3","dur":111.89,"b":[0,4.61,11.06,24.88,27.37,31.82,35.85,39.47,43.12,53.23,57.99,63.6,68.57,75.39,83.59,88.21,101.39]},"greco_trinity":{"src":"audio/16_1221.mp3","dur":129.02,"b":[0,3.47,12.71,17.74,21.45,25.8,31.05,38.49,43.42,51.38,54.66,61.67,65.73,69.28,74.11,77.19,86.1,91.91,98.77,107.13,114.85,124.47]},"agnus":{"src":"audio/17_1221.mp3","dur":116.33,"b":[0,4.85,12.54,14.79,21.95,25.49,30.91,35.67,38.96,45.94,52.92,55.72,58.56,66.65,68.72,71.98,75.98,83.68,92.86,103.7,107.86]},"breda":{"src":"audio/18_1221.mp3","dur":142.97,"b":[0,4.17,13.95,18.33,23.98,29.56,35.78,39.6,45.49,48.88,55.46,63.83,70.37,74.22,80.62,86.94,91.2,101.11,114.5,120.8,126.41,131.39,136.73]},"vulcan":{"src":"audio/19_1221.mp3","dur":154.37,"b":[0,4.75,9.87,16.48,21.09,26.73,34.27,39.87,51.28,54.89,60.01,63.33,66.45,69.45,77.01,83.95,89.34,92.63,96.63,107.55,117.6,130.68,137.47,146.69]},"meninas":{"src":"audio/20_1221.mp3","dur":172.2,"b":[0,3.48,6.36,9.48,13.1,15.48,24.82,36.99,45.94,56.08,62.1,72.48,75.55,81.97,87.13,91.21,100.07,103.51,113.5,118.05,120.77,124.37,130.67,136.85,146.25,154.82,164.12]},"christ":{"src":"audio/21_1221.mp3","dur":129.07,"b":[0,4.17,13.59,18.21,24.09,30.53,33.62,39.19,44.21,48.93,57.42,63.03,66.07,71.95,76.49,84.9,90.23,93.7,100.7,105.83,120.6]},"spinners":{"src":"audio/22_1221.mp3","dur":203.18,"b":[0,5.27,7.32,12.12,17.04,29.1,37.9,44.15,49.62,59.02,64.82,75.61,79.42,91.79,98.78,108.75,118.44,122.77,130.49,136.11,148.97,157.02,161.53,164.11,176.75,181.39,197.89]},"soult":{"src":"audio/23_1221.mp3","dur":177.86,"b":[0,9.23,18.11,27.73,31.05,36.62,49.88,57.62,69.73,72.64,75.82,83.3,93.84,104.17,108.7,116.28,123.1,134.39,146.25,154.21,166.55]},"graces":{"src":"audio/24_1221.mp3","dur":162.0,"b":[0,7.06,17.68,23.62,28.51,35.56,42.76,47.82,56.77,64.04,78.78,82.93,90.53,98.47,105.79,118.48,124.49,132.82,143.62,155.52]},"charles5":{"src":"audio/25_1221.mp3","dur":171.41,"b":[0,7.77,12.29,19.41,32.92,35.39,39.3,47.13,53.55,63.17,67.2,70.72,81.38,89.96,96.52,106.78,112.05,118.56,125.25,135.9,145.7,157.13]},"danae":{"src":"audio/26_1221.mp3","dur":160.68,"b":[0,7.93,11.15,21.05,27.41,30.67,36.74,41.2,50.44,54.57,58.83,63.17,66.7,70.88,78.62,83.98,90.86,96.32,104.78,118.03,123.79,134.27,145.1,151.77,154.09]},"family":{"src":"audio/27_1221.mp3","dur":165.79,"b":[0,6.41,14.03,18.13,27.74,32.92,40.16,50.1,55.59,62.75,66.0,71.9,82.84,87.38,96.94,102.1,109.4,115.48,126.29,131.73,139.17,147.65,157.34]},"maja_d":{"src":"audio/28_1221.mp3","dur":178.49,"b":[0,7.57,16.5,23.21,28.76,31.33,36.93,42.05,50.53,59.54,68.54,73.44,86.36,91.04,96.42,111.13,117.59,127.51,139.25,142.92,147.07,156.09,162.17,167.98]},"maja_v":{"src":"audio/29_1221.mp3","dur":190.68,"b":[0,7.66,17.48,21.66,30.96,37.96,47.11,51.44,60.06,69.1,73.24,81.06,88.99,94.34,107.92,115.35,126.41,132.06,138.45,145.96,152.78,163.43,167.48,174.88,183.8]},"rembrandt":{"src":"audio/30_1221.mp3","dur":100.61,"b":[0,7.63,14.45,19.35,25.78,30.41,39.33,42.96,47.94,53.72,59.2,70.23,74.87,79.67,87.71,92.41]}};
+const XT=w=>(TX[w.id]&&TX[w.id].b)||"";
+const COURSES={"1h": {"name": "1시간 코스", "mins": 60, "ids": ["angelico", "bruegel", "garden", "weyden", "may3", "saturn", "greco_noble", "breda", "meninas", "spinners", "charles5", "family", "maja_d", "maja_v"]}, "2h": {"name": "2시간 코스", "mins": 120, "ids": ["building", "angelico", "mantegna", "bruegel", "garden", "weyden", "durer", "adameve", "may2", "may3", "saturn", "dog", "caravaggio", "greco_noble", "greco_trinity", "breda", "vulcan", "meninas", "christ", "spinners", "graces", "charles5", "danae", "family", "maja_d", "maja_v"]}};
+const PD='위키미디어 공용 · 퍼블릭 도메인';
+const WIDE=new Set(["patinir", "garden", "cudgels", "agnus", "vessels", "spinners", "washing", "love", "maja_d", "maja_v", "organist"]);
+const CR={"building": "사진: Emilio J. Rodríguez Posada · CC BY-SA 2.0 · 위키미디어 공용", "cardinal": "사진: 위키미디어 공용 · 퍼블릭 도메인", "monalisa": "사진: 위키미디어 공용 · 퍼블릭 도메인", "bruegel": "사진: 위키미디어 공용 · 퍼블릭 도메인", "patinir": "사진: 위키미디어 공용 · 퍼블릭 도메인", "durer": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "adameve": "사진: 위키미디어 공용 · 퍼블릭 도메인", "garden": "사진: 위키미디어 공용 · 퍼블릭 도메인", "sins": "사진: 위키미디어 공용 · 퍼블릭 도메인", "haywain": "사진: 위키미디어 공용 · 퍼블릭 도메인", "angelico": "사진: 위키미디어 공용 · 퍼블릭 도메인", "mantegna": "사진: 위키미디어 공용 · 퍼블릭 도메인", "weyden": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "may2": "사진: 위키미디어 공용 · 퍼블릭 도메인", "may3": "사진: 위키미디어 공용 · 퍼블릭 도메인", "cudgels": "사진: 위키미디어 공용 · 퍼블릭 도메인", "saturn": "사진: 위키미디어 공용 · 퍼블릭 도메인", "dog": "사진: 위키미디어 공용 · 퍼블릭 도메인", "sofonisba": "사진: 위키미디어 공용 · 퍼블릭 도메인", "caravaggio": "사진: 위키미디어 공용 · 퍼블릭 도메인", "greco_noble": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "greco_trinity": "사진: 위키미디어 공용 · 퍼블릭 도메인", "greco_adoration": "사진: 위키미디어 공용 · 퍼블릭 도메인", "ribera": "사진: 위키미디어 공용 · 퍼블릭 도메인", "breda": "사진: 위키미디어 공용 · 퍼블릭 도메인", "bacchus": "사진: 위키미디어 공용 · 퍼블릭 도메인", "agnus": "사진: 위키미디어 공용 · 퍼블릭 도메인", "vessels": "사진: 위키미디어 공용 · 퍼블릭 도메인", "vulcan": "사진: 위키미디어 공용 · 퍼블릭 도메인", "meninas": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "baltasar": "사진: 위키미디어 공용 · 퍼블릭 도메인", "christ": "사진: 위키미디어 공용 · 퍼블릭 도메인", "pablo": "사진: 위키미디어 공용 · 퍼블릭 도메인", "spinners": "사진: 위키미디어 공용 · 퍼블릭 도메인", "soult": "사진: 위키미디어 공용 · 퍼블릭 도메인", "murillo_bird": "사진: 위키미디어 공용 · 퍼블릭 도메인", "vandyck": "사진: 위키미디어 공용 · 퍼블릭 도메인", "washing": "사진: 위키미디어 공용 · 퍼블릭 도메인", "veronese": "사진: 위키미디어 공용 · 퍼블릭 도메인", "charles5": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "graces": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "love": "사진: 위키미디어 공용 · 퍼블릭 도메인", "family": "사진: 위키미디어 공용 · 퍼블릭 도메인", "maja_d": "사진: 위키미디어 공용 · 퍼블릭 도메인", "maja_v": "사진: 위키미디어 공용 · 퍼블릭 도메인", "danae": "사진: 위키미디어 공용 · 퍼블릭 도메인", "organist": "사진: 위키미디어 공용 · 퍼블릭 도메인", "artemisia": "사진: 위키미디어 공용 · 퍼블릭 도메인", "poussin": "사진: 위키미디어 공용 · 퍼블릭 도메인", "rembrandt": "사진: Google Art Project · 위키미디어 공용 · 퍼블릭 도메인", "parasol": "사진: 위키미디어 공용 · 퍼블릭 도메인"};
+
+/* 해설 속 볼 곳: [문장 속 말, 가운데 가로 %, 세로 %, 너비 %, 높이 %, 이름, 모양(r=네모)]
+   위치는 사진을 보고 잡았어요. 같은 문장의 여러 곳은 말이 나오는 순서대로 하나씩 켜져요. */
+const SP={"building":[["커다란 기둥",50,66,46,36,"신전 같은 현관","r"],["부조",50.2,33.7,25,9.5,"지붕 아래 부조","r"],["동상",49,74,13,28,"벨라스케스 동상",""]],"cardinal":[["얼굴",47.3,28.8,24,22,"얼굴과 눈길",""],["붉은 모자",51.6,14,37,13,"붉은 모자",""],["붉은 망토",52,59,62,36,"비단 망토",""]],"angelico":[["가브리엘",42,50,43,64,"천사 가브리엘",""],["오른쪽의 마리아",81,50,32,52,"성모 마리아",""],["왼쪽 위 구석의 황금빛",7.5,5.5,10,8.5,"하늘의 빛",""],["비둘기",60.5,28.7,5,4,"성령의 비둘기",""],["아담과 이브",9.5,36,15,31,"아담과 이브",""],["붉은 옷의 천사",6.5,15,8,8.5,"쫓아내는 천사",""],["작은 새",67,18.6,4,3.5,"작은 새",""],["아래 칸",50,91.5,100,17,"프레델라 다섯 장면","r"]],"mantegna":[["성모가 누워",52,63,50,9,"누운 성모",""],["베드로",51,49.5,15,21,"베드로",""],["요한",13.5,68,21.5,55,"요한과 야자나무 가지",""],["창밖",50.5,30.5,48.5,15,"만토바의 호수","r"],["긴 다리",59,30.6,28,7.5,"호수 위 다리",""],["바닥",50,89.5,100,21,"원근법 바닥","r"]],"bruegel":[["왕관을 쓴 왕",6.8,89.5,13,18,"쓰러진 왕",""],["붉은 말",52,59,16,12,"붉은 말",""],["해골 군대",72,50,24,10,"해골 군대","r"],["거대한 관",91.7,56,17,22,"관 모양 덫","r"],["어릿광대",79.2,84.2,7,9,"숨는 광대",""],["연인 한 쌍",94,90,11,14,"연인",""],["처형대와 바퀴",77,13,32,22,"처형대와 바퀴","r"]],"garden":[["아담과 이브",12.7,72.5,14,20,"아담과 이브, 하느님",""],["말과 짐승을 탄 남자들",49.4,43.5,31,23,"연못을 도는 행렬",""],["유리 구슬",29.5,69.5,8,10.5,"유리 구슬 속 연인",""],["불타는 도시",88,11.8,22,19,"불타는 도시","r"],["나무 인간",86.2,38.9,9.8,27,"나무 인간",""],["악기",80.4,64,6.5,20,"고문 도구가 된 악기",""],["새 머리 괴물",94.9,73,6,21,"새 머리 괴물",""],["분홍 옷의 하느님",12.9,71,4.5,22,"분홍 옷의 하느님",""],["오른쪽 판은 낙원의 상실",88.5,50,23,100,"오른쪽 판, 지옥","r"]],"weyden":[["예수의 몸",62,49,47,40,"예수의 몸",""],["사다리",49.5,15,21,30,"사다리 위 젊은이",""],["아리마태아의 요셉",73,62,18,70,"아리마태아의 요셉",""],["성모가 아들의 죽음을",42,75,41,44,"쓰러진 성모",""],["요한",14,67,27,60,"요한",""],["막달라 마리아",89,66,20.5,64,"막달라 마리아",""],["해골",20,95,7,7,"아담의 해골",""],["작은 석궁",4,31,8,11,"석궁 장식","","석궁"],["작은 석궁",96,31,8,11,"","","석궁"],["거의 같은 곡선",52,62,62,58,"닮은 두 곡선",""]],"durer":[["모자",43,13,36,17,"줄무늬 모자",""],["파랗고 하얀 끈",36,51,51,8,"비단 끈",""],["곱슬머리",28,30,30,33,"곱슬머리",""],["눈은 곁눈으로",52,20,14,6,"눈길",""],["가죽 장갑",82,89,22,13,"가죽 장갑",""],["창밖으로는",90,25,20,50,"창밖 풍경","r"],["글귀와 서명",86.6,65.9,16,10,"글귀와 서명","r"]],"adameve":[["입을 반쯤 벌린",27.7,13.3,10,10,"아담의 얼굴",""],["사과가 달린 나뭇가지",35,46,26,18,"사과 가지",""],["한쪽 다리를 살짝",68,54,34,88,"이브",""],["나무 한 그루",93,50,14,98,"선악과 나무","r"],["뱀이 감겨",92,17.5,9,13,"감긴 뱀",""],["이미 열매 하나",91,27.4,6,6,"이브의 열매",""],["긴 머리카락",57.5,40,9,36,"날리는 머리카락",""],["배경을 보세요",11,18,16,26,"새까만 배경","r"]],"may2":[["하얀 말",60,62,40,50,"하얀 말",""],["빨간 바지",51,52,23,15,"떨어지는 맘루크",""],["칼을 높이 쳐든",53.6,27.7,10,15,"칼 든 맘루크",""],["사람들의 옷차림",80,75,18,42,"말을 찌르는 시민",""],["사람들의 옷차림",32.7,66,12,47,"단검 든 청년",""]],"may3":[["네모난 등불",61,73.5,8,15,"등불","r"],["하얀 셔츠를 입은 남자",30.6,56.6,22,38,"하얀 셔츠의 남자",""],["두 팔을 활짝",31,41,26,10,"벌린 두 팔","r"],["병사들이 한 줄로",71,64,56,52,"총살대",""],["총검",52,50.5,21,7,"총검","r"],["기도하는 수도사",22.6,65,17,24,"기도하는 수도사",""],["얼굴을 감싸 쥐고",11.6,47,8,15,"얼굴을 감싼 사람",""],["쓰러진 사람들",21,83,42,20,"쓰러진 사람들",""],["교회 탑",67.5,32,48,23,"마드리드 건물","r"],["오른손에는 못 자국",21,39,6,8,"손의 상처",""]],"saturn":[["튀어나온 얼굴",40,21,24,15,"사투르누스의 얼굴",""],["크게 벌린 입",40.5,25.5,9,7,"벌린 입",""],["붉은 피",55.7,31.6,15,9,"붉은 피",""],["두 손은",56,41,24,10,"움켜쥔 두 손",""],["어른의 몸",56,52,20,36,"아들의 몸",""]],"dog":[["어두운 비탈",55,92,90,14,"어두운 비탈","r"],["개의 머리만",40,82,16,7,"개의 머리",""],["텅 빈 공간",35,45,55,50,"텅 빈 공간","r"],["몇 번의 붓질",40,82,18,9,"붓질로 그린 개의 머리",""]],"caravaggio":[["고개를 숙인 소년",73,23,12,15,"다윗의 얼굴",""],["밧줄",70,60,17,13,"밧줄 쥔 손",""],["골리앗의 머리",77,82,30,24,"골리앗의 머리",""],["거인의 커다란 손",8,83,15,13,"골리앗의 손",""],["맨발",25,93,12,11,"다윗의 맨발",""],["어깨",42,14,28,16,"빛 받은 어깨",""],["어두운 배경",88,50,20,36,"어두운 배경","r"],["다윗의 돌이 맞은 상처",72,77.5,7,5,"이마의 상처",""]],"greco_noble":[["얼굴",46.4,25.5,20.5,17.5,"얼굴과 눈",""],["오른손",40.6,69.7,29.5,16.7,"가슴 위 오른손",""],["칼자루",63,88,24,21.6,"금빛 칼자루",""],["배경",83,32,30,55,"잿빛 배경","r"]],"greco_trinity":[["비둘기",53.9,9.7,31,9.5,"성령의 비둘기",""],["흰 수염에",64.8,20.4,21.7,21,"성부 하느님",""],["이제 축 늘어진",59,52.6,56,55,"아들 예수",""],["구름",50,92,100,16,"구름","r"]],"agnus":[["깊은 어둠 속에서",27,15,50,26,"어두운 배경","r"],["회색 판",50,86,100,27,"회색 판","r"],["양털",60,40,46,48,"곱슬곱슬한 양털",""],["말린 뿔",25,54,10,39,"말린 뿔",""],["눈을 반쯤 감은 얼굴",17,63,16,18,"어린 양의 얼굴",""],["네 다리가 끈으로",68,81,19,25,"묶인 다리",""]],"breda":[["작은 열쇠",54.3,56.4,5,5.6,"열쇠",""],["유스티누스",43,67,15,45,"유스티누스",""],["스피놀라",60,65,14,48,"스피놀라",""],["어깨에 손을",50.5,50,7,6,"어깨 위의 손",""],["수많은 창",80,19,38,30,"스페인군의 창","r"],["왼쪽의 네덜란드",18,60,34,66,"네덜란드 병사들",""],["피어오르는 연기",32,25,24,26,"연기","r"],["빈 종이",96,94,6,6,"빈 종이","r"]],"vulcan":[["빛나는 젊은이",18,53,22,78,"아폴론",""],["월계관",18,21,12,12,"월계관",""],["손가락",25,33,5,6,"가리키는 손가락",""],["하얀 두건",40,37,20,34,"불카누스",""],["시뻘건 쇠",41,57,16,6,"달군 쇠",""],["등을 보인",61,56,17,76,"등을 보인 대장장이",""],["바닥의 갑옷",79,86,18,22,"갑옷",""],["하얀 항아리",89,15,5,9,"하얀 항아리",""],["오른쪽의 대장장이들",84,55,30,72,"일손을 멈춘 대장장이들",""]],"meninas":[["마르가리타 공주",48,77,22,30,"마르가리타 공주",""],["무릎 꿇은 시녀",28,78,20,30,"무릎 꿇은 시녀",""],["마리바르볼라",84,75,13,28,"마리바르볼라",""],["커다란 개",76,91,30,14,"마스티프",""],["벨라스케스 자신",25,60,12,22,"벨라스케스",""],["커다란 캔버스",8.5,56,17,84,"캔버스 뒷면","r"],["작은 거울",41.8,56.5,6.5,9,"거울 속 왕과 왕비","r"],["붉은 십자가",23.5,60,4,5,"붉은 십자가",""]],"christ":[["어두운 배경",82,55,30,60,"어두운 배경","r"],["명패",52,3.5,21,5,"세 언어의 명패","r"],["희미한 빛",49,16,20,14,"후광",""],["흘러내린 머리카락",48,22,10,12,"흘러내린 머리카락",""],["못 박힌 손",10,10,8,7,"못 박힌 손",""],["못 박힌 손",94,9.5,8,7,"",""],["흰 천",51,48,22,12,"흰 천",""],["나란히 놓인 두 발",52,85,16,8,"못 네 개의 두 발",""]],"spinners":[["머릿수건을 쓴",30,48,18,42,"실 잣는 노파",""],["물레",19,57,21,30,"물레",""],["흰 블라우스",80,60,28,64,"젊은 여인",""],["주황색 치마",55,62,18,42,"주황색 치마",""],["고양이",50,84,8,8,"고양이",""],["사다리",26,18,9,36,"사다리","r"],["붉은 커튼",5,22,10,44,"붉은 커튼","r"],["벽걸이 융단",45,22,24,26,"에우로페 융단","r"],["아라크네는 제우스가",47.3,35,6,18,"아라크네",""],["갑옷을 입은 아테나",41,32,7,18,"아테나",""],["한 단 높은",49,30,32,42,"밝게 빛나는 안쪽 방","r"]],"soult":[["앳된 소녀의 얼굴",51,15,10,8,"성모의 얼굴",""],["두 손",49,25,11,6,"모은 두 손",""],["흰 옷",46,50,28,40,"흰 옷",""],["푸른 망토",60,37,24,31,"푸른 망토",""],["초승달",54,65,21,15,"초승달",""],["아기 천사들",47,84,80,30,"아기 천사들",""],["금빛 하늘",22,15,44,30,"금빛 하늘","r"]],"graces":[["왼쪽 여신",24,56,24,78,"왼쪽 여신","","세 여신"],["등을 보인 가운데 여신",46,55,22,80,"가운데 여신","","세 여신"],["오른쪽 여신",73,55,26,82,"오른쪽 여신","","세 여신"],["서로의 어깨를 감싼 팔",62,30,32,10,"감싼 팔",""],["장미 화환",60,9,40,14,"꽃 장식",""],["분수",93,22,13,40,"큐피드 분수",""],["왼쪽 여신의 얼굴",30.5,25,9,9,"왼쪽 여신의 얼굴",""]],"charles5":[["황제의 얼굴",46,22,8,9,"황제의 얼굴",""],["갑옷",42,37,26,26,"갑옷",""],["붉은 깃털",35,19,9,8,"붉은 깃털","","붉은 깃털"],["붉은 깃털",84,37,10,10,"","","붉은 깃털"],["창끝",87,29,8,5,"창끝",""],["말을 탄 인물",43,42,34,62,"카를 5세",""],["말 등을 감싼 덮개",41,54,57,22,"붉은 덮개",""],["빛이 번지는 하늘",75,17,50,29,"저녁 하늘","r"],["오른손에 쥔 긴 창",48,42,88,32,"긴 창","r"]],"danae":[["눈을 반쯤 감고",26.3,40.8,10.5,12.5,"다나에의 얼굴",""],["금빛 비",45,30,30,40,"금빛 비",""],["늙은 유모",75,52,44,52,"늙은 유모",""],["붉은 커튼",7,40,14,80,"붉은 커튼","r"],["흰 시트",55,88,80,22,"흰 시트","r"]],"family":[["왕비 마리아 루이사",49,45,14,26,"왕비",""],["빨간 옷을 입은",60,72,9,34,"막내 왕자",""],["오른쪽 앞에 선 국왕",70,60,14,62,"카를로스 4세",""],["푸른 옷을 입은 왕자",20,62,12,58,"페르난도 왕자",""],["고개를 완전히 돌린",30,40,7,12,"고개 돌린 여인",""],["아기를 안은",87,50,14,24,"아기를 안은 공주",""],["커다란 캔버스",4,33,8,40,"캔버스","r"],["가장 뒤 짙은 그림자",15,36,6,10,"고야",""]],"maja_d":[["여인의 눈",68,25,9,16,"마하의 시선",""],["머리 뒤로 깍지",72,11,20,12,"깍지 낀 팔",""],["초록색 소파",44,42,24,14,"초록 소파",""],["하얀 베개",83,45,28,50,"하얀 베개",""],["하얀 시트",30,82,50,22,"얇은 시트",""]],"maja_v":[["여인의 얼굴",73,23,9,16,"마하의 얼굴",""],["노란 재킷",80,38,22,40,"노란 재킷",""],["얇은 드레스",42,60,44,30,"얇은 드레스",""],["분홍색 비단 띠",64,54,10,14,"분홍 띠",""],["하얀 베개",88,52,22,48,"하얀 베개",""]],"rembrandt":[["앉아 있는 여인",57,22,12,16,"주인공 여인",""],["무릎을 꿇은 하녀",10,64,19,36,"하녀",""],["조개껍데기",35,67,9,14,"조개껍데기 잔",""],["늙은 여인의 얼굴",24,31,10,14,"노파의 얼굴",""],["손에 자루",23,50,12,18,"노파가 든 자루",""],["서명",68,57,6,6,"서명",""]]};
+const DIM={"building": [560, 418], "cardinal": [560, 730], "monalisa": [560, 730], "bruegel": [560, 399], "patinir": [560, 346], "durer": [560, 707], "adameve": [560, 712], "garden": [560, 315], "sins": [560, 477], "haywain": [560, 392], "angelico": [560, 549], "mantegna": [560, 733], "weyden": [560, 434], "may2": [560, 433], "may3": [560, 432], "cudgels": [560, 266], "saturn": [413, 760], "dog": [447, 760], "sofonisba": [560, 689], "caravaggio": [560, 632], "greco_noble": [560, 717], "greco_trinity": [438, 760], "greco_adoration": [422, 760], "ribera": [560, 562], "breda": [560, 462], "bacchus": [560, 408], "agnus": [560, 331], "vessels": [560, 303], "vulcan": [560, 435], "meninas": [560, 645], "baltasar": [560, 675], "christ": [509, 760], "pablo": [430, 760], "spinners": [560, 386], "soult": [517, 760], "murillo_bird": [560, 420], "vandyck": [560, 462], "washing": [560, 217], "veronese": [560, 458], "charles5": [560, 665], "graces": [560, 683], "love": [560, 386], "family": [560, 467], "maja_d": [560, 284], "maja_v": [560, 281], "danae": [560, 399], "organist": [560, 337], "artemisia": [560, 394], "poussin": [560, 414], "rembrandt": [560, 521], "parasol": [560, 388]};
+/* 층 배치도 (대략적인 그림): 작품별 점 위치 [가로 %, 세로 %] */
+const MAP={"0": {"pos": {"building": [12.0, 21.3], "cardinal": [37.3, 21.3], "angelico": [62.7, 21.3], "mantegna": [88.0, 21.3], "bruegel": [88.0, 53.4], "garden": [69.0, 53.4], "weyden": [50.0, 53.4], "durer": [31.0, 53.4], "adameve": [12.0, 53.4], "may2": [12.0, 85.5], "may3": [37.3, 85.5], "saturn": [62.7, 85.5], "dog": [88.0, 85.5]}, "svg": "<rect x=\"3\" y=\"3\" width=\"334\" height=\"204\" rx=\"10\" fill=\"none\" stroke=\"#5a554d\" stroke-width=\"2\"/><rect x=\"10\" y=\"8\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"22\">미술관 소개 · 이탈리아 르네상스</text><rect x=\"10\" y=\"75\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"89\">플랑드르 · 독일 회화</text><rect x=\"10\" y=\"143\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"157\">고야 (5월 2일·3일, 검은 그림)</text>"}, "1": {"pos": {"caravaggio": [12.0, 21.3], "greco_noble": [37.3, 21.3], "greco_trinity": [62.7, 21.3], "agnus": [88.0, 21.3], "breda": [88.0, 53.4], "vulcan": [72.8, 53.4], "meninas": [57.6, 53.4], "christ": [42.4, 53.4], "spinners": [27.2, 53.4], "soult": [12.0, 53.4], "graces": [12.0, 85.5], "charles5": [27.2, 85.5], "danae": [42.4, 85.5], "family": [57.6, 85.5], "maja_d": [72.8, 85.5], "maja_v": [88.0, 85.5]}, "svg": "<rect x=\"3\" y=\"3\" width=\"334\" height=\"204\" rx=\"10\" fill=\"none\" stroke=\"#5a554d\" stroke-width=\"2\"/><rect x=\"10\" y=\"8\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"22\">이탈리아 바로크 · 엘 그레코 · 스페인 바로크</text><rect x=\"10\" y=\"75\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"89\">벨라스케스 · 무리요 (중앙 회랑 주변)</text><rect x=\"10\" y=\"143\" width=\"320\" height=\"59\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"157\">루벤스 · 티치아노 · 고야</text>"}, "2": {"pos": {"rembrandt": [50, 53.5]}, "svg": "<rect x=\"3\" y=\"3\" width=\"334\" height=\"204\" rx=\"10\" fill=\"none\" stroke=\"#5a554d\" stroke-width=\"2\"/><rect x=\"10\" y=\"74\" width=\"320\" height=\"62\" rx=\"6\" fill=\"#2f2c28\" stroke=\"#4a463f\" opacity=\".55\"/><text x=\"18\" y=\"88\">네덜란드 회화</text>"}};
+const MV={"neo": {"n": "신고전주의 건축", "t": ["18세기 후반 유럽에서 고대 그리스·로마 건축을 본보기로 삼은 양식이에요.", "기둥, 삼각형 지붕, 좌우 대칭처럼 단정하고 절제된 형태를 써요.", "프라도 건물을 설계한 후안 데 비야누에바는 스페인 신고전주의를 대표하는 건축가예요."]}, "erren": {"n": "초기 르네상스", "t": ["15세기 이탈리아에서 꽃핀 미술로, 고대 그리스·로마를 다시 공부했어요.", "원근법으로 평평한 화면에 깊이를 만들고, 인물과 공간을 점점 현실처럼 그렸어요.", "중세의 금빛 장식이 아직 남아 있는 작품도 많아요."]}, "hren": {"n": "전성기 르네상스", "t": ["1500년 무렵 레오나르도, 미켈란젤로, 라파엘로가 이끈 짧은 절정기예요.", "조화와 균형, 자연스러운 인체, 안정된 삼각형 구도를 이상으로 삼았어요.", "윤곽을 안개처럼 부드럽게 녹이는 레오나르도의 스푸마토 기법도 이때 나왔어요."]}, "eneth": {"n": "초기 네덜란드 회화", "t": ["15~16세기 지금의 벨기에·네덜란드 지역에서 그린 그림이에요.", "나무판에 유화 물감을 얇게 겹쳐 발라 옷감, 보석, 머리카락까지 아주 세밀하게 그렸어요.", "보스는 같은 세밀한 솜씨로 상상 속 괴물과 환상의 세계를 그렸어요."]}, "nren": {"n": "북유럽 르네상스", "t": ["16세기 독일과 플랑드르 화가들이 이탈리아 르네상스를 받아들이면서 북유럽의 세밀한 묘사를 이어 간 흐름이에요.", "뒤러는 인체 비례를 연구했고, 파티니르는 풍경을 그림의 주인공으로 키웠어요.", "브뤼헐은 농민의 삶과 교훈적인 이야기를 그렸어요."]}, "ven": {"n": "베네치아파", "t": ["16세기 베네치아 화가들은 선보다 색을 중시했어요.", "캔버스에 유화를 쓰며 눈에 보이는 붓 자국과 빛나는 색으로 살결과 비단의 느낌을 냈어요.", "티치아노, 틴토레토, 베로네세가 대표 화가예요."]}, "lren": {"n": "후기 르네상스", "t": ["전성기 르네상스 뒤, 16세기 후반의 미술이에요.", "궁정에서는 신분과 위엄을 보여 주는 격식 있는 초상화가 중요했어요.", "앙귀솔라는 스페인 궁정에서 일한 이탈리아 출신 여성 화가예요."]}, "man": {"n": "매너리즘", "t": ["16세기에 전성기 르네상스의 조화와 균형을 일부러 비튼 양식이에요.", "길게 늘인 인체, 현실과 다른 빛과 공간, 긴장감 있는 구도가 특징이에요.", "엘 그레코는 어느 유파에도 딱 들어맞지 않는 독자적인 화가로도 평가돼요."]}, "bar": {"n": "바로크", "t": ["17세기 유럽 미술로, 강한 명암과 극적인 순간, 움직임이 특징이에요.", "카라바조는 어둠 속 강한 빛으로 인물을 드러냈고, 스페인 황금시대 화가들도 이 영향을 받아 사실적인 그림을 그렸어요.", "플랑드르의 루벤스는 역동적인 몸과 화려한 색으로 유명해요."]}, "cla": {"n": "프랑스 고전주의", "t": ["바로크 시대인 17세기 프랑스에서 나온 절제된 흐름이에요.", "고대 조각과 라파엘로를 본보기로 명확한 구도와 질서를 중시했어요.", "푸생은 대부분 로마에서 활동한 이 흐름의 대표 화가예요."]}, "roc": {"n": "로코코", "t": ["18세기 프랑스에서 시작된 밝고 우아한 양식이에요.", "부드러운 색, 가벼운 붓질, 연애와 나들이 같은 즐거운 장면이 특징이에요.", "고야의 태피스트리 밑그림은 와토 같은 프랑스 화가의 영향을 받은 이 양식으로 그려졌어요."]}, "rom": {"n": "낭만주의", "t": ["18세기 말부터 19세기 초, 이성보다 감정과 상상, 개인의 경험을 앞세운 흐름이에요.", "전쟁의 공포, 광기, 어둠 같은 주제도 거침없이 다뤘어요.", "고야는 스페인 낭만주의 화가이자 근대 미술의 문을 연 화가로 평가돼요."]}};
+const WMV={"building": "neo", "cardinal": "hren", "monalisa": "hren", "angelico": "erren", "mantegna": "erren", "bruegel": "nren", "patinir": "nren", "durer": "nren", "adameve": "nren", "garden": "eneth", "sins": "eneth", "haywain": "eneth", "weyden": "eneth", "may2": "rom", "may3": "rom", "cudgels": "rom", "saturn": "rom", "dog": "rom", "family": "rom", "maja_d": "rom", "maja_v": "rom", "parasol": "roc", "sofonisba": "lren", "caravaggio": "bar", "artemisia": "bar", "ribera": "bar", "agnus": "bar", "vessels": "bar", "breda": "bar", "bacchus": "bar", "vulcan": "bar", "meninas": "bar", "baltasar": "bar", "christ": "bar", "pablo": "bar", "spinners": "bar", "soult": "bar", "murillo_bird": "bar", "vandyck": "bar", "graces": "bar", "love": "bar", "rembrandt": "bar", "greco_noble": "man", "greco_trinity": "man", "greco_adoration": "man", "washing": "ven", "veronese": "ven", "charles5": "ven", "danae": "ven", "organist": "ven", "poussin": "cla"};
+const byId=Object.fromEntries(W.map(w=>[w.id,w]));
+const KEY='pradoProto1';
+let S={heard:{},album:{},floor:'0',locOk:false,seq:0,rate:1,map:false,lv:'b'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('이 브라우저에서는 기록이 저장되지 않아요')}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const ph=(w,fit)=>`<div class="ph${fit?' fit':''}" style="background:linear-gradient(135deg,${w.c[0]} 0%,${w.c[0]} 38%,${w.c[1]} 38%,${w.c[1]} 70%,${w.c[2]} 70%)"><img class="bl" src="img/${w.id}.jpg" alt="" aria-hidden="true" loading="lazy" onerror="this.remove()"><img src="img/${w.id}.jpg" alt="${fit?esc(w.t):''}" loading="lazy" onerror="this.remove()"></div>`;
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const PBRK=/^(먼저|이제|이번에는|그런데|하지만|그러나|반면|한편|마지막으로|다음으로|아래쪽|위쪽|옷을|그림 한가운데|그림 오른쪽|이 그림은|이 작품은|그 뒤|그때)/;
+function paras(ss,t){if(t&&/\n\s*\n/.test(t)){const ps=t.split(/\n\s*\n/).map(p=>sentences(p).length);if(ps.reduce((a,b)=>a+b,0)===ss.length){const o=[];let k=0;ps.forEach(n=>{if(n){o.push([...Array(n).keys()].map(x=>x+k));k+=n}});return o}}const out=[];let g=[];ss.forEach((t,i)=>{const last=i===ss.length-1&&/^마지막으로/.test(t);if(g.length&&((g.length>=2&&PBRK.test(t))||g.length>=5||last)){out.push(g);g=[]}g.push(i)});if(g.length)out.push(g);return out}
+const sentences=t=>t.match(/[^.?!]+[.?!]?/g).map(x=>x.trim()).filter(Boolean);
+const estSec=t=>Math.max(2,t.length/7/(S.rate||1));
+/* recorded audio: AUD[id]={src,dur,b:[sentence start seconds]} is written by the build script */
+const AU=(typeof Audio!=='undefined'&&typeof AUD!=='undefined'&&Object.keys(AUD).length)?new Audio():null;if(AU)AU.preload='metadata';
+const hasA=w=>!!(AU&&w&&AUD[w.id]);
+const durOf=w=>hasA(w)?AUD[w.id].dur/(S.rate||1):estSec(XT(w));
+function aIdx(t){const b=AUD[cur.id].b;let k=0;while(k+1<b.length&&b[k+1]<=t+.05)k++;return k}
+function aEnd(i){const a=AUD[cur.id];return i+1<a.b.length?a.b[i+1]:a.dur}
+function aOn(){return AU&&cur&&AUD[cur.id]&&AU.src.endsWith(AUD[cur.id].src)}
+function aPos(){const a=AUD[cur.id],n=a.b.length;if(P.i>=n)return a.dur;const t=aOn()?AU.currentTime:-1;return (t>=a.b[P.i]-.05&&t<aEnd(P.i))?t:a.b[P.i]}
+function aTick(g){if(g!==P.gen||!cur||!hasA(cur))return;const t=AU.currentTime,k=aIdx(t);
+  if(k!==P.i){(P.pend||[]).slice().forEach(reveal);const nx=k===P.i+1;P.i=k;(S.heard[cur.id]||={secs:0}).si=k;save();liveStart(k,g,nx);drawPlayer()}
+  const s0=AUD[cur.id].b[P.i],len=aEnd(P.i)-s0;P.due=P.due||{};
+  const held=P.live&&P.live.length&&P.sp[P.live[0]].s!==P.i;
+  if(held&&P.holdTo&&t>=P.holdTo){P.live=[];P.holdTo=0;drawSpots()}
+  (P.pend||[]).slice().forEach(j=>{const due=P.due[j]!=null?P.due[j]:s0+P.sp[j].f*len*.95;if(t>=due&&!(held&&P.live.length&&t<(P.revT||0)+MINH))reveal(j)});
+  if(!SK.on){const pct=Math.min(100,t/AUD[cur.id].dur*100),pb=$('#pbar'),kn=$('#knob'),mb=$('#pmbar');if(pb)pb.style.width=pct+'%';if(kn)kn.style.left=pct+'%';if(mb)mb.style.width=pct+'%'}}
+const listOf=f=>W.filter(w=>w.f===f);
+const routeNo=w=>listOf(w.f).indexOf(w)+1;
+let tt;function toast(m,k){const e=$('#toast');e.textContent=m;e.classList.toggle('see',k==='see');e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+const today=()=>{const d=new Date();return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일`};
+
+/* location (simulated) */
+let simFloor='0';
+function renderLoc(){if(!$('#loc'))return;
+  const f=FLOORS[simFloor];
+  $('#loc').innerHTML=S.manual
+    ? `<p><b>${FLOORS[S.floor].name}</b> 직접 선택</p><div class="row"><button class="btn g" id="reLoc">위치로 찾기</button></div>`
+    : S.locOk&&S.floor===simFloor
+    ? `<p>지금 <b>${f.name}</b>에 계세요</p><div class="row"><button class="btn g" id="reLoc">다시 확인</button></div>`
+    : `<p>지금 <b>${f.name}</b> 같아요</p><div class="row"><button class="btn w" id="okLoc">맞아요</button><button class="btn g" id="chLoc">아니에요</button></div>`;
+}
+function renderFloors(){
+  $('#floors').innerHTML=Object.entries(FLOORS).map(([k,f])=>{
+    const n=listOf(k).length,d=listOf(k).filter(w=>S.heard[w.id]?.done).length;
+    return `<button data-f="${k}" aria-pressed="${S.floor===k}">${f.name}<span>${f.sub} · ${d}/${n}</span></button>`}).join('');
+  const HF=S.course||S.view==='artist';$('#floors').style.display=HF?'none':'';$('#flIntro').style.display=HF?'none':'';
+  $('#flIntro').textContent=FLOORS[S.floor].intro+' 번호는 추천 동선 순서이고, 작품 위의 이름은 미술관 안내도의 구역이에요.';
+}
+function renderGrid(){
+  const AV=S.view==='artist',C=!AV&&S.course&&COURSES[S.course],L=AV?artistList():C?C.ids.map(id=>byId[id]):listOf(S.floor);let pz='';const AC={};if(AV)artistGroups().forEach(([k,l])=>AC[k]=l.length);
+  $('#grid').innerHTML=L.map((w,i)=>{
+    const h=S.heard[w.id]||{};const pct=h.done?0:Math.min(100,(h.secs||0)/durOf(w)*100);
+    const zk=AV?AK(w):(C?FLOORS[w.f].name+' · ':'')+w.zone,zh=zk!==pz?`<p class="zh${AV?' za':''}" data-ak="${esc(zk)}">${esc(zk)}${AV?' <span>'+AC[zk]+'점</span>':''}</p>`:'';pz=zk;
+    return zh+`<button class="w-card${WIDE.has(w.id)?' wide':''}" data-w="${w.id}" aria-label="${i+1}번 ${esc(w.t)}, ${esc(w.a)}${h.done?', 관람함':''}">
+      <div class="thumb">${ph(w)}<span class="num">${i+1}</span>${w.intro?'<span class="hi intro">미술관 소개</span>':w.hi?'<span class="hi">꼭 봐야 할 작품</span>':''}${h.done?`<span class="done">${CHECK}</span>`:''}${pct>0?`<span class="part" style="width:${pct}%"></span>`:''}</div>
+      <div class="meta">${AV?`<h3>${esc(w.t)}</h3><p>${FLOORS[w.f].name} · ${esc(w.zone)}</p>`:`<p class="wa">${esc(w.a)}</p><h3>${esc(w.t)}</h3>`}</div></button>`}).join('');
+}
+function AK(w){return w.intro||/미술관 건물/.test(w.a)?'미술관 건물':w.a}
+function artistGroups(){const g=new Map();W.forEach(w=>{const k=AK(w);if(!g.has(k))g.set(k,[]);g.get(k).push(w)});
+  return [...g.entries()].sort((a,b)=>a[0]==='미술관 건물'?1:b[0]==='미술관 건물'?-1:a[0].localeCompare(b[0],'ko'))}
+function artistList(){return artistGroups().flatMap(([k,l])=>l)}
+function navList(w){if(S.view==='artist')return artistList();const C=S.course&&COURSES[S.course];return C&&C.ids.includes(w.id)?C.ids.map(id=>byId[id]):listOf(w.f)}
+function seenHtml(w){const d=S.heard[w.id]?.done;return `<button class="btn ${d?'o':'p'}" id="seenBtn"${d?' aria-disabled="true"':''}>${d?'✓ 관람한 작품':'봤어요'}</button><p>해설을 끝까지 듣거나 '봤어요'를 누르면 관람한 작품으로 표시돼요. 기록은 이 기기에만 저장돼요.</p>`}
+const OFF={busy:false,p:0};
+const NA=typeof AUD!=='undefined'?Object.keys(AUD).length:0,OFFMB=(2.8+(typeof AUD!=='undefined'?Object.values(AUD).reduce((a,x)=>a+x.dur*4000,0):0)/1e6).toFixed(1),APPMB=45;
+function renderTop(){const el=$('#top3');if(!el)return;
+  const AV=S.view==='artist',C=!AV&&S.course&&COURSES[S.course],L=C?C.ids:W.map(w=>w.id),d=L.filter(id=>S.heard[id]?.done).length;const AG=artistGroups();
+  const opt=(c,lab)=>`<button data-c="${c}" aria-pressed="${!AV&&(S.course||'')===c}">${lab}</button>`;
+  const o=S.off;
+  el.innerHTML=`<div class="crs" role="group" aria-label="보기 방식">${opt('','층별 전체<span>'+W.length+'점</span>')}${Object.entries(COURSES).map(([k,c])=>opt(k,c.name+'<span>'+c.ids.length+'점</span>')).join('')}<button data-av="artist" aria-pressed="${AV}">작가별<span>${AG.filter(([k])=>k!=='미술관 건물').length}명</span></button></div>
+   ${AV?`<div class="arc" aria-label="작가 바로 가기">${AG.map(([k,l])=>`<button data-ar="${esc(k)}">${esc(k)} <span>${l.length}</span></button>`).join('')}</div>`:''}
+   <div class="prog"><div class="lab"><span>${C?esc(C.name)+' ':''}${L.length}점 중 <b>${d}점</b> 관람</span><span>${Math.round(d/L.length*100)}%</span></div><div class="t"><div style="width:${d/L.length*100}%"></div></div></div>
+   ${C?`<p class="cin">약 ${C.mins/60}시간 · 해설 약 ${Math.round(C.ids.reduce((a,id)=>a+durOf(byId[id]),0)/60)}분에 감상과 이동 시간을 더했어요. ${[...new Set(C.ids.map(id=>FLOORS[byId[id].f].name))].join(' → ')} 순서로, 번호대로 들으면 돼요.</p><button class="btn p cgo" id="cGo">${d?'이어서 듣기':'코스 시작하기'}</button>`:''}
+   <div class="offl"><button class="btn ${o?'o':'w'}" id="offBtn"${OFF.busy?' disabled':''}>${OFF.busy?'저장하는 중…':o?'✓ 미리 저장됨 · 다시 저장':'Wi-Fi에서 미리 저장 · 약 '+OFFMB+'MB'}</button>
+   ${OFF.busy?`<div class="ob"><div style="width:${OFF.p*100}%"></div></div>`:''}
+</div>`;
+}
+async function saveOffline(){if(OFF.busy)return;OFF.busy=true;OFF.p=0;renderTop();
+  const urls=W.map(w=>'img/'+w.id+'.jpg').concat(NA?Object.values(AUD).map(x=>x.src):[]);let c=null,ok=0,st=0;
+  try{if('caches' in window)c=await caches.open(KEY+'-offline')}catch(e){c=null}
+  for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i],{cache:'reload'});if(r.ok){ok++;if(c){try{await c.put(urls[i],r.clone());st++}catch(e){}}}}catch(e){}
+    OFF.p=(i+1)/urls.length;const b=document.querySelector('#top3 .ob div');if(b)b.style.width=OFF.p*100+'%'}
+  OFF.busy=false;const all=st===urls.length;S.off=all?{at:Date.now(),ok,stored:st}:null;await warmFonts();save();renderTop();toast(all?`사진${NA?'과 녹음 파일':''} ${st}개를 미리 받아 뒀어요`:`${urls.length}개 중 ${st}개만 저장됐어요. Wi-Fi에서 다시 눌러 주세요`);
+}
+async function warmFonts(){try{
+  const css=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>fetch(l.href,{mode:'no-cors'}).catch(()=>{}));
+  const woff=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/\.woff2?(\?|$)|fonts\.gstatic\.com/.test(u)).map(u=>fetch(u,{mode:'cors'}).catch(()=>{}));
+  await Promise.all(css.concat(woff));
+}catch(e){}}
+setTimeout(()=>{if(S.off&&'caches' in window)caches.open(KEY+'-offline').then(c=>c.keys()).then(k=>{if(k.length<W.length+NA){S.off=null;save();renderTop()}}).catch(()=>{})},800);
+function renderMap(){
+  const b=$('#mapBtn'),m=$('#fmap');const HF=S.course||S.view==='artist';b.parentNode.style.display=HF?'none':'';if(HF){m.hidden=true;return}b.setAttribute('aria-pressed',!!S.map);b.textContent=S.map?'층 배치도 닫기':'층 배치도 보기';m.hidden=!S.map;if(!S.map)return;
+  const M=MAP[S.floor],L=listOf(S.floor);
+  const pts=L.map(w=>M.pos[w.id]).filter(Boolean).map(([x,y])=>`${x/100*340},${y/100*210}`).join(' ');
+  m.innerHTML=`<div class="mw"><svg viewBox="0 0 340 210" aria-hidden="true">${M.svg}<polyline points="${pts}" fill="none" stroke="#c9a45c" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round"/></svg>
+    ${L.map((w,i)=>{const p=M.pos[w.id];if(!p)return'';const d=S.heard[w.id]?.done;return `<button class="md${d?' ok':''}${w.hi?' hi':''}" style="left:${p[0]}%;top:${p[1]}%" data-w="${w.id}" aria-label="${i+1}번 ${esc(w.t)}${d?', 들음':''}">${i+1}</button>`}).join('')}</div>
+    <p class="mk">점선은 추천 동선이고, 번호를 누르면 해설이 열려요. 붉은 테두리는 꼭 봐야 할 작품, 초록은 들은 작품이에요. 작품 자리는 대략적인 그림이라 실제 전시실과 다를 수 있어요.</p>`;
+}
+function renderLvg(){document.querySelectorAll('[data-glv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.glv===(S.lv==='e'?'e':'b')))}
+function renderGuide(){renderLoc();renderTop();renderFloors();renderMap();renderGrid()}
+
+/* player */
+let cur=null,P={i:0,playing:false,timer:null,tick:null,elapsed:0,gen:0,show:null,sp:[],live:[],liveI:-1,pend:[],rt:[],age:9,first:false,bnd:false};
+const canSpeak='speechSynthesis' in window;
+function computeSpots(w){const ss=sentences(XT(w));
+  return (SP[w.id]||[]).map(p=>{const alts=p[0].split('|');let n=-1,c=0;
+    for(let k=0;k<ss.length&&n<0;k++)for(const a of alts){const q=ss[k].indexOf(a);if(q>=0){n=k;c=q;break}}
+    if(n>=0&&p[5]&&p[5].length>1){const q=ss[n].indexOf(p[5],c);if(q>=0)c=q}
+    return {s:n,c,f:n>=0?c/ss[n].length:0}})}
+function spotsFor(i){return (P.sp||[]).map((o,j)=>o.s===i?j:-1).filter(j=>j>=0)}
+function busy(i){return i>=0&&spotsFor(i).length>=2}
+function groups(id){const L=SP[id]||[],G=[],seen=new Set();
+  L.forEach((p,j)=>{if(p[7]){const g=G.find(g=>g.key==='g:'+p[7]);if(g){g.j.push(j);g.last=j}else G.push({key:'g:'+p[7],lab:p[7],j:[j],last:j});seen.add(p.slice(1,5).join());return}
+    if(!p[5]){if(G.length&&G[G.length-1].last===j-1){G[G.length-1].j.push(j);G[G.length-1].last=j}return}
+    const key=p.slice(1,5).join();if(seen.has(key))return;seen.add(key);G.push({key,lab:p[5],j:[j],last:j})});return G}
+function allSet(id){const A=SP[id]||[],L=groups(id).flatMap(g=>g.j),ar=p=>p[3]*p[4];
+  const inside=(a,b)=>{const x=Math.max(0,Math.min(a[1]+a[3]/2,b[1]+b[3]/2)-Math.max(a[1]-a[3]/2,b[1]-b[3]/2)),y=Math.max(0,Math.min(a[2]+a[4]/2,b[2]+b[4]/2)-Math.max(a[2]-a[4]/2,b[2]-b[4]/2));return x*y/ar(b)};
+  const keep=[];L.filter(j=>!L.some(k=>k!==j&&ar(A[j])>2*ar(A[k])&&inside(A[j],A[k])>.85)).sort((x,y)=>ar(A[x])-ar(A[y])).forEach(j=>{if(!keep.some(k=>inside(A[j],A[k])>.4))keep.push(j)});
+  return L.filter(j=>keep.includes(j)).slice(0,10)}
+function placeLabs(list,A,cw,ch,s){const out=[],placed=[];if(!cw||!ch)return out;
+  const lh=24/s/ch*100,gy=5/s/ch*100,m=3/s/cw*100;
+  list.forEach(j=>{const p=A[j];if(!p[5])return;const [,cx,cy,w,h]=p,lw=Math.min(100,(p[5].length*13.4+20)/s/cw*100);
+    const Lx=cx-w/2,Rx=cx+w/2,T=cy-h/2,B=cy+h/2,xs=[cx-lw/2,Lx,Rx-lw],ys=[T-gy-lh,B+gy,cy-lh/2];let best=null;
+    out:for(const y of ys){if(y<0||y+lh>100)continue;for(const x0 of xs){const x=Math.min(100-lw,Math.max(0,x0)),b=[x,y,x+lw,y+lh];
+      if(placed.some(q=>!(b[2]+m<q[0]||b[0]>q[2]+m||b[3]<q[1]||b[1]>q[3])))continue;best=b;break out}}
+    if(best){placed.push(best);out.push({j,x:best[0],y:best[1]})}});return out}
+function chipBtns(w){const G=groups(w.id);if(!G.length)return'';
+  return `<button class="look all" data-sp="all" aria-pressed="false">전체</button>`+G.map((g,k)=>`<button class="look" data-sp="${k}" aria-pressed="false">${esc(g.lab)}</button>`).join('')}
+const ovSkel=k=>`<defs><filter id="${k}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter><mask id="${k}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g class="mk" filter="url(#${k}f)"></g></mask></defs><rect class="dim" width="100" height="100" mask="url(#${k}m)" style="opacity:0"/><g class="shs"></g>`;
+const shp=(p,extra)=>p[6]==='r'?`<rect x="${p[1]-p[3]/2}" y="${p[2]-p[4]/2}" width="${p[3]}" height="${p[4]}" rx="1.2"${extra}/>`:`<ellipse cx="${p[1]}" cy="${p[2]}" rx="${p[3]/2}" ry="${p[4]/2}"${extra}/>`;
+function labHTML(p,isNew){if(!p[5])return'';const [,cx,cy,w,h]=p,top=cy-h/2,bot=cy+h/2;let y,ty,x,tx;
+  if(top>9){y=top;ty='calc(-100% - 5px)'}else if(bot<91){y=bot;ty='5px'}else{y=cy;ty='-50%'}
+  if(cx<20){x=Math.max(1,cx-w/2);tx='0'}else if(cx>80){x=Math.min(99,cx+w/2);tx='-100%'}else{x=cx;tx='-50%'}
+  return `<span class="lab${isNew?' new':''}" style="left:${x}%;top:${y}%"><b style="transform:translate(${tx},${ty})">${esc(p[5])}</b></span>`}
+const PV={},SIG={};
+function renderOv(sv,lb,list,key,force,cw,ch,sc){if(!sv||!cur)return;const sig=cur.id+':'+list.join()+':'+Math.round((cw||0)*(sc||1));if(!force&&SIG[key]===sig)return;SIG[key]=sig;
+  const A=SP[cur.id]||[],pv=PV[key]||[],gone=pv.filter(j=>!list.includes(j)&&A[j]);
+  sv.querySelector('.mk').innerHTML=list.map(j=>shp(A[j],` fill="#000"${pv.includes(j)?'':' class="new"'}`)).join('')+(list.length?gone.map(j=>shp(A[j],' fill="#000" class="out"')).join(''):gone.map(j=>shp(A[j],' fill="#000"')).join(''));
+  sv.querySelector('.dim').style.opacity=list.length?1:0;
+  sv.querySelector('.shs').innerHTML=list.map(j=>shp(A[j],` class="sh${pv.includes(j)?'':' new'}"`)).join('')+gone.map(j=>shp(A[j],' class="sh out"')).join('');
+  if(lb)lb.innerHTML=placeLabs(list,A,cw,ch,sc||1).map(o=>`<span class="lab${pv.includes(o.j)?'':' new'}" style="left:${o.x}%;top:${o.y}%"><b>${esc(A[o.j][5])}</b></span>`).join('');PV[key]=list.slice()}
+const C={W:0,H:0,dw:0};
+const PC={W:0,H:0,dw:0,on:false};
+function layoutCam(){const wr=$('#camWrap'),c=$('#cam');if(!wr||!c||!cur)return;const [nw,nh]=DIM[cur.id]||[4,3];
+  const W=wr.clientWidth;let H=Math.min(W*nh/nw,innerHeight*.66),dw=H*nw/nh;if(dw>W){dw=W;H=W*nh/nw}
+  C.W=W;C.H=H;C.dw=dw;wr.style.height=H+'px';c.style.width=dw+'px';c.style.height=H+'px';c.style.left=(W-dw)/2+'px';drawSpots(true)}
+function camTo(list,c=$('#cam'),D=C){if(!c||!D.dw)return;const A=SP[cur.id]||[];let s=1,tx=0,ty=0;
+  const all=P.showAll||(P.show==null&&list.length&&P.sp&&list.every(j=>P.sp[j]&&busy(P.sp[j].s)));
+  if(list.length&&!all){let x0=100,x1=0,y0=100,y1=0;list.forEach(j=>{const p=A[j];x0=Math.min(x0,p[1]-p[3]/2);x1=Math.max(x1,p[1]+p[3]/2);y0=Math.min(y0,p[2]-p[4]/2);y1=Math.max(y1,p[2]+p[4]/2)});
+    const rw=Math.max(1,(x1-x0)/100*D.dw),rh=Math.max(1,(y1-y0)/100*D.H);s=Math.min(.62*D.W/rw,.62*D.H/rh,2.4);
+    if(s<1.2)s=1;else{const dx=((x0+x1)/200-.5)*D.dw,dy=((y0+y1)/200-.5)*D.H;tx=-s*dx;ty=-s*dy;
+      const mx=Math.max(0,(s*D.dw-D.W)/2),my=Math.max(0,(s*D.H-D.H)/2);tx=Math.min(mx,Math.max(-mx,tx));ty=Math.min(my,Math.max(-my,ty))}}
+  c.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;c.style.setProperty('--s',s);return s}
+function fillBand(list){const nw=$('#pbnow'),lf=$('#pbleft');if(!nw||!cur)return;const sp=SP[cur.id]||[],ss=sentences(XT(cur)),h=S.heard[cur.id]||{};
+  const lab=j=>{for(let k=j;k>=0;k--)if(sp[k]&&sp[k][5])return sp[k][5];return ''};const L=[...new Set(list.map(lab).filter(Boolean))];
+  nw.textContent=L.length?'주목할 점 · '+L.join(', '):hasA(cur)?(P.playing?'듣는 중 · 녹음 해설':'녹음 해설'):(P.playing?'듣는 중 · '+(S.lv==='e'?'심화 3분':'입문 2분'):(S.lv==='e'?'심화 3분 해설':'입문 2분 해설'));
+  const i=Math.min(P.i||0,ss.length),rest=hasA(cur)?(AUD[cur.id].dur-aPos())/(S.rate||1):ss.slice(i).reduce((a,t)=>a+estSec(t),0);lf.textContent=(h.done&&i>=ss.length)?'다 들었어요':'남은 시간 약 '+fmt(rest)}
+function curList(){return P.show!=null?P.show:(P.liveI===P.i?(P.live||[]):[])}
+function drawSpots(force){if(!cur)return;const list=curList(),G=groups(cur.id);fillBand(list);if(P.show==null)P.showAll=false;
+  document.querySelectorAll('.look').forEach(b=>{const v=b.dataset.sp;b.setAttribute('aria-pressed',v==='all'?!!P.showAll:(!P.showAll&&G[+v]?G[+v].j.some(j=>list.includes(j)):false))});
+  const sc=camTo(list)||1;renderOv($('#ov'),$('#labs'),list,'m',force,C.dw,C.H,sc);
+  if(PC.on){const pc=$('#pcam');if(pc){pc.style.transform='';pc.style.setProperty('--s',1)}renderOv($('#pov'),$('#plabs'),list,'p',force,PC.dw,PC.H,1)}
+  const zw=$('#zw');if(zw&&$('#zoom').classList.contains('on'))renderOv($('#zov'),$('#zlabs'),list,'z',force,zw.offsetWidth,zw.offsetHeight,Z.s)}
+function clearRT(){(P.rt||[]).forEach(clearTimeout);P.rt=[]}
+function reveal(j){if(!P.pend||!P.pend.includes(j))return;P.pend=P.pend.filter(k=>k!==j);
+  const c=P.sp[j].c,s0=P.sp[j].s;P.live=P.first?[]:P.live.filter(k=>k!==j&&P.sp[k].s===s0&&(busy(s0)||Math.abs(P.sp[k].c-c)<2));P.first=false;P.live.push(j);P.age=0;P.holdTo=0;P.revT=aOn()?AU.currentTime:0;drawSpots()}
+const LEAD=1.5,GAP=1.2,HOLD=3.5,TAIL=.8,MINH=2.5;
+function liveStart(i,g,keep){clearRT();P.bnd=false;P.liveI=i;P.pend=[];P.first=false;P.due={};const own=spotsFor(i);
+  const ha=hasA(cur),prev=(keep&&ha&&P.live&&P.live.length)?P.live:[];
+  P.live=prev;P.holdTo=prev.length?Math.max((P.revT||0)+HOLD,AUD[cur.id].b[i]+TAIL):0;
+  if(!own.length){P.age=(P.age||0)+1;return}
+  P.pend=own.slice();P.first=true;
+  if(ha){const a=AUD[cur.id],s0=a.b[i],len=aEnd(i)-s0;let last=-1e9;
+    own.slice().sort((x,y)=>P.sp[x].c-P.sp[y].c).forEach(j=>{let d=Math.max(s0,s0+P.sp[j].f*len*.95-LEAD);d=Math.max(d,last+GAP);P.due[j]=d;last=d});
+    if(!prev.length)own.forEach(j=>{if(P.due[j]<=s0+.01)reveal(j)});return}
+  const est=estSec(sentences(XT(cur))[i])*1000;
+  own.forEach(j=>{const f=P.sp[j].f,ms=f*est*.92-LEAD*1000;if(ms<=0)reveal(j);else P.rt.push(setTimeout(()=>{if(g===P.gen)reveal(j)},ms))})}
+function liveAt(ci,g){if(g!==P.gen||!P.pend||!P.pend.length)return;if(!P.bnd){P.bnd=true;clearRT()}
+  P.pend.slice().forEach(j=>{if(P.sp[j].c<=ci+1)reveal(j)})}
+function openWork(id){
+  stop();cur=byId[id];const w=cur,ss=sentences(XT(w)),h=S.heard[w.id]||{};P.sp=computeSpots(w);P.live=[];P.liveI=-1;P.fol=-1;P.pend=[];P.age=9;P.show=null;PV.m=[];SIG.m='';PV.p=[];SIG.p='';PC.on=false;PB.y=0;PB.hid=false;PB.man=false;
+  P.i=h.done?0:Math.min(h.si||0,ss.length-1);P.elapsed=0;
+  const list=navList(w),AVs=S.view==='artist',inC=!AVs&&!!(S.course&&COURSES[S.course]&&COURSES[S.course].ids.includes(w.id)),k=list.indexOf(w),nx=list[k+1];
+  $('#sheetIn').innerHTML=`
+    <div class="pinw" id="pinw" aria-hidden="true"><button class="pin" id="pin" tabindex="-1" aria-label="사진으로 올라가기"><div class="pcw" id="pcw"><img class="bl" src="img/${w.id}.jpg" alt="" onerror="this.remove()"><div class="cam" id="pcam"><img src="img/${w.id}.jpg" alt="" onerror="this.remove()"><svg class="ov" id="pov" viewBox="0 0 100 100" preserveAspectRatio="none">${ovSkel('p')}</svg><div class="labs" id="plabs"></div></div></div></button><button class="pinx" id="pinx" tabindex="-1">사진 접기</button><div class="pband" id="pband"><p class="pbt">${esc(w.t)} <small>${esc(w.a)} · ${esc(w.room)}</small></p><p class="pbm"><span id="pbnow"></span><span id="pbleft"></span></p></div></div>
+    <button class="pinpill" id="pinpill" hidden>사진 보기</button>
+    <button class="pmini" id="pmini" aria-label="재생 바 보기" tabindex="-1"><span class="pmi" id="pmi"></span><span class="pml" id="pml"></span><span class="pmt">재생 바 보기</span><i class="pmb"><b id="pmbar"></b></i></button>
+    <div class="stage"><div class="top"><button class="icon" id="close" aria-label="목록으로">←</button><span style="font-size:14px;color:var(--mute)">${AVs?'작가별':inC?COURSES[S.course].name:FLOORS[w.f].name+' 동선'} ${k+1}/${list.length}</span><span style="width:44px"></span></div>
+    <button class="big" id="zoomBtn" aria-label="${esc(w.t)} 사진 크게 보기"><div class="ph fit cw" id="camWrap"><img class="bl" src="img/${w.id}.jpg" alt="" aria-hidden="true" onerror="this.remove()"><div class="cam" id="cam"><img src="img/${w.id}.jpg" alt="${esc(w.t)}" onerror="this.remove()"><svg class="ov" id="ov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ovSkel('m')}</svg><div class="labs" id="labs" aria-hidden="true"></div></div></div><span class="zb">⤢ 크게 보기</span></button><p class="cr">${esc(CR[w.id]||'')}</p>${(SP[w.id]||[]).length?`<div class="looks"><span>주목할 점</span>${chipBtns(w)}</div>`:''}
+    <div class="g-head"><p class="gart">${esc(w.a)}</p><h2>${esc(w.t)}</h2><p class="orig">${esc(w.o)}</p>
+      <span class="where">${esc(w.room)} ${w.off?'<i>지금 전시 안 됨</i>':w.v?'':'<i>구역 추정</i>'}</span>${WMV[w.id]?`<div class="mvw"><button class="mvc" data-mv="${WMV[w.id]}" aria-expanded="false" aria-controls="mvd">사조 · ${esc(MV[WMV[w.id]].n)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mvd" id="mvd" hidden><ul>${MV[WMV[w.id]].t.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div>`:''}</div></div>
+    <div class="player" id="player"><div class="phd"><p class="pt">${esc(w.t)} · ${esc(w.a)}</p><button class="plist" id="plist" aria-label="작품 목록으로 바로 가기">☰ 목록</button><button class="pauto" id="pauto" aria-pressed="${S.auto?'true':'false'}" aria-label="자동 재생, 끝나면 다음 작품을 이어서 들려 드려요. 누를 때마다 꺼짐, 2초, 10초, 30초, 1분 뒤로 바뀌어요">자동 재생 <b>${adLabel()}</b></button><button class="phide" id="phide" aria-label="재생 바 숨기기">숨기기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="row"><button class="play" id="play" aria-label="재생"></button><div class="seek" id="seek" role="slider" tabindex="0" aria-label="해설 위치, 문장 단위로 이동" aria-valuemin="1" aria-valuemax="${ss.length}"><div class="bar"><div id="pbar"></div></div><span class="knob" id="knob"></span></div><button class="speed" id="speed" aria-label="재생 속도 바꾸기"></button></div>
+      <div class="ptime"><span id="ptxt"></span></div></div>
+    
+    <p class="nhint">재생 막대를 누르거나 끌면, 또는 문장을 누르면 그 부분부터 들어요.</p>
+    <div class="narr" id="narr">${paras(ss,XT(w)).map(g=>'<p>'+g.map(i=>`<span data-i="${i}"${spotsFor(i).length?' class="has"':''}>${esc(ss[i])}</span>`).join(' ')+'</p>').join('')}</div>
+    ${hasA(w)?'<p class="note">이 작품은 녹음된 해설로 들려 드려요.</p>':canSpeak?'':'<p class="note">이 브라우저는 음성 읽기를 지원하지 않아 시간만 흘러가요.</p>'}
+    <div class="nav"><button class="btn o" id="prev" ${k?'':'disabled'}>이전 작품</button><button class="btn p" id="next">${nx?'다음: '+esc(nx.t):(inC?'코스 끝, 목록으로':'층 목록으로')}</button><button class="btn o tolist" id="tolist">☰ 작품 목록으로 돌아가기</button></div>
+    <div class="seen" id="seenBox">${seenHtml(w)}</div>`;
+  if(hasA(w)&&!aOn()){AU.src=AUD[w.id].src;try{AU.load()}catch(e){}}
+  $('#sheet').classList.add('on');$('#sheet').scrollTop=0;P.show=null;P.seeked=false;
+  layoutCam();padFix();
+  drawPlayer();
+}
+function drawPlayer(){
+  if(!cur)return;const ss=sentences(XT(cur)),h=S.heard[cur.id]||{};
+  const pct=h.done&&!P.playing&&!P.seeked?100:hasA(cur)?Math.min(100,aPos()/AUD[cur.id].dur*100):Math.min(100,(P.i/ss.length)*100);
+  $('#pbar').style.width=pct+'%';
+  const kn=$('#knob'),sk=$('#seek');if(kn)kn.style.left=pct+'%';if(sk){sk.setAttribute('aria-valuenow',Math.min(ss.length,P.i+1));sk.setAttribute('aria-valuetext',`${Math.min(ss.length,P.i+1)}번째 문장 / ${ss.length}`)}
+  $('#play').innerHTML=P.playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+  $('#play').setAttribute('aria-label',P.playing?'일시정지':'재생');
+  const mi=$('#pmi'),mb=$('#pmbar'),ml=$('#pml');if(mi)mi.innerHTML=P.playing?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';if(ml)ml.textContent=P.playing?'듣는 중':'멈춤';if(mb)mb.style.width=pct+'%';
+  $('#ptxt').textContent=hasA(cur)?(h.done&&!P.playing&&!P.seeked?`다 들었어요 · 녹음 ${fmt(AUD[cur.id].dur)}`:`${fmt(aPos())} / ${fmt(AUD[cur.id].dur)} · 녹음 해설`):h.done?`다 들었어요 · 들은 시간 ${fmt(h.secs||0)}`:`약 ${fmt(estSec(XT(cur)))} · 들은 시간 ${fmt(h.secs||0)}`;
+  document.querySelectorAll('#narr span').forEach(e=>e.classList.toggle('cur',P.playing&&+e.dataset.i===P.i));
+  if(P.playing&&P.fol!==P.i){P.fol=P.i;follow()}
+  const sp=$('#speed');if(sp)sp.textContent=(S.rate||1)+'배';
+  drawSpots();
+}
+function speakFrom(){
+  const ss=sentences(XT(cur));
+  if(P.i>=ss.length){finish();return}
+  const g=++P.gen;P.show=null;liveStart(P.i,g);drawPlayer();
+  if(hasA(cur)){const a=AUD[cur.id];if(!aOn())AU.src=a.src;AU.playbackRate=S.rate||1;
+    const t=AU.currentTime;if(!(t>=a.b[P.i]-.05&&t<aEnd(P.i)-.05))try{AU.currentTime=a.b[P.i]}catch(e){}
+    AU.onended=()=>{if(g===P.gen&&P.playing)finish()};clearInterval(P.at);P.at=setInterval(()=>aTick(g),120);
+    let pr;try{pr=AU.play()}catch(e){pr=Promise.reject(e)}
+    if(pr&&pr.catch)pr.catch(e=>{if(g!==P.gen||(e&&e.name==='AbortError'))return;stop();drawPlayer();toast('녹음 파일을 재생하지 못했어요. 연결을 확인하고 다시 눌러 주세요')});
+    return}
+  const done=()=>{if(!P.playing||g!==P.gen)return;(P.pend||[]).slice().forEach(reveal);P.i++;(S.heard[cur.id]||={secs:0}).si=P.i;save();speakFrom()};
+  if(canSpeak){
+    const u=new SpeechSynthesisUtterance(ss[P.i]);u.lang='ko-KR';u.rate=S.rate||1;
+    const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith('ko'));if(v)u.voice=v;
+    u.onend=done;u.onboundary=e=>liveAt(e.charIndex,g);u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')P.timer=setTimeout(done,estSec(ss[P.i])*1000)};
+    speechSynthesis.speak(u);
+  }else P.timer=setTimeout(done,estSec(ss[P.i])*1000);
+}
+function play(){
+  if(!cur)return;const h=(S.heard[cur.id]||={secs:0});
+  if(h.done&&P.i>=sentences(XT(cur)).length)P.i=0;
+  P.playing=true;armAH();
+  P.tick=setInterval(()=>{h.secs=(h.secs||0)+1;save();if(cur)$('#ptxt')&&drawPlayer()},1000);
+  speakFrom();
+}
+function stop(){clearTimeout(PB.ah);clearTimeout(P.adv);P.gen++;P.playing=false;clearTimeout(P.timer);clearRT();clearInterval(P.tick);clearInterval(P.at);if(AU)try{AU.pause()}catch(e){}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+function finish(){
+  stop();const h=(S.heard[cur.id]||={secs:0});const first=!h.done;
+  h.done=true;h.si=0;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
+  save();P.i=sentences(XT(cur)).length;drawPlayer();renderGuide();renderLog();renderAlbum();
+  if($('#seenBox'))$('#seenBox').innerHTML=seenHtml(cur);renderTop();
+  if(first&&!S.auto)toast(`「${cur.t}」을(를) 관람한 작품으로 표시하고 앨범에 담았어요`);
+  autoNext();
+}
+/* v14: auto play. When on, the next work in the current list opens and plays 2 s after one ends; stops after the last */
+const ADS=[0,2,10,30,60];
+function adSec(){if(!S.auto)return 0;const a=+S.ad;return ADS.includes(a)&&a>0?a:2}
+function adText(a){return a>=60?'1분':a+'초'}
+function adLabel(){const a=adSec();return a?adText(a)+' 뒤':'꺼짐'}
+function autoNext(){clearTimeout(P.adv);if(!S.auto||!cur)return;const w=cur,l=navList(w),nx=l[l.indexOf(w)+1];
+  if(!nx){toast('자동 재생: 이 목록의 마지막 작품까지 들었어요');return}
+  const a=adSec();toast(`${adText(a)} 뒤 다음 작품 「${nx.t}」을(를) 들려 드려요`);
+  P.adv=setTimeout(()=>{if(cur!==w||!S.auto||P.playing)return;openWork(nx.id);play()},a*1000)}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#pauto');if(!t)return;
+  const a=ADS[(ADS.indexOf(adSec())+1)%ADS.length];S.ad=a;S.auto=a>0;save();
+  t.setAttribute('aria-pressed',String(S.auto));t.querySelector('b').textContent=adLabel();
+  clearTimeout(P.adv);toast(S.auto?`자동 재생: 해설이 끝나면 ${adText(a)} 뒤 다음 작품을 이어서 들려 드려요`:'자동 재생을 껐어요')});
+function restartSentence(){clearTimeout(P.timer);P.gen++;if(hasA(cur))try{AU.currentTime=AUD[cur.id].b[Math.min(P.i,AUD[cur.id].b.length-1)]}catch(e){}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}speakFrom()}
+function closeSheet(){clearTimeout(P.adv);stop();closeZoom();$('#sheet').classList.remove('on');cur=null;renderGuide()}
+
+/* zoom */
+const Z={s:1,x:0,y:0,pts:new Map(),pin:null,pan:null,last:0,lx:0,ly:0};
+function openZoom(){if(!cur)return;const w=cur,cb=chipBtns(w);
+  $('#zoom').innerHTML=`<p class="zt">${esc(w.t)}</p><div class="zw" id="zw"><img id="zimg" src="img/${w.id}.jpg" alt="${esc(w.t)}" draggable="false"><svg class="ov" id="zov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ovSkel('z')}</svg><div class="labs" id="zlabs" aria-hidden="true"></div></div><button class="icon zx" id="zclose" aria-label="크게 보기 닫기">✕</button>${cb?`<div class="zl">${cb}</div>`:''}<p class="zh">두 손가락으로 벌려 확대 · 두 번 눌러 확대</p>`;
+  Z.s=1;Z.x=Z.y=0;Z.pts.clear();$('#zoom').classList.add('on');sizeZW();applyZ();PV.z=[];SIG.z='';drawSpots(true);$('#zclose').focus()}
+function sizeZW(){const z=$('#zw');if(!z||!cur)return;const [nw,nh]=DIM[cur.id]||[4,3],k=Math.min(innerWidth/nw,innerHeight/nh);z.style.width=nw*k+'px';z.style.height=nh*k+'px'}
+function closeZoom(){const z=$('#zoom');if(z.classList.contains('on')){z.classList.remove('on');z.innerHTML='';$('#zoomBtn')?.focus()}}
+function applyZ(){const i=$('#zw');if(i){i.style.transform=`translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;i.style.setProperty('--s',Z.s)}}
+function clampZ(){const i=$('#zw');if(!i)return;if(Z.s<=1.01){Z.s=1;Z.x=Z.y=0;return}
+  const mx=Math.max(0,(i.offsetWidth*Z.s-innerWidth)/2),my=Math.max(0,(i.offsetHeight*Z.s-innerHeight)/2);
+  Z.x=Math.min(mx,Math.max(-mx,Z.x));Z.y=Math.min(my,Math.max(-my,Z.y))}
+function zoomAt(px,py,ns){ns=Math.min(5,Math.max(1,ns));const cx=px-innerWidth/2,cy=py-innerHeight/2;Z.x=cx-(cx-Z.x)*ns/Z.s;Z.y=cy-(cy-Z.y)*ns/Z.s;Z.s=ns;clampZ();applyZ()}
+(()=>{const z=$('#zoom');
+  z.addEventListener('pointerdown',e=>{if(e.target.closest('button')||e.target.closest('.zl'))return;try{z.setPointerCapture(e.pointerId)}catch(_){}
+    Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(Z.pts.size===2){const [a,b]=[...Z.pts.values()];Z.pin={d:Math.hypot(a.x-b.x,a.y-b.y)||1,m:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},s:Z.s,x:Z.x,y:Z.y};Z.pan=null}
+    else if(Z.pts.size===1){const t=Date.now();
+      if(t-Z.last<300&&Math.hypot(e.clientX-Z.lx,e.clientY-Z.ly)<30){Z.s>1?(Z.s=1,Z.x=Z.y=0,applyZ()):zoomAt(e.clientX,e.clientY,2.5);Z.last=0}
+      else{Z.last=t;Z.lx=e.clientX;Z.ly=e.clientY}
+      Z.pan={x:e.clientX-Z.x,y:e.clientY-Z.y}}});
+  z.addEventListener('pointermove',e=>{if(!Z.pts.has(e.pointerId))return;Z.pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(Z.pts.size>=2&&Z.pin){const [a,b]=[...Z.pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),m={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+      const ns=Math.min(5,Math.max(1,Z.pin.s*d/Z.pin.d)),cx=innerWidth/2,cy=innerHeight/2;
+      Z.x=(m.x-cx)-((Z.pin.m.x-cx)-Z.pin.x)*ns/Z.pin.s;Z.y=(m.y-cy)-((Z.pin.m.y-cy)-Z.pin.y)*ns/Z.pin.s;Z.s=ns;applyZ()}
+    else if(Z.pts.size===1&&Z.pan&&Z.s>1){Z.x=e.clientX-Z.pan.x;Z.y=e.clientY-Z.pan.y;applyZ()}});
+  const up=e=>{Z.pts.delete(e.pointerId);if(Z.pts.size<2)Z.pin=null;
+    if(Z.pts.size===1){const r=[...Z.pts.values()][0];Z.pan={x:r.x-Z.x,y:r.y-Z.y}}
+    if(!Z.pts.size){clampZ();applyZ();drawSpots(true)}};
+  z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up);
+  z.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Z.s*(e.deltaY<0?1.2:1/1.2))},{passive:false});
+})();
+
+/* pinned photo: stays at the top while the narration is read */
+function layoutPin(){const wr=$('#pcw'),c=$('#pcam'),pw=$('#pinw');if(!wr||!c||!cur)return;const [nw,nh]=DIM[cur.id]||[4,3];
+  const W=pw.clientWidth;let H=Math.min(W*nh/nw,innerHeight*.46,420),dw=H*nw/nh;if(dw>W){dw=W;H=W*nh/nw}
+  PC.W=W;PC.H=H;PC.dw=dw;wr.style.height=H+'px';c.style.width=dw+'px';c.style.height=H+'px';c.style.left=(W-dw)/2+'px'}
+function padFix(){const st=document.querySelector('#sheetIn .stage'),wr=$('#camWrap'),nr=$('#narr'),pw=$('#pinw'),sh=$('#sheet');if(!st||!wr||!nr||!pw||!cur||PC.on||sh.scrollTop>40)return;
+  layoutPin();st.style.paddingBottom='';const gap=nr.getBoundingClientRect().top-wr.getBoundingClientRect().bottom,need=(pw.offsetHeight||PC.H||0)+32-56-gap;
+  st.style.paddingBottom=need>0?(20+Math.ceil(need))+'px':''}
+function pinCheck(){const wr=$('#camWrap'),pw=$('#pinw'),pill=$('#pinpill');if(!wr||!pw||!cur)return;
+  const nr=$('#narr');if(!PC.on)layoutPin();const hy=PC.on?24:0,out=wr.getBoundingClientRect().bottom<56+hy&&(!nr||nr.getBoundingClientRect().top<=(pw.offsetHeight||PC.H||0)+24+hy),want=out&&!S.pinOff;
+  if(pill)pill.hidden=!(out&&S.pinOff);
+  if(want!==PC.on){PC.on=want;pw.classList.toggle('on',want);pw.setAttribute('aria-hidden',String(!want));
+    if(want){layoutPin();PV.p=[];SIG.p='';drawSpots(true)}}}
+/* play bar: hides while scrolling down to read, comes back on scroll up, at the end, or on tap */
+const PB={y:0,hid:false,man:false};
+/* v13: play bar slides down by itself 3 s after play starts; touching the bar cancels it */
+function armAH(){clearTimeout(PB.ah);PB.ah=setTimeout(()=>{if(cur&&P.playing&&!SK.on&&!PB.hid)setPB(true)},3000)}
+function cancelAH(){clearTimeout(PB.ah)}
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#player')&&!e.target.closest('#play'))cancelAH()},true);
+function follow(){const el=document.querySelector(`#narr span[data-i="${P.i}"]`),sh=$('#sheet');if(!el||!sh)return;const r=el.getBoundingClientRect(),pin=$('#pinw');
+  const top=(PC.on?pin.getBoundingClientRect().bottom:(S.pinOff?0:(pin.offsetHeight||PC.H||0)))+16,pl=$('#player'),bot=(pl&&!PB.hid?pl.getBoundingClientRect().top:innerHeight-64)-16;
+  if(r.top>=top&&r.bottom<=bot)return;PB.auto=Date.now();sh.scrollBy({top:r.top-top,behavior:'smooth'})}
+function setPB(h){const pl=$('#player'),mn=$('#pmini');if(!pl||PB.hid===h)return;PB.hid=h;pl.classList.toggle('hid',h);pl.setAttribute('aria-hidden',String(h));if(mn){mn.classList.toggle('on',h);mn.tabIndex=h?0:-1}}
+function pbCheck(){const sh=$('#sheet');if(!sh||!cur)return;if(SK.on||Date.now()-(PB.auto||0)<900||Date.now()-(PB.keep||0)<2000){PB.y=sh.scrollTop;return}if(PB.man){PB.y=sh.scrollTop;return}const y=sh.scrollTop,d=y-PB.y,end=sh.scrollHeight-y-sh.clientHeight<60;
+  if(end||y<120)setPB(false);else if(d>8)setPB(true);else if(d<-12)setPB(false);
+  if(Math.abs(d)>8||end||y<120)PB.y=y}
+$('#sheet').addEventListener('scroll',()=>{pinCheck();pbCheck()},{passive:true});
+document.addEventListener('click',e=>{const t=e.target.closest('#pin,#pinx,#pinpill,#pmini,#phide,[data-glv]');if(!t)return;
+  if(t.id==='pmini'){PB.man=false;setPB(false);return}
+  if(t.id==='phide'){PB.man=true;setPB(true);toast('재생 바를 숨겼어요. 아래 재생 바 보기를 누르면 다시 나와요','see');return}
+  if(t.id==='pin')$('#sheet').scrollTo({top:0,behavior:'smooth'});
+  else if(t.id==='pinx'){S.pinOff=true;save();pinCheck();toast('사진을 접었어요. 다시 보려면 위의 사진 보기를 누르세요')}
+  else if(t.id==='pinpill'){S.pinOff=false;save();pinCheck()}
+  else if(t.dataset.glv){const v=t.dataset.glv;if(S.lv!==v){S.lv=v;save();renderGuide();toast(v==='e'?'모든 작품을 심화 해설 (약 3분) 으로 들려 드릴게요':'모든 작품을 입문 해설 (약 2분) 으로 들려 드릴게요')}}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;const d=$('#mvd');if(!d)return;const o=d.hidden;d.hidden=!o;b.setAttribute('aria-expanded',String(o))});
+addEventListener('resize',()=>{layoutCam();padFix();if(PC.on){layoutPin();drawSpots(true)}if($('#zoom').classList.contains('on')){sizeZW();clampZ();applyZ();drawSpots(true)}});
+
+/* log */
+function heardList(){return W.filter(w=>S.heard[w.id]?.done).sort((a,b)=>S.heard[a.id].order-S.heard[b.id].order)}
+function renderLog(){
+  const L=heardList(),tot=W.reduce((s,w)=>s+(S.heard[w.id]?.secs||0),0),hiN=W.filter(w=>w.hi),hiD=hiN.filter(w=>S.heard[w.id]?.done).length;
+  $('#logLead').textContent=`${today()} · 프라도 미술관`;
+  $('#stat').innerHTML=`<div><b>${L.length}</b><span>관람한 작품 / ${W.length}</span></div><div><b>${hiD}</b><span>꼭 봐야 할 작품 / ${hiN.length}</span></div><div><b>${Math.round(tot/60)}</b><span>들은 시간 (분)</span></div>`;
+  $('#fbars').innerHTML=Object.entries(FLOORS).map(([k,f])=>{const n=listOf(k).length,d=listOf(k).filter(w=>S.heard[w.id]?.done).length;
+    return `<div class="fbar"><div class="lab"><span>${f.name} ${f.sub}</span><span>${d}/${n}</span></div><div class="t"><div style="width:${d/n*100}%"></div></div></div>`}).join('');
+  $('#logList').innerHTML=L.length?L.map(w=>{const h=S.heard[w.id];const t=new Date(h.at);
+    return `<li><span class="sw" style="background:center/contain no-repeat url(img/${w.id}.jpg),#16191f"></span><div><b>${esc(w.t)}</b><small>${FLOORS[w.f].name} · ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}${h.seen?'에 봤어요':'에 끝까지 들었어요'} · ${fmt(h.secs)}</small></div></li>`}).join('')
+    :'<li style="border:0;padding:0"><div class="empty">아직 끝까지 들은 작품이 없어요. 가이드 화면에서 작품을 눌러 해설을 들어 보세요.</div></li>';
+}
+
+/* album */
+function renderAlbum(){
+  $('#albumTitle').textContent=`${today()} 프라도 앨범`;
+  const L=heardList();
+  $('#albumList').innerHTML=L.length?L.map(w=>{const a=S.album[w.id]||{};
+    return `<article class="al" data-a="${w.id}">
+      <div class="ph-area">${a.photo?`<img src="${a.photo}" alt="${esc(w.t)} 앞에서 찍은 사진">`:ph(w)+'<em>내 사진을 붙이면 바뀌어요</em>'}</div>
+      <div class="body"><h3>${esc(w.t)}</h3><p class="sub">${esc(w.a)} · ${FLOORS[w.f].name}</p>
+      <div class="acts">
+        <button class="chip" data-heart aria-pressed="${!!a.heart}">${a.heart?'♥ 좋아요':'♡ 좋아요'}</button>
+        <label class="chip">사진 붙이기<input type="file" accept="image/*" data-photo></label>
+        <button class="chip" data-voice>${a.voice?'음성 메모 다시 녹음':'음성 메모 녹음'}</button>
+      </div>
+      ${a.voice?`<p class="voice">음성 메모 0:${String(a.voice).padStart(2,'0')} (시제품이라 실제 녹음은 안 돼요)</p>`:''}
+      <textarea data-memo placeholder="짧은 메모 (실제 앱에서는 말로 남기면 글로 바꿔 드려요)">${esc(a.memo||'')}</textarea>
+      </div></article>`}).join('')
+    :'<div class="empty">해설을 끝까지 들은 작품이 여기에 자동으로 모여요.</div>';
+  $('#endBtn').disabled=!L.length;$('#endBtn').style.opacity=L.length?1:.5;
+}
+function summaryText(){
+  const L=heardList();if(!L.length)return '';
+  const best=L.reduce((m,w)=>(S.heard[w.id].secs>(S.heard[m.id].secs)?w:m),L[0]);
+  return {L,best,hearts:L.filter(w=>S.album[w.id]?.heart).length,
+    txt:`프라도 미술관 · ${today()}\n들은 작품 ${L.length}점\n`+L.map((w,i)=>`${i+1}. ${w.t} (${w.a})`).join('\n')+`\n가장 오래 들은 작품: ${best.t} ${fmt(S.heard[best.id].secs)}`};
+}
+function openSum(){
+  const r=summaryText();if(!r)return;
+  $('#sum').innerHTML=`<div class="card">
+    <div class="hd"><small>${today()}</small><h2>프라도 미술관</h2><p>들은 작품 ${r.L.length}점 · 하트 ${r.hearts}개</p></div>
+    <ol>${r.L.map(w=>`<li>${esc(w.t)} <span style="color:var(--mute)">· ${esc(w.a)}</span></li>`).join('')}</ol>
+    <div class="best">가장 오래 들은 작품<b>${esc(r.best.t)} · ${fmt(S.heard[r.best.id].secs)}</b></div>
+    <p style="font-size:13px;color:var(--mute);margin:10px 20px 0">여행 앱에서는 '마드리드 여행 첫째 날' 일정에 붙어요.</p>
+    <div class="ft"><button class="btn p" id="copySum">요약 복사</button><button class="btn o" id="closeSum">닫기</button></div></div>`;
+  $('#sum').classList.add('on');
+}
+
+/* events */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.id==='okLoc'){S.floor=simFloor;S.locOk=true;S.manual=false;save();renderGuide();toast(`${FLOORS[simFloor].name} 작품을 보여 드릴게요`)}
+  else if(t.id==='chLoc'){S.locOk=false;$('#floors').scrollIntoView({behavior:'smooth',block:'start'});toast('위의 층 버튼에서 골라 주세요')}
+  else if(t.id==='reLoc'){const ks=Object.keys(FLOORS);if(!S.manual)simFloor=ks[(ks.indexOf(simFloor)+1)%ks.length];S.manual=false;S.locOk=false;save();renderLoc();}
+  else if(t.dataset.f){S.floor=t.dataset.f;S.manual=t.dataset.f!==simFloor||!S.locOk;if(!S.manual)S.locOk=true;save();renderGuide()}
+  else if(t.dataset.w)openWork(t.dataset.w);
+  else if(t.id==='close')closeSheet();
+  else if(t.id==='zoomBtn')openZoom();
+  else if(t.id==='zclose')closeZoom();
+  else if(t.id==='mapBtn'){S.map=!S.map;save();renderMap()}
+  else if(t.id==='speed'){const R=[0.8,1,1.2],k=R.indexOf(S.rate||1);S.rate=R[(k+1)%R.length];save();drawPlayer();toast(`${S.rate}배 속도로 들려 드릴게요`);if(P.playing){if(hasA(cur))AU.playbackRate=S.rate;else restartSentence()}}
+  else if(t.dataset.sp!=null){const G=groups(cur.id),v=t.dataset.sp,L=v==='all'?allSet(cur.id):(G[+v]?G[+v].j:[]);const same=P.show&&(v==='all')===!!P.showAll&&P.show.length===L.length&&L.every(j=>P.show.includes(j));P.show=same?null:L;P.showAll=!same&&v==='all';drawSpots();if(P.show&&!t.closest('#zoom'))$('#sheet').scrollTo({top:0,behavior:'smooth'})}
+  else if(t.id==='play'){P.playing?(stop(),drawPlayer()):play()}
+  else if(t.dataset.lv){if(S.lv!==t.dataset.lv){S.lv=t.dataset.lv;const id=cur.id;(S.heard[id]||={secs:0}).si=0;save();openWork(id);toast(S.lv==='e'?'심화 해설 (약 3분) 으로 바꿨어요':'입문 해설 (약 2분) 으로 바꿨어요')}}
+  else if(t.id==='seenBtn'){if(!S.heard[cur.id]?.done){const h=(S.heard[cur.id]||={secs:0});h.seen=true;finish()}}
+  else if(t.dataset.c!=null){S.course=t.dataset.c||null;S.view=null;save();renderGuide();window.scrollTo({top:0})}
+  else if(t.dataset.av){S.view=t.dataset.av;S.course=null;save();renderGuide();window.scrollTo({top:0})}
+  else if(t.dataset.ar!=null){const h=[...document.querySelectorAll('#grid .zh')].find(e=>e.dataset.ak===t.dataset.ar);if(h)h.scrollIntoView({block:'start',behavior:'smooth'})}
+  else if(t.id==='cGo'){const c=COURSES[S.course];if(c){const n=c.ids.find(id=>!S.heard[id]?.done)||c.ids[0];openWork(n)}}
+  else if(t.id==='offBtn')saveOffline();
+  else if(t.id==='skip'){const h=(S.heard[cur.id]||={secs:0});h.secs=Math.max(h.secs||0,Math.round(durOf(cur)));finish()}
+  else if(t.id==='tolist'||t.id==='plist'){const id=cur.id;closeSheet();requestAnimationFrame(()=>{const c=document.querySelector(`#grid .w-card[data-w="${id}"]`)||document.querySelector(`.w-card[data-w="${id}"]`);if(c)c.scrollIntoView({block:'center'})})}
+  else if(t.id==='next'||t.id==='prev'){const l=navList(cur),k=l.indexOf(cur)+(t.id==='next'?1:-1);l[k]?openWork(l[k].id):closeSheet()}
+  else if(t.dataset.v){document.querySelectorAll('nav.tabs button').forEach(b=>b.toggleAttribute('aria-current',b===t));document.querySelectorAll('nav.tabs button[aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
+    document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));window.scrollTo(0,0);if(t.dataset.v==='log')renderLog();if(t.dataset.v==='album')renderAlbum()}
+  else if(t.hasAttribute('data-heart')){const id=t.closest('[data-a]').dataset.a;const a=S.album[id];a.heart=!a.heart;save();renderAlbum()}
+  else if(t.hasAttribute('data-voice')){const id=t.closest('[data-a]').dataset.a;t.textContent='녹음 중… (시연)';t.disabled=true;setTimeout(()=>{S.album[id].voice=3+Math.floor(Math.random()*12);save();renderAlbum();toast('음성 메모를 남겼어요 (시연)')},1500)}
+  else if(t.id==='resetLog'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='한 번 더 누르면 모두 지워져요';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.textContent='관람 기록 초기화'},4000);return}
+    clearTimeout(t._tm);t.classList.remove('arm');t.textContent='관람 기록 초기화';S.heard={};S.album={};S.seq=0;save();renderGuide();renderLog();renderAlbum();window.scrollTo(0,0);toast('관람 기록을 초기화했어요')}
+  else if(t.id==='endBtn')openSum();
+  else if(t.id==='closeSum')$('#sum').classList.remove('on');
+  else if(t.id==='copySum'){const r=summaryText();navigator.clipboard?.writeText(r.txt).then(()=>toast('요약을 복사했어요'),()=>toast('이 화면에서는 복사가 막혀 있어요'))||toast('이 화면에서는 복사가 막혀 있어요')}
+});
+document.addEventListener('click',e=>{
+  const sp=e.target.closest('#narr span[data-i]');if(!sp||!cur)return;const i=+sp.dataset.i;
+  P.i=i;(S.heard[cur.id]||={secs:0}).si=i;save();
+  const L=spotsFor(i);P.show=L.length?L:null;
+  if(P.playing)restartSentence();else drawPlayer();
+  if(L.length&&S.pinOff)$('#sheet').scrollTo({top:0,behavior:'smooth'});
+});
+/* seek bar: tap or drag to jump to a sentence */
+const SK={on:false,id:null};
+function seekTo(clientX){const s=$('#seek');if(!s||!cur)return;const r=s.getBoundingClientRect(),n=sentences(XT(cur)).length;
+  const f=Math.min(.999,Math.max(0,(clientX-r.left)/r.width));P.i=hasA(cur)?aIdx(f*AUD[cur.id].dur):Math.floor(f*n);P.show=null;P.seeked=true;drawPlayer();
+  const el=document.querySelector(`#narr span[data-i="${P.i}"]`);if(el)el.classList.add('cur');}
+function seekCommit(){if(!cur)return;(S.heard[cur.id]||={secs:0}).si=P.i;save();
+  PB.keep=Date.now();if(!PB.man)setPB(false);follow();PB.auto=Date.now()+900;
+  if(P.playing)restartSentence();else drawPlayer();}
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('#seek');if(!s)return;e.preventDefault();SK.on=true;SK.id=e.pointerId;PB.keep=Date.now();s.classList.add('drag');try{s.setPointerCapture(e.pointerId)}catch(_){}seekTo(e.clientX)});
+document.addEventListener('pointermove',e=>{if(SK.on&&e.pointerId===SK.id)seekTo(e.clientX)});
+const seekUp=e=>{if(!SK.on||e.pointerId!==SK.id)return;SK.on=false;$('#seek')?.classList.remove('drag');seekCommit()};
+document.addEventListener('pointerup',seekUp);document.addEventListener('pointercancel',seekUp);
+document.addEventListener('keydown',e=>{if(!e.target.closest||!e.target.closest('#seek')||!cur)return;const n=sentences(XT(cur)).length;
+  let i=P.i;if(e.key==='ArrowRight'||e.key==='ArrowUp')i++;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')i--;else if(e.key==='Home')i=0;else if(e.key==='End')i=n-1;else return;
+  e.preventDefault();P.i=Math.min(n-1,Math.max(0,i));P.show=null;P.seeked=true;seekCommit()});
+document.addEventListener('input',e=>{if(e.target.hasAttribute('data-memo')){const id=e.target.closest('[data-a]').dataset.a;S.album[id].memo=e.target.value;save()}});
+document.addEventListener('change',e=>{
+  if(!e.target.hasAttribute('data-photo'))return;const f=e.target.files[0];if(!f)return;const id=e.target.closest('[data-a]').dataset.a;
+  const img=new Image();img.onload=()=>{const s=Math.min(1,480/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);S.album[id].photo=c.toDataURL('image/jpeg',.72);URL.revokeObjectURL(img.src);save();renderAlbum();toast('사진을 붙였어요')};
+  img.onerror=()=>toast('이 사진은 열 수 없어요');img.src=URL.createObjectURL(f);
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#zoom').classList.contains('on'))closeZoom();else if($('#sum').classList.contains('on'))$('#sum').classList.remove('on');else if(cur)closeSheet()}});
+if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
+simFloor='0';if(!S.locOk&&!S.manual)S.floor='0';
+renderGuide();renderLog();renderAlbum();
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
