@@ -1,0 +1,21 @@
+{
+ "name": "사그라다 파밀리아 오디오 가이드",
+ "short_name": "사그라다",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#f6efe0",
+ "theme_color": "#1f1d1a",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
