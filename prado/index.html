@@ -502,12 +502,13 @@ function renderTop(){const el=$('#top3');if(!el)return;
    ${OFF.busy?`<div class="ob"><div style="width:${OFF.p*100}%"></div></div>`:''}
 </div>`;
 }
-async function saveOffline(){if(OFF.busy)return;OFF.busy=true;OFF.p=0;renderTop();
+async function saveOne(c,u){for(let k=0;k<2;k++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{const r=await fetch(u,{cache:'reload',signal:ac.signal});if(r.ok){await c.put(u,r);clearTimeout(tm);return true}}catch(e){}clearTimeout(tm)}return false}
+async function saveOffline(){if(OFF.busy)return;const again=!!S.off;OFF.busy=true;OFF.p=0;renderTop();
   const urls=W.map(w=>'img/'+w.id+'.jpg').concat(NA?Object.values(AUD).map(x=>x.src):[]);let c=null,ok=0,st=0;
   try{if('caches' in window)c=await caches.open(KEY+'-offline')}catch(e){c=null}
-  for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i],{cache:'reload'});if(r.ok){ok++;if(c){try{await c.put(urls[i],r.clone());st++}catch(e){}}}}catch(e){}
+  for(let i=0;i<urls.length;i++){try{if(c){if(!again&&await c.match(urls[i])){ok++;st++}else if(await saveOne(c,urls[i])){ok++;st++}}else{const r=await fetch(urls[i],{cache:'reload'});if(r.ok)ok++}}catch(e){}
     OFF.p=(i+1)/urls.length;const b=document.querySelector('#top3 .ob div');if(b)b.style.width=OFF.p*100+'%'}
-  OFF.busy=false;const all=st===urls.length;S.off=all?{at:Date.now(),ok,stored:st}:null;await warmFonts();save();renderTop();toast(all?`사진${NA?'과 녹음 파일':''} ${st}개를 미리 받아 뒀어요`:`${urls.length}개 중 ${st}개만 저장됐어요. Wi-Fi에서 다시 눌러 주세요`);
+  OFF.busy=false;const all=st===urls.length;S.off=all?{at:Date.now(),ok,stored:st}:null;await warmFonts();save();renderTop();toast(all?`사진${NA?'과 녹음 파일':''} ${st}개를 미리 받아 뒀어요`:`${urls.length}개 중 ${st}개 저장했어요. 다시 누르면 남은 ${urls.length-st}개만 받아요`);
 }
 async function warmFonts(){try{
   const css=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>fetch(l.href,{mode:'no-cors'}).catch(()=>{}));
@@ -605,7 +606,7 @@ function liveStart(i,g,keep){clearRT();P.bnd=false;P.liveI=i;P.pend=[];P.first=f
 function liveAt(ci,g){if(g!==P.gen||!P.pend||!P.pend.length)return;if(!P.bnd){P.bnd=true;clearRT()}
   P.pend.slice().forEach(j=>{if(P.sp[j].c<=ci+1)reveal(j)})}
 function openWork(id){
-  stop();cur=byId[id];const w=cur,ss=sentences(XT(w)),h=S.heard[w.id]||{};P.sp=computeSpots(w);P.live=[];P.liveI=-1;P.fol=-1;P.pend=[];P.age=9;P.show=null;PV.m=[];SIG.m='';PV.p=[];SIG.p='';PC.on=false;PB.y=0;PB.hid=false;PB.man=false;
+  stop();cur=byId[id];S.last=id;const w=cur,ss=sentences(XT(w)),h=S.heard[w.id]||{};P.sp=computeSpots(w);P.live=[];P.liveI=-1;P.fol=-1;P.pend=[];P.age=9;P.show=null;PV.m=[];SIG.m='';PV.p=[];SIG.p='';PC.on=false;PB.y=0;PB.hid=false;PB.man=false;
   P.i=h.done?0:Math.min(h.si||0,ss.length-1);P.elapsed=0;
   const list=navList(w),AVs=S.view==='artist',inC=!AVs&&!!(S.course&&COURSES[S.course]&&COURSES[S.course].ids.includes(w.id)),k=list.indexOf(w),nx=list[k+1];
   $('#sheetIn').innerHTML=`
@@ -671,7 +672,7 @@ function play(){
 function stop(){clearTimeout(PB.ah);clearTimeout(P.adv);P.gen++;P.playing=false;clearTimeout(P.timer);clearRT();clearInterval(P.tick);clearInterval(P.at);if(AU)try{AU.pause()}catch(e){}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 function finish(){
   stop();const h=(S.heard[cur.id]||={secs:0});const first=!h.done;
-  h.done=true;h.si=0;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
+  h.done=true;h.si=0;if(S.last===cur.id)S.last=null;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
   save();P.i=sentences(XT(cur)).length;drawPlayer();renderGuide();renderLog();renderAlbum();
   if($('#seenBox'))$('#seenBox').innerHTML=seenHtml(cur);renderTop();
   if(first&&!S.auto)toast(`「${cur.t}」을(를) 관람한 작품으로 표시하고 앨범에 담았어요`);
@@ -878,6 +879,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#zoom').class
 if(canSpeak)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 simFloor='0';if(!S.locOk&&!S.manual)S.floor='0';
 renderGuide();renderLog();renderAlbum();
+/* 12-22 앱을 껐다 켜도 이어 듣기 + 잠금 화면 버튼 */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});addEventListener('pagehide',save);
+(()=>{const id=S.last,w=id&&byId[id],h=w&&S.heard[id];if(!w||(h&&h.done))return;const b=document.createElement('button');b.type='button';b.id='resumePill';
+  b.textContent=`▶ 이어 듣기 · ${w.t}`;b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 32px);padding:12px 18px;border:0;border-radius:999px;background:#2f3a2a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer".replace("bottom:calc(16px","bottom:calc(80px");
+  b.addEventListener('click',()=>{b.remove();openWork(id);play()});document.body.appendChild(b);
+  const obs=new MutationObserver(()=>{if($('#sheet').classList.contains('on')){b.remove();obs.disconnect()}});obs.observe($('#sheet'),{attributes:true,attributeFilter:['class']})})();
+if('mediaSession' in navigator&&AU){const MS=navigator.mediaSession,h=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};
+  const meta=()=>{if(!cur)return;try{MS.metadata=new MediaMetadata({title:cur.t,artist:cur.a||'프라도 미술관',album:'프라도 미술관 오디오 가이드',artwork:[{src:new URL('img/'+cur.id+'.jpg',location.href).href}]})}catch(e){}};
+  AU.addEventListener('play',()=>{meta();MS.playbackState='playing'});AU.addEventListener('pause',()=>{MS.playbackState='paused'});
+  const go=d=>{if(!cur)return;const l=navList(cur),w=l[l.indexOf(cur)+d];if(w){openWork(w.id);play()}};
+  h('play',()=>{if(cur&&!P.playing){play();drawPlayer()}});h('pause',()=>{if(P.playing){stop();drawPlayer()}});
+  h('nexttrack',()=>go(1));h('previoustrack',()=>{if(!cur)return;if(P.i>0){P.i=0;(S.heard[cur.id]||={secs:0}).si=0;save();if(P.playing)restartSentence();else drawPlayer()}else go(-1)})}
 }
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>

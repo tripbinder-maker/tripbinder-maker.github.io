@@ -804,6 +804,22 @@ sheet.addEventListener('pointerup',up);sheet.addEventListener('pointercancel',up
 sheet.addEventListener('keydown',e=>{if(!e.target.closest('#gseek'))return;let d=0;if(e.key==='ArrowRight'||e.key==='ArrowUp')d=10;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')d=-10;else return;e.preventDefault();seekTime(now()+d)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!n)return;if(document.getElementById('zoom').classList.contains('on'))return;close()},true);
 addEventListener('resize',()=>{if(!n)return;layoutCam();padFix();if(PC.on){layoutPin();drawSpots(true)}});
+/* 12-22 앱을 껐다 켜도 이어 듣기 + 잠금 화면 버튼 */
+let svT=0;const svNow=()=>{try{if(n&&on()){ST.pos[n]=AU.currentTime;ST.last=n}}catch(e){}save();svT=Date.now()};
+AU.addEventListener('timeupdate',()=>{if(n&&on()&&Date.now()-svT>3000){ST.pos[n]=AU.currentTime;ST.last=n;save();svT=Date.now()}});
+AU.addEventListener('ended',()=>{ST.last=0;save()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')svNow()});
+addEventListener('pagehide',svNow);
+(()=>{const s=ST.last,t=s&&ST.pos[s];if(!s||!stop(s)||!(t>1))return;const b=document.createElement('button');b.type='button';b.id='resumePill';
+  b.textContent=`▶ 이어 듣기 · ${s}. ${stop(s).t} ${fmt(t)}`;b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 32px);padding:12px 18px;border:0;border-radius:999px;background:#2f3a2a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer";
+  b.addEventListener('click',()=>{b.remove();open(s,true)});document.body.appendChild(b);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.aud[data-n]'))b.remove()},true)})();
+if('mediaSession' in navigator){const MS=navigator.mediaSession,h=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};
+  const meta=()=>{if(!n)return;try{const p=PH[n];MS.metadata=new MediaMetadata({title:`${n}. ${stop(n).t}`,artist:'사그라다 파밀리아 오디오 가이드',album:'사그라다 파밀리아',artwork:p?[{src:new URL('img/'+p.f,location.href).href,sizes:p.w+'x'+p.h}]:[]})}catch(e){}};
+  AU.addEventListener('play',()=>{meta();MS.playbackState='playing'});AU.addEventListener('pause',()=>{MS.playbackState='paused'});
+  h('play',()=>{if(n&&!P.playing)play()});h('pause',()=>{if(P.playing)pause()});
+  h('nexttrack',()=>{if(n&&n<N)open(n+1,true)});
+  h('previoustrack',()=>{if(!n)return;if(on()&&AU.currentTime>3)seekTime(0);else if(n>1)open(n-1,true)})}
 })();
 
 

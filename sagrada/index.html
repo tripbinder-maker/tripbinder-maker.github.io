@@ -825,6 +825,22 @@ sheet.addEventListener('pointerup',up);sheet.addEventListener('pointercancel',up
 sheet.addEventListener('keydown',e=>{if(!e.target.closest('#gseek'))return;let d=0;if(e.key==='ArrowRight'||e.key==='ArrowUp')d=10;else if(e.key==='ArrowLeft'||e.key==='ArrowDown')d=-10;else return;e.preventDefault();seekTime(now()+d)});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!n)return;if(document.getElementById('zoom').classList.contains('on'))return;close()},true);
 addEventListener('resize',()=>{if(!n)return;layoutCam();padFix();if(PC.on){layoutPin();drawSpots(true)}});
+/* 12-22 앱을 껐다 켜도 이어 듣기 + 잠금 화면 버튼 */
+let svT=0;const svNow=()=>{try{if(n&&on()){ST.pos[n]=AU.currentTime;ST.last=n}}catch(e){}save();svT=Date.now()};
+AU.addEventListener('timeupdate',()=>{if(n&&on()&&Date.now()-svT>3000){ST.pos[n]=AU.currentTime;ST.last=n;save();svT=Date.now()}});
+AU.addEventListener('ended',()=>{ST.last=0;save()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')svNow()});
+addEventListener('pagehide',svNow);
+(()=>{const s=ST.last,t=s&&ST.pos[s];if(!s||!stop(s)||!(t>1))return;const b=document.createElement('button');b.type='button';b.id='resumePill';
+  b.textContent=`▶ 이어 듣기 · ${s}. ${stop(s).t} ${fmt(t)}`;b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100% - 32px);padding:12px 18px;border:0;border-radius:999px;background:#2f3a2a;color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer";
+  b.addEventListener('click',()=>{b.remove();open(s,true)});document.body.appendChild(b);
+  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.aud[data-n]'))b.remove()},true)})();
+if('mediaSession' in navigator){const MS=navigator.mediaSession,h=(a,f)=>{try{MS.setActionHandler(a,f)}catch(e){}};
+  const meta=()=>{if(!n)return;try{const p=PH[n];MS.metadata=new MediaMetadata({title:`${n}. ${stop(n).t}`,artist:'사그라다 파밀리아 오디오 가이드',album:'사그라다 파밀리아',artwork:p?[{src:new URL('img/'+p.f,location.href).href,sizes:p.w+'x'+p.h}]:[]})}catch(e){}};
+  AU.addEventListener('play',()=>{meta();MS.playbackState='playing'});AU.addEventListener('pause',()=>{MS.playbackState='paused'});
+  h('play',()=>{if(n&&!P.playing)play()});h('pause',()=>{if(P.playing)pause()});
+  h('nexttrack',()=>{if(n&&n<N)open(n+1,true)});
+  h('previoustrack',()=>{if(!n)return;if(on()&&AU.currentTime>3)seekTime(0);else if(n>1)open(n-1,true)})}
 })();
 
 
@@ -854,18 +870,19 @@ async function warmFonts(){try{
 const done=()=>{b.textContent='✓ 미리 저장됨 · 다시 저장'};
 if(!('caches' in window)){b.parentNode.style.display='none';return}
 caches.open(CACHE).then(async c=>{let n=0;for(const u of URLS)if(await c.match(u))n++;if(n===URLS.length)done()}).catch(()=>{});
+async function saveOne(c,u){for(let k=0;k<2;k++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{const r=await fetch(u,{cache:'reload',signal:ac.signal});if(r.ok){await c.put(u,r);clearTimeout(tm);return true}}catch(e){}clearTimeout(tm)}return false}
 b.addEventListener('click',async()=>{
-  b.disabled=true;msg.textContent='';let st=0;
+  const again=b.textContent.startsWith('✓');b.disabled=true;msg.textContent='';let st=0;
   try{
     const c=await caches.open(CACHE);
     for(let i=0;i<URLS.length;i++){
       b.textContent=`저장하는 중… ${i+1}/${URLS.length}`;
-      try{const r=await fetch(URLS[i],{cache:'reload'});if(r.ok){await c.put(URLS[i],r);st++}}catch(e){}
+      try{if(!again&&await c.match(URLS[i])){st++;continue}if(await saveOne(c,URLS[i]))st++}catch(e){}
     }
     await warmFonts();
   }catch(e){}
   b.disabled=false;
-  if(st===URLS.length){done()}else{b.textContent=first;msg.textContent=`${URLS.length}개 중 ${st}개만 저장됐어요. Wi-Fi에서 다시 눌러 주세요.`}
+  if(st===URLS.length){done()}else{b.textContent=first;msg.textContent=`${URLS.length}개 중 ${st}개 저장했어요. 다시 누르면 남은 ${URLS.length-st}개만 받아요.`}
 });
 })();
 </script>
