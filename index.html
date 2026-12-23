@@ -22279,7 +22279,7 @@ function chFit(s,max){ s=String(s||""); if(s.length<=max) return s; var hk="\n\n
   cut(/\n\[파리↔런던 유로스타 도움말[^\n]*(?:\n- [^\n]*)*/,/유로스타|런던|영국/); cut(/\n\[와인 여행 도움말[^\n]*(?:\n- [^\n]*)*/,/와인|와이너리|피에몬테|토스카나|시음/);
   /* 2) 대화에 안 나온 나라의 근교 도시 목록 */
   var blk=function(re){ if(ok()) return; var L=head.split("\n"), G=[], g=null; L.forEach(function(x){ var m=/^(\S[^|]*) \| 기본 도시/.exec(x); if(m){ g={n:m[1].trim(),t:x}; G.push(g); } else if(g&&/^  /.test(x)) g.t+=" "+x; else g=null; });
-    var said={}; G.forEach(function(q){ said[q.n]=say.indexOf(q.n)>=0||q.t.replace(/\| (?:이어 가기|정석 코스|인·아웃)[^|]*/g," ").replace(/[^가-힣 ]/g," ").split(/ +/).some(function(w){ return w.length>=2&&!/^(기본|도시|근교|당일치기|코스가|있는|숙박|한국인이|가장|많이|가는|목록|가능한|박수)$/.test(w)&&say.indexOf(w)>=0; }); });
+    var said={}; G.forEach(function(q){ said[q.n]=say.indexOf(q.n)>=0||q.t.replace(/\| (?:이어 가기|정석 코스|인·아웃)[^|]*/g," ").replace(/[^가-힣 ]/g," ").split(/ +/).some(function(w){ return w.length>=2&&!/^(기본|도시|근교|당일치기|코스가|있는|숙박|한국인이|가장|많이|가는|목록|가능한|박수|한국에서|들어가고|나오기|좋은|공항|또는|반대|아웃|정석)$/.test(w)&&say.indexOf(w)>=0; }); });
     var cur=null; head=L.filter(function(x){ var m=/^(\S[^|]*) \| 기본 도시/.exec(x); if(m) cur=m[1].trim(); else if(!/^  /.test(x)) cur=null; return !(cur&&re.test(x)&&!said[cur]); }).join("\n"); };
   blk(/^  근교·당일치기 도시:/); blk(/^  /);
   if(!ok()) head=head.replace(/(\n\S[^|\n]* \| 기본 도시[^\n]*?) \| 정석 코스:[^|\n]*/g,"$1");
