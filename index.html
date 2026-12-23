@@ -22289,7 +22289,7 @@ function chFit(s,max){ s=String(s||""); if(s.length<=max) return s; var hk="\n\n
   /* 4) 짧은 구간 자료·투어 자료 */
   cut(/\n짧은 자료\(추천 수단과 시간만\):(?:\n- [^\n]*)*/); cut(/\n\n\[투어 상품 자료[^\n]*(?:\n- [^\n]*)*/);
   /* 5) 오래된 대화 줄 */
-  while(!ok()){ var a=tail.indexOf("\n",hk.length), z=tail.lastIndexOf("\n\n사용자: "); if(a<0||a>=z) break; tail=hk+tail.slice(a+1); }
+  while(!ok()){ /* p_d788 */ var a=tail.indexOf("\n",hk.length), z=tail.lastIndexOf("\n\n사용자: "); if(a<0||a>=z) break; var n=tail.indexOf("\n",a+1); if(n<0||n>z) n=z; tail=tail.slice(0,a)+tail.slice(n); }
   return head+tail; }
 function chLinks(txt,q){ /* p_d784 */ try{ if(typeof TB_LINKS==="undefined") return "";
   var fix=function(s){ return String(s||"").replace(/베니스/g,"베네치아").replace(/뉴욕|뉴요크/g,""); }; txt=fix(txt); q=fix(q);
@@ -22346,6 +22346,7 @@ function chAnswer(bx,vals){ var L=chLoad(), m=L.filter(function(x){ return x.pq&
   var o=chPref(); if(vals.length) o[m.pq]=m.pq==="like"||m.pq==="ctry"||m.pq==="been"?vals:vals[0]; chPrefSave(o); if(!vals.length) chSkipMem(m.pq);
   L.push({r:"u",t:vals.length?vals.join(", "):"잘 모르겠어요"}); var AK=["좋아요. ","알겠어요. ","네, 참고할게요. ","오, 좋네요. "], na=L.filter(function(x){ return x.pq&&x.done; }).length; var ack=vals.length===1&&CHACK[vals[0]]||(vals.length?AK[na%AK.length]:"괜찮아요, 그건 제가 알아서 맞춰 볼게요. ");
   chNextQ(bx,L,ack); }
+/* p_d787 */ function chHist(h){ var r=h.slice(-6), k=h.findIndex(function(m){ return m.r==="u"; }); return k>=0&&k<h.length-6?[h[k]].concat(r):r; }
 async function chPrompt(hist,q){ var has=chHas(), now=chToday(), ctx="", cards={txt:"",names:{}}, mode=has?"trip":(CH.gen?"gen":"start");
   if(has){ var di=-1; try{ di=hmD().now; }catch(_){} var cs=chCities(), iso=(di>=0&&TRIP.days[di])?TRIP.days[di].date:(TRIP.days[0]||{}).date;
     cards=await chCards(cs,iso); ctx="[내 여행] "+String(TRIP.title||"")+"\n"+chTrip()+(di>=0?"\n지금은 여행 "+(di+1)+"일차예요.":"")+"\n\n[검증된 장소 카드 자료 (운영시간은 "+(iso||"")+" 기준)]\n"+cards.txt; }
@@ -22370,7 +22371,7 @@ async function chPrompt(hist,q){ var has=chHas(), now=chToday(), ctx="", cards={
     "- 일정을 바꾸거나 여행을 만들자고 제안할 때만 답 맨 끝 줄에 다음 형식을 쓰세요(사용자가 버튼으로 확인해요):\n"+
     (mode==="gen"?"(지금은 일반 대화라 ACTION 줄은 쓰지 마세요. 사용자가 여행을 만들고 싶어 하면 '＋ 새 대화에서 새 여행 만들기를 고르면 바로 일정을 만들어 드려요'라고 한 문장으로 안내하세요.)\n":mode==="trip"?"ACTION {\"add\":[{\"day\":일차숫자,\"name\":\"카드 자료의 정확한 이름\"}]}\n":"ACTION {\"start\":{\"cities\":[{\"city\":\"앱 도시 목록의 도시 이름\",\"n\":박수}],\"from\":\"YYYY-MM-DD 또는 빈 문자열\"}}\n")+
     "오늘 날짜: "+now+"\n[한국 공휴일·연휴 2027(정부 월력요항 기사 기준)] 신정 1/1(금) · 설 연휴 2/6(토)~2/9(화, 대체공휴일 포함) · 삼일절 3/1(월) · 추석 연휴 9/14(화)~9/16(목) · 주말 붙은 연휴 8/14~16, 10/2~4, 10/9~11, 12/25~27\n"+
-    (pf?"[사용자 취향] "+pf+"\n":"")+"\n"+ctx+chLinks(hist.slice(-6).map(function(m){ return m.t; }).join(" ")+" "+q+(has?" "+chCities().join(" "):""),q)+chTours(hist.slice(-6).map(function(m){ return m.t; }).join(" ")+" "+q+(has?" "+chCities().join(" "):""))+"\n\n[지난 대화]\n"+hist.slice(-6).map(function(m){ return (m.r==="u"?"사용자: ":"도우미: ")+String(m.t).slice(0,600); }).join("\n")+"\n\n사용자: "+q+"\n도우미:";
+    (pf?"[사용자 취향] "+pf+"\n":"")+"\n"+ctx+chLinks(chHist(hist).map(function(m){ return m.t; }).join(" ")+" "+q+(has?" "+chCities().join(" "):""),q)+chTours(chHist(hist).map(function(m){ return m.t; }).join(" ")+" "+q+(has?" "+chCities().join(" "):""))+"\n\n[지난 대화]\n"+chHist(hist).map(function(m){ return (m.r==="u"?"사용자: ":"도우미: ")+String(m.t).slice(0,600); }).join("\n")+"\n\n사용자: "+q+"\n도우미:";
   return {p:rule,mode:mode,names:cards.names}; }
 function chParse(t){ t=String(t||"").trim(); var act=null, m=/\n?\s*ACTION\s*(\{[\s\S]*\})\s*$/.exec(t); if(m){ try{ act=JSON.parse(m[1]); }catch(_){ act=null; } t=t.slice(0,m.index).trim(); } t=t.replace(/^도우미:\s*/,""); var nx=[], nm=/(?:^|\n)\s*\**이어서\**\s*[:：]\s*([^\n]*)\s*$/.exec(t); if(nm){ nx=nm[1].split(/\s*[|｜]\s*/).map(function(x){ return x.replace(/^["'“”]+|["'“”]+$/g,"").trim(); }).filter(function(x){ return x&&x.length<=30; }).slice(0,3); t=t.slice(0,nm.index).trim(); } var g="", gm=/(?:^|\n)\s*\**일반\**\s*[:：]\s*([\s\S]*)$/.exec(t); if(gm){ g=gm[1].trim(); t=t.slice(0,gm.index).trim(); } return {t:t,act:act,g:g,nx:nx}; }
 function chEsc(s){ return e(s).replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>"); }
