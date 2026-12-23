@@ -22842,8 +22842,7 @@ var TB_LINKS=[{"country":"스페인","from_":"마드리드","to":"바르셀로�
   var S=function(v){ return String(v||"").replace(/\s*\([^)]*\)\s*/g," ").trim(); };
   function dayWay(d,s){ if(!d||!s||s.off||s.transit||s.dep||s.arr||s.kind==="meal"||s.kind==="stay"||s.kind==="band") return null; var n=S(s.name); if(!n) return null;
     var L=TB_DAYS.filter(function(x){ return (x.cards||[]).some(function(c){ return S(c)===n; }); }); if(!L.length) return null;
-    var P=N(d.city).split("·").map(function(v){ return v.trim(); }).filter(Boolean), f=L.filter(function(x){ return P.indexOf(x.from_)>=0; })[0]; if(!f) f=TB_DAYS.filter(function(x){ return P.indexOf(x.from_)>=0&&L.some(function(y){ return y.to===x.to; }); })[0]; if(f) return f;
-    if(L.some(function(x){ return P.some(function(c){ return c===x.to||(x.keys||[]).some(function(k){ return c.indexOf(k)>=0; }); }); })) return null; return L[0]; }
+    var tc=/통합/.test(d.city||"")&&/^\s*\[([^\]]+)\]/.exec(d.title||""), P=(tc?tc[1].replace("베니스","베네치아"):N(d.city)).split("·").map(function(v){ return v.trim(); }).filter(Boolean), f=L.filter(function(x){ return P.indexOf(x.from_)>=0; })[0]; if(!f) f=TB_DAYS.filter(function(x){ return P.indexOf(x.from_)>=0&&L.some(function(y){ return y.to===x.to; }); })[0]; return f||null; }
   function dayHtml(x,on){ return '<button type="button" class="p783h" aria-expanded="'+(on?"true":"false")+'"><b>'+E(x.from_)+' → '+E(x.to)+'</b><span>가는 법 비교</span><i aria-hidden="true"></i></button><div class="p783b">'
       +(x.modes||[]).map(function(m){ var q=price(m.price); return '<div class="p783m"><b>'+E(m.mode)+'</b><span>'+E(m.time)+'</span>'+(q?'<em>'+E(q)+'</em>':'')+(m.note?'<em class="n">'+E(m.note)+'</em>':'')+'</div>'; }).join("")
       +'<div class="p783p">추천 · '+E(x.pick)+'<p>'+E(x.why)+'</p></div>'+(x.tip?'<small>'+E(x.tip)+'</small>':'')+'</div>'; }
