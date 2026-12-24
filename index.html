@@ -23580,7 +23580,8 @@ const ADR=(()=>{
  return{read,find,load,num,toks,get data(){return D},drop(){D=null}}})();
 
 /* 숙소 입력 창(p_d830). 이름·주소 → 무료 자료(guides/stays/)에서 먼저 찾고, 없을 때만 구글(서버)로. 동네 고르기·지도에서 찍기·이름 고치기 */
-var PATH="guides/stays/", IDX=null, WAIT={}, CITY={}, CTX=null, ASK=null;
+/* PK: 아티팩트는 한 판에 파일 512개까지라 도시마다 묶은 자료를 쓴다(i.json에 pk:1, s/도시.json={H,J}, m/도시.json={w,n}). 웹은 낱개 그대로. 묶기: app/pack.py */
+var PATH="guides/stays/", PK=0, IDX=null, WAIT={}, CITY={}, CTX=null, ASK=null;
 var E=function(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); };
 var nz=function(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").normalize("NFC").replace(/[^0-9a-z가-힣]/g,""); };
 function get(u){ return WAIT[u]||(WAIT[u]=fetch(PATH+u).then(function(r){ if(!r.ok) throw new Error("p830 "+r.status); return r.json(); }).catch(function(e){ delete WAIT[u]; throw e; })); }
@@ -23588,13 +23589,13 @@ function proxy(){ try{ return String(window.__AI_PROXY||"").trim(); }catch(_){ r
 function ask(b){ var P=proxy(); if(!P) return Promise.reject(new Error("noproxy")); return fetch(P,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b),signal:AbortSignal.timeout(15000)}).then(function(r){ return r.json(); }); }
 /* 서버가 돌려준 까닭 중 사용자가 알아야 하는 것(한도·잠시 뒤)만 그대로 보이고, 서버 설정 문제는 쉬운 말로 바꾼다 */
 function gmsg(m){ return /다 썼어요|넘었어요|몰렸어요|늦어요/.test(m||"")?String(m):"지금은 앱에서 구글로 찾을 수 없어요. 구글 지도에서 찾은 뒤 링크를 위 칸에 붙여넣어 주세요."; }
-function index(){ return IDX?Promise.resolve(IDX):get("i.json").then(function(j){ if(!IDX){ IDX=j.c; Object.keys(IDX).forEach(function(i){ var c=IDX[i]; c.id=i; if(!/[·\s]/.test(c.c)&&c.o[0]) STAY.word(c.c,c.o[0]); }); } return IDX; }); }
+function index(){ return IDX?Promise.resolve(IDX):get("i.json").then(function(j){ if(!IDX){ PK=j.pk||0; IDX=j.c; Object.keys(IDX).forEach(function(i){ var c=IDX[i]; c.id=i; if(!/[·\s]/.test(c.c)&&c.o[0]) STAY.word(c.c,c.o[0]); }); } return IDX; }); }
 var km=function(a,b,c,d){ return Math.hypot((d-b)*Math.cos(a*Math.PI/180),c-a)*111.2; };
 var inBox=function(c,la,lo,m){ m=m||0; return lo>=c.b[0]-m&&lo<=c.b[2]+m&&la>=c.b[1]-m&&la<=c.b[3]+m; };
 function nearCity(ll){ var b=null,bd=1e9; if(ll) Object.keys(IDX).forEach(function(i){ var c=IDX[i]; if(!inBox(c,ll[0],ll[1])) return; var d=km(ll[0],ll[1],c.m[0],c.m[1]); if(d<bd){ bd=d; b=c; } }); return b; }
 function cityOf(name,ll){ name=String(name||"").trim(); var hit=null, P=[name].concat(name.split(/\s*[·,\/]\s*/)); if(name) P.some(function(n){ if(!n) return false; hit=Object.keys(IDX).filter(function(i){ return IDX[i].c===n; })[0]||Object.keys(IDX).filter(function(i){ var r=IDX[i]; try{ return n.length<=r.c.length+3&&new RegExp(r.k).test(n); }catch(_){ return false; } })[0]; return !!hit; });
  if(hit&&!(ll&&!inBox(IDX[hit],ll[0],ll[1],.3))) return IDX[hit]; return nearCity(ll); }
-function load(c){ return CITY[c.id]||(CITY[c.id]=Promise.all([get("s/"+c.id+".json"),c.cc?get("a/"+c.id+".json"):null]).then(function(r){ c.H=r[0]; c.J=r[1]; return c; }).catch(function(e){ delete CITY[c.id]; throw e; })); }
+function load(c){ return CITY[c.id]||(CITY[c.id]=Promise.all([get("s/"+c.id+".json"),c.cc&&!PK?get("a/"+c.id+".json"):null]).then(function(r){ c.H=PK?r[0].H:r[0]; c.J=PK?r[0].J:r[1]; return c; }).catch(function(e){ delete CITY[c.id]; throw e; })); }
 function dayCity(d){ return String((typeof bcity==="function"&&bcity(d))||(d&&d.city)||"").trim(); }
 function spots(di){ var d=TRIP.days[di], L=[]; (d&&d.stops||[]).forEach(function(x,si){ if(!x||x.off||x.kind==="stay"||x.kind==="band"||x.imm||x.transit||x.dep) return; var l=null; try{ l=stopLL(x); }catch(_){} if(!l) return;
   var e=document.querySelector('#main li.stop[data-dd="'+di+'"][data-si="'+si+'"] .mo3n'), n=e&&parseInt(e.textContent,10); L.push([n>0?n:si+1,typeof shortName==="function"?shortName(x.name):x.name,+l[0],+l[1]]); }); return L; }
@@ -23667,7 +23668,7 @@ function tidy(cx){ var fm=document.querySelector("#sheetForm,#pform"); if(!fm||f
   else if(pd.length){ fit(pd,80,(map.clientHeight||172)-70,top*.6); }
   var nr=function(p){ return p[0]>60&&p[0]<1580&&p[1]>40&&p[1]<960; }, fo=sp?[sp]:s.st==="type"&&s.gq!==s.q&&s.res?s.res.L.map(function(r){ return B.xy(r.lat,r.lon); }):[]; if(B.c&&fo.length&&!fo.every(nr)&&z>.34){ z=.34; if(sp){ var mdp=t&&Math.abs(t[1]-sp[1])*z<70&&Math.abs(t[0]-sp[0])*z<w-90?t:null; c=mdp?[(sp[0]+t[0])/2,(sp[1]+t[1])/2-14/z]:[sp[0],sp[1]-14/z]; } }
   map.className="p830m"+(/area|pin|empty/.test(s.st)?" "+s.st:"")+(z<.26?" far":"")+(B.c?"":" nomap"+(IDX&&!gAttr()&&!gList()?" gone":""))+(gAttr()||gList()?" goog":"");
-  var id=B.c&&B.c.id||"", im=box.querySelectorAll(".p830w img"); if(id&&map.dataset.id!==id){ map.dataset.id=id; im[0].src=PATH+"m/"+id+"-w.webp"; im[1].src=PATH+"m/"+id+".webp"; }
+  var id=B.c&&B.c.id||"", im=box.querySelectorAll(".p830w img"); if(id&&map.dataset.id!==id){ map.dataset.id=id; if(PK) get("m/"+id+".json").then(function(o){ if(map.dataset.id===id){ im[0].src=o.w; im[1].src=o.n; } }).catch(function(){}); else{ im[0].src=PATH+"m/"+id+"-w.webp"; im[1].src=PATH+"m/"+id+".webp"; } }
   $(".p830w").style.transform="scale("+z+") translate("+(-c[0])+"px,"+(-c[1])+"px)"; map.style.setProperty("--w",w+"px");
   var at=function(p){ return "left:"+((p[0]-c[0])*z).toFixed(1)+"px;top:"+((p[1]-c[1])*z).toFixed(1)+"px"; }, used=[];
   if(gAttr()||gList()){ var gs=gAttr(), gp=gs?s.sel.ll:mid(D)||[B.m[0],B.m[1]], u="https://www.google.com/maps?ll="+(+gp[0]).toFixed(6)+","+(+gp[1]).toFixed(6)+"&z="+(gs?15:12)+"&output=embed&hl=ko"; if($(".p830f").dataset.u!==u){ $(".p830f").dataset.u=u; $(".p830f").innerHTML='<iframe src="'+E(u)+'" title="구글 지도" loading="lazy" tabindex="-1"></iframe>'+(gs?'<span class="c">'+I.house+'</span>':""); } $(".p830k").innerHTML=""; return; }
