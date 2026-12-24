@@ -22778,7 +22778,7 @@ function renderHome2(){ var r=_rh.apply(this,arguments); try{ build(); }catch(er
 function build(){ var home=document.getElementById("moHome"); if(!home) return; var H=hmD(); home.classList.add("p753");
   var head=home.querySelector(".hm-head"); if(!head) return;
   if(!H.has){ var hh=home.querySelector(".hm-hero"), sm=hh&&hh.querySelector('.hm-more[data-hm="trips"]'); if(sm){ var fx=document.createElement("div"); fx.innerHTML=foot(H); var nb=fx.querySelector(".hm-more"); if(nb){ nb.querySelector("span").textContent=nb.querySelector("span").textContent.replace("다른","보관한"); nb.className="p801m"; sm.replaceWith(nb); } }
-    if(!home.querySelector(".p753top")) (hh||head).insertAdjacentHTML("afterend",ask("어디로 갈지 말로 시작하기",["5일 동안 스페인 어때?","부모님과 가기 좋은 곳","사진 보고 장소 담기"])); TIM.forEach(clearTimeout); return; }
+    if(!home.querySelector(".p753top")) (hh||head).insertAdjacentHTML("afterend",/* p_d809 */ask("AI와 대화로 여행 시작하기",["5일 동안 스페인 어때?","부모님과 가기 좋은 곳","사진 보고 장소 담기"])); TIM.forEach(clearTimeout); return; }
   var t0=new Date(); t0.setHours(0,0,0,0); var isPast=!!(H.ed&&t0>H.ed&&H.now<0&&!H.p697ing), isNow=H.now>=0&&!(H.dday>0);
   var o=isPast?past(H):isNow?during(H):before(H); home.classList.toggle("p753past",isPast); home.classList.toggle("p753now",isNow);
   while(head.nextSibling) head.parentNode.removeChild(head.nextSibling);
