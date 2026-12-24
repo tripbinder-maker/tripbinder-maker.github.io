@@ -15728,7 +15728,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
   const ko=String(b.dataset.mo3tour||"").trim(), en=String(b.dataset.en||"").trim(), base=String(b.dataset.base||"").trim(); if(!ko) return; try{ if(en&&typeof AX_EN!=="undefined") AX_EN[ko]=en; }catch(_){}
   const L=typeof axTourLinks==="function"?axTourLinks([/$^/,"tour",ko,""]):[]; const es=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const inForm=!!b.closest("#sheetForm,.mvtour"); if(!inForm){ try{ closeSheet(); }catch(_){} } const bg=document.createElement("div"); bg.className="sheet-bg"; bg.id=inForm?"tfsheet":"sheet"; if(inForm) bg.style.zIndex="2147483100";
-  bg.innerHTML=`<div class="sheet dlg n2tfdlg" role="dialog" aria-modal="true" aria-label="투어 찾기"><h3>${es(ko)} 투어 찾기</h3><p class="dlgsub">${inForm?(base?es(base)+"에서 "+es(ko)+"까지 데려다주는 투어나 "+es(ko)+" 근교 투어를 찾아보세요.":"")+" 선택한 상품 이름을 교통편 이름에 입력해 주세요.":(base?es(base)+"에서 출발하는 ":"")+"근교 당일 투어가 많아요."} 세 곳에서 일정·가격을 비교해 보세요.</p><div class="n2tfl">${L.map(x=>`<a href="${es(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("")}</div>${(()=>{ const tc=b.closest(".dthd")&&b.closest(".dthd").querySelector("[data-tcp]"); return tc?`<button type="button" class="n2tcp" data-tcp="${es(tc.dataset.tcp)}">${(window.__mo3||{}).TCPI||""}다른 투어를 골랐다면 일정 붙여넣기</button>`:""; })()}<div class="chlist"><button type="button" class="chbtn" data-tfx>닫기</button></div></div>`;
+  bg.innerHTML=`<div class="sheet dlg n2tfdlg" role="dialog" aria-modal="true" aria-label="투어 찾기"><h3>${es(ko)} 투어 찾기</h3><p class="dlgsub">${inForm?(base?es(base)+"에서 "+es(ko)+"까지 데려다주는 투어나 "+es(ko)+" 근교 투어를 찾아보세요.":"")+" 선택한 상품 이름을 교통편 이름에 입력해 주세요.":(window.p825any&&!p825any(ko)?es(ko)+"까지 가는 투어는 아직 확인하지 못했어요. 대중교통이나 렌터카도 함께 살펴보세요.":(base?es(base)+"에서 출발하는 ":"")+"근교 당일 투어가 많아요.")} 세 곳에서 일정·가격을 비교해 보세요.</p><div class="n2tfl">${L.map(x=>`<a href="${es(x[1])}" target="_blank" rel="noopener">${x[0]}</a>`).join("")}</div>${(()=>{ const tc=b.closest(".dthd")&&b.closest(".dthd").querySelector("[data-tcp]"); return tc?`<button type="button" class="n2tcp" data-tcp="${es(tc.dataset.tcp)}">${(window.__mo3||{}).TCPI||""}다른 투어를 골랐다면 일정 붙여넣기</button>`:""; })()}<div class="chlist"><button type="button" class="chbtn" data-tfx>닫기</button></div></div>`;
   document.body.appendChild(bg); bg.addEventListener("click",ev=>{ if(ev.target===bg||ev.target.closest("[data-tfx]")) bg.remove(); }); },true);
 
 /* p_d319 숙소 카드 체크인·체크아웃(현민 님): 같은 숙소(grp, 없으면 이름) 묶음의 첫 카드 = 체크인, 마지막 카드 = 체크아웃 */
@@ -22037,12 +22037,59 @@ function mrt(q){ return "https://www.myrealtrip.com/search?q="+encodeURIComponen
 function nearTours(H){ var seen={}, out=[]; H.cities.forEach(function(c){ var L=libFor(c); if(!L) return; var c0=cen(L.picks[c]); if(!c0) return;
   Object.keys(L.picks).forEach(function(g){ if(g===c||seen[g]||H.cities.indexOf(g)>=0||H.cities.some(function(x){ return String(x).split(/[·\s,]+/).indexOf(g)>=0; })) return; var arr=L.picks[g]||[]; var p=arr.slice().sort(function(a,b){ return (a.pri||9)-(b.pri||9); })[0]; if(!p||!p.cty||!Array.isArray(p.ll)) return; var d=km(c0,p.ll); if(d<15||d>160) return; seen[g]=1; out.push({g:g,p:p,d:d,base:c}); }); });
   out.sort(function(a,b){ return H.cities.indexOf(a.base)-H.cities.indexOf(b.base)||(a.p.pri||9)-(b.p.pri||9)||a.d-b.d; }); var per={}, r=[]; out.forEach(function(x){ if(r.length<5&&(per[x.base]||0)<2){ per[x.base]=(per[x.base]||0)+1; r.push(x); } }); out.forEach(function(x){ if(r.length<5&&r.indexOf(x)<0) r.push(x); }); return r; }
+/*p_d825s*/
+/* p_d825 근교 소도시: 아는 투어만 투어라고 말하기 */
+function p825N(x){ return String(x||"").replace(/\([^)]*\)/g,"").replace(/\s+/g,""); }
+function p825tour(g,cs){ var n=p825N(g), r=null, M=(typeof MRT_TOURS!=="undefined")?MRT_TOURS:{}, G=window.__mrtGrp; if(n.length<2) return null;
+  var B=[]; (cs||[]).forEach(function(c){ String(c||"").split(/[·,]/).forEach(function(x){ x=x.trim(); if(x&&B.indexOf(x)<0) B.push(x); }); });
+  B.some(function(c){ if(!G||!M[c]) return false; var hit=null; G(M[c]).forEach(function(q){ if(p825N(q.lb).indexOf(n)>=0&&(!hit||q.it.length>hit.it.length)) hit=q; }); if(hit) r={k:"mrt",c:c,g:hit,n:hit.it.length}; return !!r; });
+  if(!r) (window.TOUR_COURSES||[]).some(function(q){ if(q.re.test(g)&&String(q.from||"").split("·").some(function(x){ return B.indexOf(x.trim())>=0; })&&(q.T||[]).length) r={k:"gyg",c:q.from,T:q.T,n:q.T.length}; return !!r; });
+  return r; }
+function p825any(g){ var n=p825N(g), M=(typeof MRT_TOURS!=="undefined")?MRT_TOURS:{}; if(n.length<2) return false;
+  if(Object.keys(M).some(function(c){ return p825N(c)===n||M[c].some(function(p){ return p825N(p[1]).indexOf(n)>=0; }); })) return true;
+  if((window.TOUR_COURSES||[]).some(function(q){ return q.re.test(g); })) return true;
+  if(typeof TB_DAYS!=="undefined"&&TB_DAYS.some(function(x){ return p825N(x.to).indexOf(n)>=0&&(x.modes||[]).some(function(m){ return /투어/.test(m.mode); }); })) return true;
+  try{ return AX_Z.some(function(z){ return z[1]==="tour"&&z[0].test(g); }); }catch(_){ return false; } }
+window.p825any=p825any;
+function p825go(g,base,P){ var L=[], why=""; if(typeof TB_DAYS!=="undefined") TB_DAYS.forEach(function(x){ if(!L.length&&x.from_===base&&String(x.to).split("·").some(function(v){ return p825N(v)===p825N(g); })){ (x.modes||[]).forEach(function(m){ if(!/투어/.test(m.mode)) L.push([m.mode,m.time,m.price]); }); why=x.why||""; } });
+  var tx=""; if(!L.length) try{ var z=AX_Z.filter(function(z){ return z[0].test(g)||P.some(function(p){ return z[0].test(p.name); }); })[0]; if(z) tx=String(z[3]||""); }catch(_){} return {L:L,why:why,tx:tx}; }
+function p825open(g,base,cities){ var L=libFor(base), P=((L&&L.picks[g])||[]).filter(function(p){ var x=p&&p.x||{}; return p&&p.name&&x.kind!=="meal"&&x.kind!=="stay"; }).sort(function(a,b){ return (a.pri||9)-(b.pri||9)||(th(b)?1:0)-(th(a)?1:0); }).slice(0,8); if(!P.length) return;
+  var D=(TRIP&&TRIP.days)||[], N=function(v){ return String(v||"").replace(/\s*\([^)]*\)/g,"").trim(); }, T=p825tour(g,cities), W=p825go(g,base,P), open=-1, more={};
+  var c0=cen(L.picks[base]), d=c0?Math.round(km(c0,P[0].ll)):0, days=D.map(function(x,i){ return {i:i,d:x}; }), own=days.filter(function(x){ return String(x.d.city||"").split(/[·,]/).map(function(v){ return v.trim(); }).indexOf(base)>=0; }); if(own.length) days=own;
+  var dl=function(x){ var m=/^(\d+)-(\d+)-(\d+)/.exec(x.d.date||""), w=""; if(m) w=" "+(+m[2])+"."+(+m[3])+" "+"일월화수목금토"[new Date(+m[1],m[2]-1,+m[3]).getDay()]; return (x.i+1)+"일째"+w; };
+  var has=function(p){ for(var i=0;i<D.length;i++) if((D[i].stops||[]).some(function(q){ return q&&N(q.name)===N(p.name); })) return i; return -1; };
+  var old=document.getElementById("p773s"); if(old) old.remove(); var o=document.createElement("div"); o.id="p773s"; o.className="p817 p825";
+  var gm=c0?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(c0[0].toFixed(5)+","+c0[1].toFixed(5))+"&destination="+encodeURIComponent((+P[0].ll[0]).toFixed(5)+","+(+P[0].ll[1]).toFixed(5))+"&travelmode=transit":"";
+  function li(p,i){ var im=th(p), w=has(p), mm=String(p.memo||(p.x&&p.x.memo)||"");
+    return '<li><div class="r">'+(im?'<img src="'+e(im)+'" alt="" draggable="false">':'')+'<div><b>'+e(N(p.name))+'</b>'+(mm?'<p class="m'+(more[i]?' on':'')+'">'+e(mm)+'</p>'+(mm.length>60?'<button type="button" class="mo" data-m="'+i+'" aria-expanded="'+!!more[i]+'">'+(more[i]?'접기':'더보기')+'</button>':''):'')+'</div></div><div class="a">'+(w>=0?'<button type="button" class="on" disabled>'+(w+1)+'일째 일정에 있어요</button>':'<button type="button" data-ad="'+i+'" aria-expanded="'+(open===i)+'">일정에 담기</button>')+'</div>'+
+      (open===i&&w<0?'<div class="d" role="group" aria-label="며칠째에 담을까요"><small>며칠째에 담을까요?</small>'+days.map(function(x){ return '<button type="button" data-dy="'+x.i+'">'+e(dl(x))+'</button>'; }).join("")+'</div>':'')+'</li>'; }
+  function draw(){ var pn=o.querySelector(".p773p"), sc=pn?pn.scrollTop:0;
+    o.innerHTML='<div class="p773bg" data-p773x="1"></div><div class="p773p" role="dialog" aria-modal="true" aria-label="'+e(g)+' 근교 나들이"><button type="button" class="p773x" data-p773x="1" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>'+
+      '<div class="b"><small>'+e(base)+'에서 '+(d?d+'km':'다녀오는 근교')+'</small><h3>'+e(g)+'</h3><h4>가는 법</h4><div class="go">'+
+      (W.L.length?W.L.map(function(x){ return '<div class="l"><b>'+e(x[0])+'</b><span>'+e(x[1])+'</span><em>'+e(x[2])+'</em></div>'; }).join("")+(W.why&&!/투어/.test(W.why)?'<p>'+e(W.why)+'</p>':''):'<div class="l"><span>'+e(W.tx||"구글 지도에서 대중교통 시간을 확인해 보세요.")+'</span></div>')+'</div>'+
+      (gm?'<div class="a"><a class="g" href="'+e(gm)+'" target="_blank" rel="noopener">구글 지도에서 가는 길 보기 ›</a></div>':'')+
+      (T?'<h4>투어로 가기</h4>'+(T.k==="mrt"?'<div class="a"><button type="button" data-tr="1">'+e(T.c)+' 출발 투어 '+T.n+'개 보기</button></div>':'<ul>'+T.T.map(function(x){ return '<li><div class="t"><b>'+e(x.nm)+'</b></div><div class="s">별점 '+e(x.rt)+' · 후기 '+Number(x.rv||0).toLocaleString("en-US")+'개</div><div class="a"><a href="'+e(x.url)+'" target="_blank" rel="noopener">상품 보기 ›</a></div></li>'; }).join("")+'</ul>'):'')+
+      '<h4>볼 곳</h4><ul>'+P.map(li).join("")+'</ul></div></div>'; pn=o.querySelector(".p773p"); if(pn) pn.scrollTop=sc; }
+  function add(di){ var p=P[open], x=D[di]; if(!p||!x) return; if(!x.stops) x.stops=[]; var n=n2RecStop(p); n.far=1; ["mvAuto","mvs","mvSel","mvFor","mv","mvText","mvMode","grp","off","pre"].forEach(function(k){ delete n[k]; });
+    var at=x.stops.length; while(at>0){ var q=x.stops[at-1]; if(q&&(q.kind==="stay"||q.dep||q.imm||q.kind==="band"||(q.kind==="meal"&&/저녁/.test(q.name||"")))) at--; else break; } x.stops.splice(at,0,n); try{ smFillLegs(di); }catch(_){} try{ changed(); }catch(_){} open=-1; draw(); }
+  o.addEventListener("click",function(ev){ var t=ev.target, b; if((b=t.closest("[data-m]"))){ more[b.dataset.m]=!more[b.dataset.m]; draw(); return; }
+    if((b=t.closest("[data-ad]"))){ open=open===+b.dataset.ad?-1:+b.dataset.ad; if(open>=0&&days.length===1){ add(days[0].i); return; } draw(); return; }
+    if((b=t.closest("[data-dy]"))){ add(+b.dataset.dy); return; } if(t.closest("[data-tr]")&&T){ o.remove(); p817(T.c,T.g); } });
+  draw(); document.body.appendChild(o); }
+document.addEventListener("click",function(ev){ var b=ev.target&&ev.target.closest&&ev.target.closest("[data-p825]"); if(!b) return; ev.preventDefault(); ev.stopPropagation(); p825open(b.dataset.p825,b.dataset.b,String(b.dataset.c||"").split("|")); },true);
+try{ (function(){ var st=document.createElement("style"), R="#p773s#p773s.p825 "; st.id="p825css"; st.textContent=
+  R+".r{display:flex;gap:12px;align-items:flex-start}"+R+".r img{flex:none;width:76px;height:76px;border-radius:12px;object-fit:cover;background:#e9eedb;display:block!important}"+R+".r>div{flex:1;min-width:0}"+R+".r b{font-size:15px;line-height:1.4;font-weight:800;color:#2f3224;word-break:keep-all}"+
+  R+"li p.m{margin:4px 0 0;font-size:13px;line-height:1.55;color:#4a4e3c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}"+R+"li p.m.on{display:block}"+R+".mo{min-height:32px;padding:4px 0;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#5f7a2e;cursor:pointer}"+
+  R+".a a.g{background:#fff;color:#3f4f1f;border:1px solid #cdd6b4}"+R+".a button.on:disabled{color:#5f6a45;opacity:1;cursor:default}"+R+".go div.l b{margin-bottom:0}"+
+  ":is(#moHome,#p825a#p825b#p825c#p825d) .p825t small i{font-style:normal;font-weight:800;color:#5f7a2e}";
+  document.head.appendChild(st); })(); }catch(_){}
+/*p_d825e*/
 function toursSec(H,title){ var T=nearTours(H), cs=[], G=window.__mrtGrp, M=(typeof MRT_TOURS!=="undefined")?MRT_TOURS:{};
   H.cities.forEach(function(c){ String(c).split(/[·,]/).forEach(function(x){ x=x.trim(); if(x&&M[x]&&cs.indexOf(x)<0) cs.push(x); }); });
   if(!G) cs=[]; if(!cs.length&&!T.length) return ""; var multi=T.some(function(x){ return x.base!==(T[0]||{}).base; });
-  var h='<div class="p753sec"><b>'+e(cs.length?"이번 여행 투어":(title||(multi?"이번 여행 근교 투어":((T[0]||{}).base+" 근교 투어"))))+'</b><a class="p753lk" href="'+e(mrt(((cs[0]||(T[0]||{}).base)||"")+" 투어"))+'" target="_blank" rel="noopener">투어 찾기 ›</a></div>';
+  var h='<div class="p753sec"><b>'+e(cs.length?"이번 여행 투어":(title||(multi?"이번 여행 근교 나들이":((T[0]||{}).base+" 근교 나들이"))))+'</b>'+(cs.length?'<a class="p753lk" href="'+e(mrt(cs[0]+" 투어"))+'" target="_blank" rel="noopener">투어 찾기 ›</a>':'')+'</div>';
   cs.forEach(function(c){ var gs=G(M[c]); h+='<div class="p773c"><div class="p773ch"><b>'+e(c)+' 출발</b><small>테마 '+gs.length+'개 · 마이리얼트립 인기순</small></div><div class="p753h p773h">'+gs.map(function(g,gi){ var best=0,rv=0; g.it.forEach(function(x){ best=Math.max(best,+x[0][2]||0); rv+=+x[0][3]||0; }); return '<button type="button" class="p773t" data-p773c="'+e(c)+'" data-p773g="'+gi+'">'+p817ph(c,g)+'<b>'+e(g.lb)+'</b><small>상품 '+g.it.length+'개</small><em>별점 '+best.toFixed(1)+' · 후기 '+rv.toLocaleString("en-US")+'</em></button>'; }).join("")+'</div></div>'; });
-  if(T.length) h+='<div class="p773c"><div class="p773ch"><b>근교 소도시</b><small>근교 투어를 찾아보세요</small></div><div class="p753h">'+T.map(function(x){ return tile(th(x.p),x.g,(x.base?x.base+"에서 ":"약 ")+Math.round(x.d)+"km","","",mrt(x.g+" 투어")); }).join("")+'</div></div>';
+  if(T.length) h+='<div class="p773c"><div class="p773ch"><b>근교 소도시</b><small>볼 곳과 가는 법을 알려 드려요</small></div><div class="p753h">'+T.map(function(x){ var t=p825tour(x.g,H.cities), h=tile(th(x.p),x.g,(x.base?x.base+"에서 ":"약 ")+Math.round(x.d)+"km",'data-p825="'+e(x.g)+'" data-b="'+e(x.base||"")+'" data-c="'+e(H.cities.join("|"))+'"',"p825t",""); return t?h.replace("</small>"," · <i>투어 "+t.n+"개</i></small>"):h; }).join("")+'</div></div>';
   return h; }
 (function(){ if(window.__p773) return; window.__p773=1;
  function es(x){ return String(x==null?"":x).replace(/[&<>"']/g,function(c){ return "&#"+c.charCodeAt(0)+";"; }); }
@@ -22153,7 +22200,7 @@ function during(H){ var di=H.now, d=H.D[di]||{}, city=(d.city||"").trim(), M=mai
     '<div class="p753br"><button type="button" class="hm-open p753w" data-hm="day" data-i="'+di+'">오늘 일정 보기</button><button type="button" class="p753rp" data-p753="replan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>다시 짜기</button></div>'+foot(H)+'</section>';
   var b=hero+ask("\u201c"+TMA_Q[Math.floor(Date.now()/864e5)%TMA_Q.length]+"\u201d 처럼 부탁해요",null,"tma")+wxfx(city,"지금 날씨",0)+
     '<div class="p753card" style="display:flex;gap:12px;align-items:center"><div class="p753bi" aria-hidden="true">'+EM("camera")+'</div><div class="t" style="flex:1;min-width:0"><b>오늘의 사진·메모</b><small>다녀온 장소 카드에서 바로 기록해요</small></div><div class="p753acts" style="margin:0"><button type="button" data-hm="day" data-i="'+di+'" style="padding:9px 14px">추가</button></div></div>'+
-    nearPlaces(H,di)+toursSec(H,"내일 가기 좋은 근교 투어")+commSec((city||"여행자")+" 여행자 인기 일정");
+    nearPlaces(H,di)+toursSec(H,"내일 가기 좋은 근교")+commSec((city||"여행자")+" 여행자 인기 일정");
   return {b:b,P:P}; }
 function past(H){ var t0=new Date(); t0.setHours(0,0,0,0); var ago=H.ed?Math.round((t0-H.ed)/864e5):0, P=photos(H), title=String(TRIP.title||"").trim()||(H.cities.slice(0,2).join("·")+" 여행"), vis=0, rv=0;
   H.D.forEach(function(d){ mains(d).forEach(function(s){ if(s.visited) vis++; if(s.review) rv++; }); });
