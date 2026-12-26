@@ -8452,7 +8452,7 @@ function updUndo(){
   document.querySelectorAll('[data-e="redo"]').forEach(b=>b.disabled=!(hi<hist.length-1));
 }
 function restore(p){
-  const o=JSON.parse(p); TRIP=o.TRIP; NOTES=o.NOTES; tb796(); lastSnapKey=null;
+  const o=JSON.parse(p), al=TRIP&&TRIP.alb2, ti=TRIP&&TRIP.tid; TRIP=o.TRIP; if(al&&TRIP&&TRIP.tid===ti) TRIP.alb2=al; /* p_d843 */ NOTES=o.NOTES; tb796(); lastSnapKey=null;
   showIdle(); applyHero(); legSync(true); refresh(); queueSave(); updUndo();
 }
 function undo(){ if(hi>0){ hi--; restore(hist[hi]); } }
@@ -14656,7 +14656,7 @@ if(typeof spgRender==="function"){ const _sp=spgRender; spgRender=function(){ co
 
 
 /* p_d308 내 여행 = 앨범 + 설정(따로 한 항목), 여행 앨범 보여주기 화면 */
-const ALBST=[["film","필름"],["mag","매거진"],["diary","다이어리"]];
+const ALBST=[["mag","매거진"],["diary","다이어리"]];
 function albPhoto(s){ try{ const o=typeof n2Own==="function"?n2Own(s):[]; if(o.length) return o; }catch(e){} return []; }
 function albPrev(s){ try{ const l=typeof thumbList==="function"?thumbList(s):[]; return (l&&l[0])||s.photo||""; }catch(e){ return s.photo||""; } }
 function albData(){ const t=TRIP; const days=[]; let vis=0, ph=0, rv=0; const rs=[], cnt={}; let steps=0;
@@ -14674,7 +14674,7 @@ function meOpen(){ const old=document.getElementById("moMe"); if(old) old.remove
     <button type="button" class="mo-me-row mo-me-off" data-p521="off"><span class="ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.6"/><path d="M12 7.5v6.5M9.2 11.4 12 14.2l2.8-2.8M10.5 18.5h3"/></svg></span><span class="tx"><b>오프라인 보기</b><small>데이터 없이도 일정·장소·사진 보기</small></span><i class="mo-soon">앱</i></button>
     <div class="dlgbtns dgbtns"><button type="button" class="dlgb" data-me="x" data-close>닫기</button></div></div>`;
   document.body.appendChild(bg); bg.addEventListener("click",e=>{ const b=e.target.closest("[data-me]"); if(e.target===bg||(b&&b.dataset.me==="x")){ bg.remove(); return; } if(!b) return; bg.remove(); if(b.dataset.me==="alb") albOpen(); else { const g=document.getElementById("vgear")||document.querySelector(".vgear"); if(g) g.click(); } }); }
-function albOpen(){ const old=document.getElementById("moAlb"); if(old) old.remove(); const A=albData(); const st=LS("tpAlbSt")||"mag";
+function albOpen(){ const old=document.getElementById("moAlb"); if(old) old.remove(); const A=albData(); const st=LS("tpAlbSt")==="diary"?"diary":"mag";
   const dn=di=>typeof dayNo==="function"?dayNo(di):di+1; const n=TRIP.days.length; const cities=[...new Set(TRIP.days.map(d=>(typeof bcity==="function"?bcity(d):d.city)||d.city).filter(Boolean))];
   const d0=TRIP.days[0]&&TRIP.days[0].date, d1=TRIP.days[n-1]&&TRIP.days[n-1].date; const per=d0&&d1?d0.replace(/-/g,".")+" – "+d1.slice(5).replace(/-/g,"."):((tbDayN(TRIP.days)-1)+"박 "+tbDayN(TRIP.days)+"일");
   const pick=x=>{ const o=A.live?albPhoto(x.s):[]; if(o.length) return o; const p=albPrev(x.s); return p?[p]:[]; };
@@ -17819,6 +17819,57 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
 #p526.st-diary .cap .k{background:rgba(200,214,160,.9);color:var(--k2d2f26,#2d2f26);transform:rotate(-2deg)}
 #p526.st-diary .route{background:#8aa04a}
 </style>
+<style id="p_d843c">#p843{position:fixed;inset:0;z-index:330;background:#f4eee2}#p843 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#f4eee2}#p843 .p843x{position:absolute;right:4px;top:calc(max(16px,env(safe-area-inset-top,0px)) + 1px);width:44px;height:44px;z-index:2;border:0;background:none;color:#5d5340;padding:0;display:grid;place-items:center;cursor:pointer}#p843.on .p843x{display:none}#p843 .p843m{display:none!important}</style>
+<script id="p_d843j">
+/* p_d843 여행 앨범: album/index.html을 겹친 창으로 열고 기록을 주고받는다. 짝은 album/album.js */
+(function(){
+  const call=(f,...a)=>{ try{ return typeof f==="function"?f(...a):undefined; }catch(e){ return undefined; } };
+  const abs=u=>{ u=String(u||""); if(!u||/^(data:|blob:|https?:)/i.test(u)) return u; try{ return new URL(u,document.baseURI).href; }catch(e){ return u; } };
+  const isMv=s=>!!(s.dep||s.arr||s.transit||s.imm||s.kind==="transit"||s.kind==="imm"||s.badge==="교통편"||s.badge==="출국"||s.badge==="귀국");
+  const okS=s=>s&&!s.off&&!s.free&&s.kind!=="stay"&&!isMv(s)&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페|자유 일정)$/.test((s.name||"").trim());
+  const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  const WHO={"혼자":0,"연인":1,"신혼":1,"부부":1,"친구":2,"부모님과":3,"부모님":3,"아이와":4,"아이":4,"가족":4};
+  const own=s=>(call(n2Own,s)||[]).filter(u=>typeof u==="string"&&u);
+  let CC={}; const ctry=c=>c in CC?CC[c]:(CC[c]=call(cityCountry,c)||"");
+  const TZ={"영국":"Europe/London","아일랜드":"Europe/Dublin","포르투갈":"Europe/Lisbon","아이슬란드":"Atlantic/Reykjavik","그리스":"Europe/Athens","핀란드":"Europe/Helsinki","튀르키예":"Europe/Istanbul","불가리아":"Europe/Sofia","루마니아":"Europe/Bucharest","일본":"Asia/Tokyo","한국":"Asia/Seoul"};
+  const tz=(city,ll)=>{ const c=ctry(city), lo=ll?+ll[1]:NaN; if(TZ[c]) return TZ[c]; if(c||!(lo<=-6||lo>=25)) return "Europe/Paris"; const o=Math.round(lo/15); return "Etc/GMT"+(o>0?"-"+o:o<0?"+"+(-o):""); };
+  const local=(at,city,ll,date)=>{ try{ if(!at||!date) return null; const p={}; new Intl.DateTimeFormat("en-CA",{timeZone:tz(city,ll),year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(at)).forEach(x=>{ p[x.type]=x.value; }); if(p.year+"-"+p.month+"-"+p.day!==date) return null; return [+p.hour,+p.minute]; }catch(e){ return null; } };
+  const find=u=>{ for(const d of TRIP.days||[]) for(const s of d.stops||[]) if(s&&s.uid===u) return s; return null; };
+  function pack(){ if(typeof TRIP==="undefined"||!TRIP||TRIP.stub||!Array.isArray(TRIP.days)) return null; call(stopUidAll); CC={}; if(!TRIP.tid) TRIP.tid="t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); const days=[]; let ends="";
+    TRIP.days.forEach((d,i)=>{ if(d.alt&&d.alt.n>1&&!(d.stops||[]).some(s=>s&&s.visited)) return; const city=String(call(bcity,d)||d.city||"").trim(); if(d.date&&d.date>ends) ends=d.date;
+      const stops=(d.stops||[]).filter(okS).map(s=>{ const name=String(call(shortName,s.name)||s.name).trim(), q=String(s.q||"").trim(), g=s.visited&&typeof window.g839==="function"?call(window.g839,d,s):"";
+        return {uid:s.uid,name,kind:s.kind||"",badge:s.badge||"",q,visited:s.visited?1:0,at:+s.visitedAt||0,hm:local(+s.visitedAt,city,s.ll,d.date),rating:+s.rating||0,mood:(s.mood||[]).slice(0,3),gm:g?[g]:[],tags:(s.tags||[]).filter(x=>typeof x==="string"),review:String(s.review||""),
+          photos:own(s).map(abs),top:s.kind==="main"||s.kind==="sunset"?1:0,hours:String(s.hours||"").split("\n")[0].slice(0,90),price:String(s.price||"").split("\n")[0].slice(0,90),tip:String(s.tip||"").split("\n")[0].slice(0,120),map:/^https?:/i.test(q)?q:mapUrl(call(plq,s,city)||s.name)}; });
+      days.push({n:call(dayNo,i)||i+1,date:d.date||"",city,cityEn:call(n2CityEn,city)||"",country:ctry(city),steps:+d.realSteps||0,stops}); });
+    if(!days.some(d=>d.stops.length)) return null;
+    const w=(TRIP.aiPref||{}).who; let st=""; try{ st=localStorage.getItem("tpAlbSt")==="diary"?"dia":""; }catch(e){}
+    return {id:TRIP.tid,ro:call(viewOnly)?1:0,st,alb:TRIP.alb2||null,tags:["산책","힐링","인생샷","또 올래","아쉬움","뷰맛집","노을","야경","맛집","카페","여유","감동","숨은 명소","북적북적","사진 명소","비 오는 날"],today:iso(new Date()),end:ends,n:call(tbDayN,TRIP.days)||days.length,who:w!=null&&w in WHO?WHO[w]:null,gq:"https://www.google.com/maps/search/?api=1&query=",days}; }
+  let bad=0;
+  window.p843Open=function(i0){ if(document.getElementById("p843")) return true; if(bad) return false; const D=pack(); if(!D) return false; const tid=D.id;
+    const ov=document.createElement("div"); ov.id="p843"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","여행 앨범");
+    ov.innerHTML='<button type="button" class="p843x" aria-label="앨범 닫기"><svg viewBox="0 0 13 13" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M2 2l9 9M11 2l-9 9"/></svg></button>';
+    const fr=document.createElement("iframe"); fr.title="여행 앨범"; fr.src="album/index.html"; ov.appendChild(fr);
+    let got=0, shown=0, touched=0, dead=0; const say=(t,d)=>{ try{ fr.contentWindow.postMessage(Object.assign({tpApp:1,t:t},d||{}),"*"); }catch(e){} };
+    /* 뒤로 가기는 앱의 팝업 규칙(.sheet-bg)을 그대로 탄다: 안에서 닫을 것이 있으면 하나만 닫는다 */
+    const mark=()=>{ if(ov.querySelector(".p843m")) return; const m=document.createElement("div"); m.className="sheet-bg p843m"; m.innerHTML='<button type="button" data-close tabindex="-1"></button>'; m.firstChild.addEventListener("click",e=>{ e.stopPropagation(); if(shown) say("back"); else close(); }); ov.appendChild(m); };
+    const onK=e=>{ if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); if(shown) say("back"); else close(); } };
+    const same=()=>typeof TRIP!=="undefined"&&TRIP&&TRIP.tid===tid;
+    const close=()=>{ if(dead) return; dead=1; clearTimeout(t6); removeEventListener("message",onM); document.removeEventListener("keydown",onK,true); ov.remove(); if(!document.getElementById("p526")&&!document.getElementById("moAlb")) document.documentElement.classList.remove("alb-open"); if(touched&&same()) call(changed); };
+    const old=()=>{ if(dead) return; bad=1; close(); window.p526Story(i0); bad=0; };
+    const onM=async e=>{ const m=e.data; if(e.source!==fr.contentWindow||!m||m.tpAlb!==1) return;
+      if(m.t==="ready"){ if(!got){ got=1; clearTimeout(t6); say("trip",{d:D}); } }
+      else if(m.t==="shown"){ shown=1; ov.classList.add("on"); try{ fr.contentWindow.focus(); }catch(_){} }
+      else if(m.t==="fail"){ try{ console.warn("album",m.m); }catch(_){} old(); }
+      else if(m.t==="empty") old();
+      else if(m.t==="close") close();
+      else if(m.t==="backed"){ if(m.did) mark(); else close(); }
+      else if(m.t==="save"&&same()&&!D.ro){ TRIP.alb2=m.s; const bank=new Set((m.bank||[]).map(x=>"#"+x)); (m.rec||[]).forEach(r=>{ const s=find(r.u); if(!s) return; touched=1; if("star" in r){ if(r.star) s.rating=r.star; else delete s.rating; } if("mood" in r){ if(r.mood.length) s.mood=r.mood; else delete s.mood; } if("tags" in r){ const L=[...(s.tags||[]).filter(x=>!bank.has(x)),...r.tags.map(x=>"#"+x)]; if(L.length) s.tags=L; else delete s.tags; } }); call(queueSave); }
+      else if(m.t==="add"&&same()&&!D.ro){ const s=find(m.u); if(!s){ say("photo",{u:m.u,urls:[],msg:"일정에서 이 장소를 찾지 못했어요. 앨범을 닫았다가 다시 열어 주세요"}); return; } const a=own(s), add=[]; let msg=""; for(const f of m.files||[]){ if(a.length>=12){ msg="한 장소에 사진은 12장까지 넣을 수 있어요"; break; } try{ const u=await saveImage(f); if(u){ a.push(u); add.push(abs(u)); } }catch(_){ msg="사진을 읽지 못했어요. 다른 사진으로 골라 주세요"; } } if(add.length&&same()){ s.thumbs=a; delete s.thumb; touched=1; call(queueSave); } say("photo",{u:m.u,urls:add,msg}); } };
+    const t6=setTimeout(()=>{ if(!got) old(); },6000); fr.addEventListener("load",()=>setTimeout(()=>{ if(!got) old(); },500));
+    ov.querySelector(".p843x").addEventListener("click",close); addEventListener("message",onM); document.addEventListener("keydown",onK,true);
+    document.body.appendChild(ov); document.documentElement.classList.add("alb-open"); mark(); return true; };
+})();
+</script>
 <script id="p_d526j">
 (function(){
   const E=s=>typeof esc==="function"?esc(s):String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17828,7 +17879,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
   const placeOk=s=>s&&!s.off&&s.kind!=="stay"&&s.kind!=="transit"&&s.kind!=="imm"&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페)$/.test((s.name||"").trim());
   const own=s=>{ try{ return typeof n2Own==="function"?n2Own(s):[]; }catch(e){ return []; } };
   const prev=s=>{ try{ const l=typeof thumbList==="function"?thumbList(s):[]; return (l&&l[0])||s.photo||""; }catch(e){ return s.photo||""; } };
-  const ST=[["film","필름"],["mag","매거진"],["diary","다이어리"]];
+  const ST=[["mag","매거진"],["diary","다이어리"]];
   const stars=r=>{ r=+r||0; return r?`<span class="st">${"★".repeat(r)}<i>${"★".repeat(5-r)}</i></span>`:""; };
   const mds=s=>{ const K=window.__STKI||{}; const m=(s.mood||[]).slice(0,3).filter(x=>K[x]); return m.length?`<span class="mds">${m.map(x=>K[x]).join("")}</span>`:""; };
   const DUR=5200;
@@ -17857,7 +17908,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
     S.push({c:"s-sum",h:`<div class="sum"><h3>${live?"이번 여행을 돌아보면":"기록을 남기면 여기 정리돼요"}</h3><div class="nums"><div><b>${n}</b><small>일</small></div><div><b>${all.length}</b><small>${live?"다녀온 곳":"계획한 곳"}</small></div><div><b>${ph}</b><small>사진</small></div></div>${kw.length?`<div class="kw">${kw.map(k=>`<span>${E(k)}</span>`).join("")}</div>`:""}${best.length?`<h3>베스트 3</h3><div class="b3">${best.map((s,i)=>`<div><em>${i+1}</em><span class="im">${pick(s)?`<img src="${E(pick(s))}" alt="">`:""}</span><span><b>${E(SN(s.name))}</b>${stars(s.rating)}</span></div>`).join("")}</div>`:""}
       <div class="acts"><button type="button" class="pri" data-ss="bnd">바인더로 보기</button><button type="button" data-ss="vid">영상으로 저장<small>앱에서 제공 예정</small></button><button type="button" data-ss="re">처음부터 다시 보기</button></div></div>`});
     return S; }
-  function open(i0){ const old=document.getElementById("p526"); if(old) old.remove(); const S=slides(); if(!S) return; let st=LS("tpAlbSt")||"mag"; if(!ST.some(x=>x[0]===st)) st="mag";
+  function open(i0){ if(window.p843Open&&window.p843Open(i0)) return; const old=document.getElementById("p526"); if(old) old.remove(); const S=slides(); if(!S) return; let st=LS("tpAlbSt")||"mag"; if(!ST.some(x=>x[0]===st)) st="mag";
     const ov=document.createElement("div"); ov.id="p526"; ov.className="st-"+st; ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","여행 앨범");
     ov.innerHTML=S.map((x,i)=>`<section class="ss ${x.c}" data-si="${i}">${x.h}</section>`).join("")+`<div class="tap" aria-hidden="true"><span data-tp="p"></span><span data-tp="n"></span></div><div class="top"><div class="bars">${S.map(()=>"<i><b></b></i>").join("")}</div><div class="tr"><button type="button" class="sx" data-ss="x" aria-label="닫기">✕</button><span class="sty" role="radiogroup" aria-label="앨범 분위기">${ST.map(([k,l])=>`<button type="button" role="radio" data-sst="${k}" aria-checked="${k===st}">${l}</button>`).join("")}</span><button type="button" class="sbd" data-ss="bnd">바인더</button></div></div>`;
     document.body.appendChild(ov); document.documentElement.classList.add("alb-open");
