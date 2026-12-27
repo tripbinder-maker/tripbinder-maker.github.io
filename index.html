@@ -6851,7 +6851,7 @@ function plMapSet(root,t,keep){ const m=root.querySelector(".plmap"); if(!m) ret
     const c0=cur(); if(keep&&fw._fit&&fw._fw===w&&fw._fh===h&&c0&&c0.dataset.u===OU(fw._fit)){ const cf=fw._fit, sc=256*Math.pow(2,cf.z); if(t.pts.every(p=>{ const q=mercXY(p.ll), x=(q[0]-cf.c[0])*sc+w/2, y=(q[1]-cf.c[1])*sc+h/2; return x>=40&&x<=w-40&&y>=40&&y<=h-40; })&&cf.z>=fit.z) fit=cf; } /* p_d574: 지금 지도가 더 축소돼 있으면 다시 확대 */
     fw._fit=fit; fw._fw=w; fw._fh=h; const pts=t.pts;
     const p823dr=()=>{ sv.setAttribute("viewBox","0 0 "+w+" "+h); sv.innerHTML=t.dg?p823Svg(pts,fit,w,h,(document.getElementById("sheet")||{})._p823s):ovSvg(pts,fit,w,h); fw.classList.add("ov"); };
-    if(blk) p823dr(); else setUrl(OU(fit),p823dr);
+    if(blk){ p823dr(); try{ window.P864&&P864.big(fw,t.pts,fit); }catch(_){} } else setUrl(OU(fit),p823dr);
     if(!fw._ro&&window.ResizeObserver){ let lw=w, lh=h, tm=null; fw._ro=new ResizeObserver(()=>{ clearTimeout(tm); tm=setTimeout(()=>{ if(!fw.clientWidth) return; if(Math.abs(fw.clientWidth-lw)>3||Math.abs(fw.clientHeight-lh)>3){ lw=fw.clientWidth; lh=fw.clientHeight; if(fw._t&&fw._t.overlay) plMapSet(root,fw._t); } },150); }); fw._ro.observe(fw); } }
   else { fw._fit=null; setUrl(t.url,()=>{ if(sv) sv.innerHTML=""; fw.classList.remove("ov"); }); } }
 /* ---------- 지도 독: 카드를 고를 때마다 구글 지도가 바로 따라온다 (키 없는 임베드, 보이는 동안에만 구글에서 불러온다) ---------- */
@@ -14821,14 +14821,14 @@ function summary(){
   let mp=sc.querySelector(".mo-map"); const route=sc.querySelector(".mo-route");
   if(!mp){ mp=document.createElement("details"); mp.className="mo-map"; (route||sm3).after(mp); mp.addEventListener("toggle",()=>LS("tpMapFold",mp.open?"0":"1")); }
   try{ window.P46&&P46.line&&P46.line(sc,route||sm3,di); }catch(_){}
-  if(LS("tpMapFold")==="0") mp.open=true;/*p657map*/
+  if(LS("tpMapFold")!=="1") mp.open=true;/*p864map*/
   const pts=[]; let pn=0; d.stops.forEach((s,i)=>{ if(s.off) return; if(s.kind==="transit"||s.kind==="imm") return; let L=null; try{ L=typeof rfLL==="function"?rfLL(s):null; }catch(e){} if(!L) L=s.ll; if(!L||L.length<2||!isFinite(L[0])) return; pts.push({la:+L[0],lo:+L[1],n:MO3N[s._k||(di+"-"+i)]||0,meal:s.kind==="meal",stay:s.kind==="stay",i:i}); });
   const W=361,H=128,P=22; let svg="";
   if(pts.length){ let a=Math.min(...pts.map(p=>p.la)),b=Math.max(...pts.map(p=>p.la)),c=Math.min(...pts.map(p=>p.lo)),e=Math.max(...pts.map(p=>p.lo)); const cl=Math.cos(((a+b)/2)*Math.PI/180); let sx=(e-c)*cl||1e-4, sy=(b-a)||1e-4; const PB=60, k=Math.min((W-2*P)/sx,(H-P-PB)/sy); const ox=(W-sx*k)/2, oy=PB+(H-P-PB-sy*k)/2; /* p_d823 번호가 아래 단추에 가리지 않게 */
     const xy=pts.map(p=>[ox+(p.lo-c)*cl*k, H-(oy+(p.la-a)*k)]);
     svg=`<polyline points="${xy.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")}" fill="none" stroke="#5b6338" stroke-width="2" stroke-dasharray="4 4" stroke-linecap="round"/>`+xy.map((q,j)=>`<g data-p823s="${pts[j].i}" data-x="${q[0].toFixed(1)}" data-y="${q[1].toFixed(1)}"><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="10" fill="${pts[j].meal?"#cf9872":pts[j].stay?"#a8957a":"#8e9a6b"}" stroke="#fff" stroke-width="2"/><text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">${pts[j].n||(pts[j].meal?"식":pts[j].stay?"숙":"")}</text></g>`).join(""); }
   const dg=(route&&route.dataset.dg)||String(di);
-  mp.innerHTML=`<summary>${ICM.map}<span>오늘 동선 지도</span><em><span class="o">접기</span><span class="c">펼치기</span></em></summary><div class="mo-mapb"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M-10 ${H*0.72} C ${W*0.3} ${H*0.55}, ${W*0.55} ${H*0.95}, ${W+10} ${H*0.7}" stroke="#cfdbe4" stroke-width="14" fill="none" opacity=".7"/><path d="M${W*0.18} -5 L ${W*0.24} ${H+5} M${W*0.62} -5 L ${W*0.55} ${H+5}" stroke="#fff" stroke-width="6" opacity=".8"/>${svg}</svg>${pts.length?"":`<p>지도에 표시할 장소가 아직 없어요</p>`}<button type="button" class="mo-opt" data-mo3opt>${ICM.opt.replace(/22/g,"16")}동선 최적화</button><button type="button" data-dg="${E(dg)}">지도 크게 · 하루 동선</button></div>`;
+  mp.innerHTML=`<summary>${ICM.map}<span>오늘 동선 지도</span><em><span class="o">접기</span><span class="c">펼치기</span></em></summary><div class="mo-mapb"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M-10 ${H*0.72} C ${W*0.3} ${H*0.55}, ${W*0.55} ${H*0.95}, ${W+10} ${H*0.7}" stroke="#cfdbe4" stroke-width="14" fill="none" opacity=".7"/><path d="M${W*0.18} -5 L ${W*0.24} ${H+5} M${W*0.62} -5 L ${W*0.55} ${H+5}" stroke="#fff" stroke-width="6" opacity=".8"/>${svg}</svg>${pts.length?"":`<p>지도에 표시할 장소가 아직 없어요</p>`}<button type="button" class="mo-opt" data-mo3opt>${ICM.opt.replace(/22/g,"16")}동선 최적화</button><button type="button" data-dg="${E(dg)}">지도 크게 · 하루 동선</button></div>`; try{ window.P864&&P864.day(mp,pts); }catch(_){}
 }
 
 /* p_d347 숨는 근교 이동 줄(묶음 안, 같은 도시 안 근교 이동)은 번호도 안 셈 */
@@ -19881,7 +19881,57 @@ TR.read=function(txt,G){ var NK=G.NK, T=G.T||[], H=G.H||{}, raw=TR.lines(txt), L
   var B=null; hs.forEach(function(h){ if(!h&&B&&B.n+B.m>=3) return; var r=run(seg(h)); r.sc=r.n*3+(r.m<=10?r.m*.6:-2)+r.items.filter(function(i){ return i.t; }).length*.5-(h?0:.4); if(!B||r.sc>B.sc) B=r; });
   B.T=T; return B; };
 /* 링크만 붙여넣었는지. 글이 거의 없으면 {u, title} */
-TR.link=function(txt){ var s=String(txt||"").trim(), m=/https?:\/\/[^\s<>"']+|(?:www\.|m\.)?(?:myrealtrip\.com|getyourguide\.[a-z.]+|klook\.com|viator\.com|kkday\.com|triple\.guide|zoomzoomtour\.com|myrealt\.rip)\/[^\s<>"']*/i.exec(s); if(!m) return null; var u=m[0].replace(/[).,]+$/,""); if(!/^https?:/i.test(u)) u="https://"+u; try{ u=new URL(u); }catch(_){ return null; } var rest=s.replace(m[0]," ").split("\n").map(function(x){ return x.trim(); }).filter(Boolean); if(rest.length>3||rest.join("").length>160||rest.some(function(x){ return /\d{1,2}:\d{2}/.test(x); })) return null; return {u:u,title:rest.join(" ").replace(/^\[[^\]]*(?:마이리얼트립|클룩|겟유어가이드)[^\]]*\]\s*/,"").trim()}; };</script><script id="p_d580js">
+TR.link=function(txt){ var s=String(txt||"").trim(), m=/https?:\/\/[^\s<>"']+|(?:www\.|m\.)?(?:myrealtrip\.com|getyourguide\.[a-z.]+|klook\.com|viator\.com|kkday\.com|triple\.guide|zoomzoomtour\.com|myrealt\.rip)\/[^\s<>"']*/i.exec(s); if(!m) return null; var u=m[0].replace(/[).,]+$/,""); if(!/^https?:/i.test(u)) u="https://"+u; try{ u=new URL(u); }catch(_){ return null; } var rest=s.replace(m[0]," ").split("\n").map(function(x){ return x.trim(); }).filter(Boolean); if(rest.length>3||rest.join("").length>160||rest.some(function(x){ return /\d{1,2}:\d{2}/.test(x); })) return null; return {u:u,title:rest.join(" ").replace(/^\[[^\]]*(?:마이리얼트립|클룩|겟유어가이드)[^\]]*\]\s*/,"").trim()}; };</script><style id="p864css">:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864w{position:absolute!important;left:50%;top:50%;width:1640px;height:1000px;transform-origin:0 0;pointer-events:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864w img{position:absolute!important;max-width:none!important;border:0!important;border-radius:0!important;margin:0!important;box-shadow:none!important;user-select:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864w .n{left:0;top:0;width:1640px!important;height:1000px!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864w .w{left:-2460px;top:-1500px;width:6560px!important;height:4000px!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864w.far .n{opacity:0}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864g{position:absolute!important;inset:0;width:100%!important;height:100%!important;border:0!important;pointer-events:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-mapb{height:220px!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-mapb.p864on{background:#f4f3ea!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-mapb>svg{position:absolute!important;inset:0;z-index:1}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-mapb>button{z-index:2}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864c{position:absolute!important;left:8px;top:6px;z-index:2;padding:1px 6px;border-radius:6px;background:rgba(255,255,255,.78);font-size:10px!important;line-height:1.5!important;color:#55593f!important;pointer-events:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .plfr.p864on .p823blk{display:none!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .plfr.p864on .plov{z-index:3}
+@media(min-width:900px){:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-mapb{height:280px!important}}</style><script id="p864js">/* p_d864 오늘 동선 지도 바탕에 진짜 지도(코멘트 85c82a99). 숙소 창의 도시 지도 그림(guides/stays/m/, 91곳)을 같이 씀.
+   그림이 없는 도시: 웹은 구글 지도, 구글이 막힌 화면(claude.ai)과 오프라인은 전처럼 점과 선 */
+window.P864=(function(){
+ var PATH="guides/stays/", IX=null, IM={}, PT=new WeakMap();
+ var my=function(a){ return Math.log(Math.tan(Math.PI/4+a*Math.PI/360))*180/Math.PI; }, inv=function(y){ return (Math.atan(Math.exp(y*Math.PI/180))*2-Math.PI/2)*180/Math.PI; };
+ function idx(){ return IX||(IX=fetch(PATH+"i.json").then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(j){ IX.v=j; return j; }).catch(function(){ IX=null; return null; })); }
+ function K(c){ return 512*Math.pow(2,c.m[2])/360; }
+ function xy(c,la,lo){ var k=K(c); return [(lo-c.m[1])*k+820,500-(my(la)-my(c.m[0]))*k]; }
+ var inW=function(p,m){ return p[0]>-2460+m&&p[0]<4100-m&&p[1]>-1500+m&&p[1]<2500-m; };
+ /* 장소가 모두 들어오는 도시 그림 가운데 가장 가까운 것 */
+ function pick(P){ var b=null,bd=1e9,j=IX&&IX.v; if(!j||!P.length) return null; var a=[0,0]; P.forEach(function(p){ a[0]+=p[0]/P.length; a[1]+=p[1]/P.length; });
+  Object.keys(j.c).forEach(function(i){ var c=j.c[i]; if(Math.abs(c.m[0]-a[0])>.6||Math.abs(c.m[1]-a[1])>1) return; if(!P.every(function(p){ return inW(xy(c,p[0],p[1]),20); })) return; var q=xy(c,a[0],a[1]), d=Math.hypot(q[0]-820,q[1]-500); if(d<bd){ bd=d; b={id:i,m:c.m}; } }); return b; }
+ function img(id){ if(IM[id]) return IM[id]; var o=IM[id]={}, mk=function(cl,src){ var e=new Image(); e.className=cl; e.alt=""; e.draggable=false; e.src=src; return e; };
+  o.p=(IX.v.pk?fetch(PATH+"m/"+id+".json").then(function(r){ if(!r.ok) throw 0; return r.json(); }):Promise.resolve({w:PATH+"m/"+id+"-w.webp",n:PATH+"m/"+id+".webp"})).then(function(j){ o.s=[j.w,j.n]; var w=mk("w",j.w), n=mk("n",j.n); return Promise.all([w,n].map(function(e){ return e.decode?e.decode():1; })).then(function(){ o.e=[w,n]; return o; }); });
+  o.p.catch(function(){ delete IM[id]; }); return o; }
+ /* 바탕 그림을 box에 깐다. c = 그림에서 가운데, z = 크기 */
+ function lay(box,id,c,z,own){ var w=box.querySelector(":scope>.p864w"); if(!w){ w=document.createElement("div"); w.className="p864w"; box.insertBefore(w,box.firstChild); } var o=IM[id];
+  if(w.dataset.id!==id){ w.dataset.id=id; w.textContent=""; (own?o.e:o.e.map(function(e){ return e.cloneNode(); })).forEach(function(e){ w.appendChild(e); }); }
+  w.classList.toggle("far",z<.42); w.style.transform="scale("+z+") translate("+(-c[0])+"px,"+(-c[1])+"px)"; box.classList.add("p864on");
+  if(!box.querySelector(":scope>.p864c")){ var a=document.createElement("small"); a.className="p864c"; a.textContent="© OpenStreetMap"; box.appendChild(a); } }
+ function pins(box,X,P,w,h){ var sv=box.querySelector(":scope>svg"); if(!sv) return; var pl=X.map(function(q){ return q[0].toFixed(1)+","+q[1].toFixed(1); }).join(" ");
+  sv.setAttribute("viewBox","0 0 "+w+" "+h); sv.innerHTML='<polyline points="'+pl+'" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/><polyline points="'+pl+'" fill="none" stroke="#4d5a2a" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>'+X.map(function(q,j){ var p=P[j]; return '<g data-p823s="'+p.i+'" data-x="'+q[0].toFixed(1)+'" data-y="'+q[1].toFixed(1)+'"><circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="11.5" fill="'+(p.meal?"#b5663a":p.stay?"#80694a":"#5b7030")+'" stroke="#fff" stroke-width="2.2"/><text x="'+q[0].toFixed(1)+'" y="'+(q[1]+4).toFixed(1)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">'+(p.n||(p.meal?"식":p.stay?"숙":""))+'</text></g>'; }).reverse().join(""); }
+ /* 서로 가린 번호는 조금씩 떼어 놓음 */
+ function apart(X,w,h){ for(var t=0;t<24;t++){ var mv=0; for(var i=0;i<X.length;i++) for(var j=i+1;j<X.length;j++){ var dx=X[j][0]-X[i][0], dy=X[j][1]-X[i][1], d=Math.hypot(dx,dy); if(d>=21) continue; if(d<.5){ dx=Math.cos(i*2+j); dy=Math.sin(i*2+j); d=1; } var m=(21-d)/2*.7; X[i][0]-=dx/d*m; X[i][1]-=dy/d*m; X[j][0]+=dx/d*m; X[j][1]+=dy/d*m; mv=1; } X.forEach(function(q){ q[0]=Math.max(16,Math.min(w-16,q[0])); q[1]=Math.max(16,Math.min(h-52,q[1])); }); if(!mv) break; } return X; }
+ function fit(Q,w,h){ var a=Q.map(function(q){ return q[0]; }), b=Q.map(function(q){ return q[1]; }), x0=Math.min.apply(0,a), x1=Math.max.apply(0,a), y0=Math.min.apply(0,b), y1=Math.max.apply(0,b), z=Math.min(1.15,(w-64)/Math.max(x1-x0,1),(h-96)/Math.max(y1-y0,1)); z=Math.max(z,w/6560,h/4000); return {z:z,c:[(x0+x1)/2,(y0+y1)/2+15/z]}; }
+ function draw(mp){ var o=PT.get(mp), box=mp&&mp.querySelector(".mo-mapb"); if(!o||!box||!mp.open||!o.P.length) return; var w=box.clientWidth, h=box.clientHeight; if(!w||!h) return;
+  var L=o.P.map(function(p){ return [p.la,p.lo]; });
+  var go=function(){ if(PT.get(mp)!==o||!box.isConnected) return; var c=pick(L); if(!c) return goog(o,box,w,h); var I=img(c.id), put=function(){ if(PT.get(mp)!==o||!box.isConnected) return; var Q=o.P.map(function(p){ return xy(c,p.la,p.lo); }), f=fit(Q,w,h), hw=w/2/f.z, hh=h/2/f.z, C=[Math.max(-2460+hw,Math.min(4100-hw,f.c[0])),Math.max(-1500+hh,Math.min(2500-hh,f.c[1]))]; lay(box,c.id,C,f.z,1); pins(box,apart(Q.map(function(q){ return [(q[0]-C[0])*f.z+w/2,(q[1]-C[1])*f.z+h/2]; }),w,h),o.P,w,h); };
+   if(I.e) put(); else I.p.then(put).catch(function(){}); };
+  if(IX&&IX.v) go(); else idx().then(function(){ go(); }); }
+ /* 그림이 없는 도시: 구글 지도를 바탕으로(키 없음) */
+ function goog(o,box,w,h){ if(window.__plBlocked||navigator.onLine===false||typeof ovFit!=="function"||location.protocol==="file:") return; var pts=o.P.map(function(p){ return {ll:[p.la,p.lo]}; }), f=ovFit(pts,w,h,64), sc=256*Math.pow(2,f.z), u="https://www.google.com/maps?ll="+f.cll[0].toFixed(6)+","+f.cll[1].toFixed(6)+"&z="+f.z+"&output=embed&hl=ko", fr=document.createElement("iframe");
+  fr.className="p864g"; fr.title="구글 지도"; fr.tabIndex=-1; fr.loading="lazy"; fr.referrerPolicy="no-referrer"; fr.onload=function(){ if(window.__plBlocked||!box.isConnected){ fr.remove(); return; } box.classList.add("p864on"); pins(box,pts.map(function(p){ var q=mercXY(p.ll); return [(q[0]-f.c[0])*sc+w/2,(q[1]-f.c[1])*sc+h/2]; }),o.P,w,h); }; fr.src=u; box.insertBefore(fr,box.firstChild); }
+ document.addEventListener("securitypolicyviolation",function(){ setTimeout(function(){ if(window.__plBlocked) document.querySelectorAll(".p864g").forEach(function(f){ f.parentNode.classList.remove("p864on"); f.remove(); }); },0); });
+ var tm=0; window.addEventListener("resize",function(){ clearTimeout(tm); tm=setTimeout(function(){ document.querySelectorAll(".mo-map").forEach(draw); },200); });
+ return {day:function(mp,P){ PT.set(mp,{P:P}); if(!mp.__p864){ mp.__p864=1; mp.addEventListener("toggle",function(){ if(mp.open&&!mp.querySelector(".p864w,.p864g")) draw(mp); }); } draw(mp); requestAnimationFrame(function(){ if(!mp.querySelector(".p864w,.p864g")) draw(mp); }); },
+  /* "지도 크게" 창에서 구글 지도가 막혔을 때의 바탕 */
+  big:function(fw,pts,f){ var L=pts.map(function(p){ return p.ll; }), k=fw._p864=(fw._p864||0)+1; idx().then(function(){ var c=pick(L); if(!c) return; var I=img(c.id), put=function(){ if(fw._p864!==k||!fw.isConnected) return; lay(fw,c.id,xy(c,f.cll[0],f.cll[1]),Math.pow(2,f.z-1-c.m[2])); }; if(I.e) put(); else I.p.then(put).catch(function(){}); }); }}; })();</script><script id="p_d580js">
 function p580Pre(txt){ var L=String(txt||'').replace(/\r/g,'').split('\n'), out=[];
   var NOISE=/^(?:[€$₩£]|\d[\d,.]*\s*(?:원|€|유로|krw|eur|usd)\b)|★|☆|\b(?:reviews?|ratings?)\b|후기\s*\d|리뷰\s*\d|^\d(?:\.\d)?\s*\/\s*5|^(?:포함\s*사항|불포함\s*사항|포함|불포함|includes?|excludes?|not included|what'?s included|highlights?|하이라이트|취소\s*정책|free cancellation|무료\s*취소|예약\s*하기|book now|check availability|가격|price)\s*:?$/i;
   var INFO=/^(?:약\s*)?\d+(?:\.\d+)?\s*(?:시간|분|hours?|hrs?|minutes?|mins?)(?:\s*\d+\s*분)?\s*(?:[·•\-–]\s*.*)?$|^(?:입장(?:료|권)?\s*(?:포함|불포함|별도)|admission\s+(?:ticket\s+)?(?:included|not included|free)|pass\s*by|차창\s*관람|통과|photo\s*stop|포토\s*스톱|자유\s*시간|free\s*time|guided\s*tour|가이드\s*투어|사진\s*촬영|전망\s*포인트|뷰\s*포인트|포토\s*포인트|휴게소|휴식|rest\s*stop|viewpoint)(?:[\s(:·,].*)?$/i;
