@@ -14840,7 +14840,7 @@ function bandHid(d,di,si){ try{ const s=d&&d.stops[si]; if(!s||!s.transit||!s.au
 function cards(){
   const t=T(); if(!t) return;
   let num=0; const nums={};
-  document.querySelectorAll("#main #tl li.stop.n2").forEach(li=>{ if(li.closest("#splitPane")) return; const c=li.querySelector(":scope > .card"); const mm=c&&(c.id||"").match(/^stop-(\d+)-(\d+)$/); if(mm){ const ss=t.days[+mm[1]]&&t.days[+mm[1]].stops[+mm[2]]; if(ss&&ss.off) return; if(ss&&bandHid(t.days[+mm[1]],+mm[1],+mm[2])) return; nums[mm[1]+"-"+mm[2]]=++num; } }); /* p_d303 꺼진 카드는 번호 건너뜀 */
+  document.querySelectorAll("#main #tl li.stop.n2").forEach(li=>{ if(li.closest("#splitPane")) return; const c=li.querySelector(":scope > .card"); const mm=c&&(c.id||"").match(/^stop-(\d+)-(\d+)$/); if(mm){ const ss=t.days[+mm[1]]&&t.days[+mm[1]].stops[+mm[2]]; if(ss&&ss.off) return; if(ss&&bandHid(t.days[+mm[1]],+mm[1],+mm[2])) return; if(ss&&window.P865N&&P865N(t.days[+mm[1]],+mm[2])) return; nums[mm[1]+"-"+mm[2]]=++num; } }); /* p_d303 꺼진 카드는 번호 건너뜀 */
   MO3N=nums; window.__mo3n=nums;/*p_d823*/
   document.querySelectorAll("#main #tl li.stop.n2").forEach(li=>{
     if(li.closest("#splitPane")||li.querySelector(":scope > .mo3c")) return;
@@ -19907,7 +19907,8 @@ TR.link=function(txt){ var s=String(txt||"").trim(), m=/https?:\/\/[^\s<>"']+|(?
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864n text{font-weight:600}
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864n{pointer-events:none}
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864card{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;position:static!important;transform:none!important}
-:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3to{font-weight:700;color:#4d5236}</style><script id="p864js">/* p_d864 오늘 동선 지도 바탕에 진짜 지도(코멘트 85c82a99). 숙소 창의 도시 지도 그림(guides/stays/m/, 91곳)을 같이 씀.
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3to{font-weight:700;color:#4d5236}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3nb>.mo3n:empty{display:none}</style><script id="p864js">/* p_d864 오늘 동선 지도 바탕에 진짜 지도(코멘트 85c82a99). 숙소 창의 도시 지도 그림(guides/stays/m/, 91곳)을 같이 씀.
    그림이 없는 도시: 웹은 구글 지도, 구글이 막힌 화면(claude.ai)과 오프라인은 전처럼 점과 선 */
 window.P864=(function(){
  var K0=512/360, FR=null, FP=null, TL={}, IM={}, PK={}, PT=new WeakMap();
@@ -19995,7 +19996,9 @@ window.P864N=(function(){ var A={}; return function(d,f){ return fetch(d+f+".jso
 /* 숙소 바로 뒤가 투어·렌터카로 가는 근교면 그 띠가 이동을 알려 주므로 앞 카드의 이동 줄은 없앰. 집합 장소까지의 이동을 알면 그것만 보임 */
 window.P865B=function(d,si){ try{ var st=d.stops, s=st[si], k=si+1, bd=null; if(!s||s.transit) return null; var skip=function(x){ return !x||x.off||x.kind==="band"||(x.kind==="meal"&&!String(x.rname||x.q||"").trim()); }; while(k<st.length&&skip(st[k])) k++; bd=st[k]; if(!bd||!bd.transit||!bd.autoFar) return null; for(var j=k+1;j<st.length;j++){ var y=st[j]; if(skip(y)||y.transit) continue; if(y.go!=="tour"&&y.go!=="car") return null; if(s.goG&&s.goG===y.goG) return null; return {go:y.go,tx:y.go==="tour"&&window.p670leg?window.p670leg(d,k):""}; } }catch(e){} return null; };
 /* 비어 있는 카드(저녁 등)를 건너뛴 이동이면 "숙소까지" */
-window.P865T=function(d,si,SN){ try{ var r=routePair(d,si), nx=r&&r.nx; if(!nx||nx.transit) return ""; var e=d.stops.indexOf(nx), gap=false; for(var k=si+1;k<e;k++){ var x=d.stops[k]; if(x&&!x.off&&x.kind!=="band") gap=true; } if(!gap) return ""; var n=nx.imm?"공항":nx.kind==="stay"?"숙소":SN(nx.name||""); if(!n) return ""; return '<span class="mo3to">'+String(n).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'까지</span> '; }catch(e){ return ""; } };</script><script id="p_d580js">
+window.P865T=function(d,si,SN){ try{ var r=routePair(d,si), nx=r&&r.nx; if(!nx||nx.transit) return ""; var e=d.stops.indexOf(nx), gap=false; for(var k=si+1;k<e;k++){ var x=d.stops[k]; if(x&&!x.off&&x.kind!=="band") gap=true; } if(!gap) return ""; var n=nx.imm?"공항":nx.kind==="stay"?"숙소":SN(nx.name||""); if(!n) return ""; return '<span class="mo3to">'+String(n).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'까지</span> '; }catch(e){ return ""; } };
+/* 12-27 코멘트 f42110c2 "투어 속 이동편에는 순번을 붙이지 말자": 투어로 가는 근교의 가는 길·돌아오는 길 띠 */
+window.P865N=function(d,si){ try{ var st=d.stops, s=st[si]; if(!s||!s.transit||!s.autoFar) return false; var f=function(k,t){ for(k+=t;k>=0&&k<st.length;k+=t){ var x=st[k]; if(x&&!x.off&&!x.transit&&x.kind!=="band"&&x.kind!=="meal") return x; } }, a=f(si,1), b=f(si,-1); return !!(a&&a.go==="tour"&&a.goG||b&&b.go==="tour"&&b.goG); }catch(e){ return false; } };</script><script id="p_d580js">
 function p580Pre(txt){ var L=String(txt||'').replace(/\r/g,'').split('\n'), out=[];
   var NOISE=/^(?:[€$₩£]|\d[\d,.]*\s*(?:원|€|유로|krw|eur|usd)\b)|★|☆|\b(?:reviews?|ratings?)\b|후기\s*\d|리뷰\s*\d|^\d(?:\.\d)?\s*\/\s*5|^(?:포함\s*사항|불포함\s*사항|포함|불포함|includes?|excludes?|not included|what'?s included|highlights?|하이라이트|취소\s*정책|free cancellation|무료\s*취소|예약\s*하기|book now|check availability|가격|price)\s*:?$/i;
   var INFO=/^(?:약\s*)?\d+(?:\.\d+)?\s*(?:시간|분|hours?|hrs?|minutes?|mins?)(?:\s*\d+\s*분)?\s*(?:[·•\-–]\s*.*)?$|^(?:입장(?:료|권)?\s*(?:포함|불포함|별도)|admission\s+(?:ticket\s+)?(?:included|not included|free)|pass\s*by|차창\s*관람|통과|photo\s*stop|포토\s*스톱|자유\s*시간|free\s*time|guided\s*tour|가이드\s*투어|사진\s*촬영|전망\s*포인트|뷰\s*포인트|포토\s*포인트|휴게소|휴식|rest\s*stop|viewpoint)(?:[\s(:·,].*)?$/i;
