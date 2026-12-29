@@ -5054,7 +5054,50 @@ html.p570load #moHome *,html.p570load #moHome *::before,html.p570load #moHome *:
     busy=1; Object.keys(W).forEach(x=>{ try{ if(W[x]) W[x](); }catch(_){} }); busy=0;
     if(!Object.keys(W).length){ last=0; show("저장했어요",2200); } return 0; };
 })();
-</script><script id="p_d867h">/* p_d867 여행을 만들거나 여는 동안 한 화면으로 덮기 */
+</script><script id="p_d875">/* p_d875 웹 사진을 IndexedDB에 둔다. 설명은 tools/p_d875.py */
+(function(){ var ON=null, DB=null, U={}, D=864e5, MAX=300, NONE="";
+ var h36=function(s){ var a=0x811c9dc5,b=0x1b873593,n=s.length,st=n>24000?Math.max(1,n/12000|0):1; for(var i=0;i<n;i+=st){ var c=s.charCodeAt(i); a=Math.imul(a^c,16777619); b=Math.imul(b^c,2246822519)+(b>>>13)|0; } return (a>>>0).toString(36)+(b>>>0).toString(36)+n.toString(36); };
+ function on(){ if(ON===null){ try{ ON=!!window.indexedDB&&!window.claude&&!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())&&/^https?:$/.test(location.protocol)&&!/claude/.test(location.hostname); }catch(e){ ON=false; } } return ON; }
+ function open(){ if(!DB){ DB=new Promise(function(ok,no){ var t=setTimeout(function(){ no(new Error("idb time")); },6000), r=indexedDB.open("tpPhotos",1); r.onupgradeneeded=function(){ var d=r.result; ["ph","copies","un"].forEach(function(n){ if(!d.objectStoreNames.contains(n)) d.createObjectStore(n); }); }; r.onsuccess=function(){ clearTimeout(t); var d=r.result; d.onversionchange=function(){ d.close(); DB=null; }; d.onclose=function(){ DB=null; }; ok(d); }; r.onerror=function(){ clearTimeout(t); no(r.error); }; }); DB.catch(function(){ DB=null; }); } return DB; }
+ /* 저장이 끝까지 된 뒤에만 성공으로 본다 */
+ async function tx(n,m,fn){ var d=await open(); return new Promise(function(ok,no){ var t, r; try{ t=d.transaction(n,m,m==="readwrite"?{durability:"strict"}:undefined); r=fn(t.objectStore(n)); }catch(e){ return no(e); } t.oncomplete=function(){ ok(r&&r.result); }; t.onabort=t.onerror=function(){ no(t.error||(r&&r.error)||new Error("idb")); }; }); }
+ var get=function(n,k){ return tx(n,"readonly",function(o){ return o.get(k); }); }, put=function(n,k,v){ return tx(n,"readwrite",function(o){ o.put(v,k); }); }, keys=function(n){ return tx(n,"readonly",function(o){ return o.getAllKeys(); }); }, del=function(n,k){ return tx(n,"readwrite",function(o){ o.delete(k); }); };
+ var eq=function(a,b){ if(!a||!b||a.byteLength!==b.byteLength) return false; var x=new Uint8Array(a), y=new Uint8Array(b); for(var i=0;i<x.length;i++) if(x[i]!==y[i]) return false; return true; };
+ function dec(u){ var k=u.indexOf(","), b=atob(u.slice(k+1)), a=new Uint8Array(b.length); for(var i=0;i<b.length;i++) a[i]=b.charCodeAt(i); return {b:a.buffer,t:u.slice(5,k).split(";")[0]||"image/jpeg"}; }
+ function enc(v){ return new Promise(function(ok,no){ var r=new FileReader(); r.onload=function(){ ok(r.result); }; r.onerror=no; r.readAsDataURL(new Blob([v.b],{type:v.t})); }); }
+ var url=function(id,v){ return U[id]||(U[id]=URL.createObjectURL(new Blob([v.b],{type:v.t}))+"#ph="+id); };
+ /* 그림 주소 하나를 넣고, 다시 읽어 같은지 본다 */
+ async function keep(u){ var id=h36(u), v=dec(u), o=await get("ph",id); if(o&&!eq(o.b,v.b)){ id+="x"+v.b.byteLength.toString(36)+Math.random().toString(36).slice(2,6); o=null; } if(!o){ v.at=Date.now(); await put("ph",id,v); o=await get("ph",id); if(!o||!eq(o.b,v.b)) throw new Error("verify"); } return [id,v]; }
+ /* 글 속의 큰 그림(data 주소)을 모두 사진함으로 옮기고 tpph:ID로 바꾼 글을 준다 */
+ async function take(j){ var out=[], p=0, seen={}; for(;;){ var i=j.indexOf("data:image/",p); if(i<0) break; var k=j.indexOf(";base64,",i), e=k<0||k-i>40?-1:k+8; if(e<0){ out.push(j.slice(p,i+11)); p=i+11; continue; } for(;e<j.length;e++){ var c=j.charCodeAt(e); if(!(c>96&&c<123||c>64&&c<91||c>46&&c<58||c===43||c===61)) break; }
+   var u=j.slice(i,e); out.push(j.slice(p,i)); p=e; if(u.length<3000){ out.push(u); continue; } var h=h36(u)+u.length; if(!seen[h]) seen[h]=[u,(await keep(u))[0]]; out.push(seen[h][0]===u?"tpph:"+seen[h][1]:"tpph:"+(await keep(u))[0]); } out.push(j.slice(p)); return out.join(""); }
+ var RO=/blob:[^"'\\\s#<>]*#ph=([0-9a-z]+)/g, RI=/tpph:([0-9a-z]+)/g;
+ function out(j){ return on()&&j?String(j).replace(RO,"tpph:$1"):j; }
+ var ids=function(j){ var S={}, m; RI.lastIndex=0; while((m=RI.exec(j))) S[m[1]]=1; return Object.keys(S); };
+ function none(id){ if(!NONE) NONE=URL.createObjectURL(new Blob(['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 30"><rect width="40" height="30" fill="#e9eee0"/><path d="M8 24l8-9 6 6 4-4 7 7z" fill="#c3ceb0"/><circle cx="28" cy="10" r="3" fill="#c3ceb0"/></svg>'],{type:"image/svg+xml"})); return NONE+"#ph="+id; }
+ /* 저장한 글 → 화면에서 쓰는 주소. 못 찾은 사진은 자리 그림으로 두고 번호는 지킨다 */
+ async function show(j){ var L=ids(j), M={}, bad=0; for(var i=0;i<L.length;i+=20) await Promise.all(L.slice(i,i+20).map(async function(id){ var v=null; try{ v=U[id]?1:await get("ph",id); }catch(e){} if(v) M[id]=url(id,v); else { bad++; M[id]=none(id); } })); if(bad){ try{ console.warn("p_d875 사진 없음",bad); }catch(_){} setTimeout(function(){ say("사진 "+bad+"장을 불러오지 못했어요. 앱을 다시 열어 주세요."); },2500); } return L.length?j.replace(RI,function(a,id){ return M[id]||a; }):j; }
+ function say(t){ try{ P46.toast(t); }catch(e){ try{ setStatus(t); }catch(_){} } }
+ async function move(k,nc){ var j=localStorage.getItem(k); if(!j||j.indexOf("data:image/")<0||!/data:image\/[^"\\]{2900}/.test(j)) return; var at=Date.now(), c=k+"@"+at; if(!nc){ await put("copies",c,{k:k,j:j,at:at}); var o=await get("copies",c); if(!o||o.j!==j) throw new Error("copy"); } var n=await take(j); if(n===j){ if(!nc) await del("copies",c); return; } if(j.charCodeAt(0)===123) JSON.parse(n); if(localStorage.getItem(k)!==j) return; localStorage.setItem(k,n); }
+ var pre=function(q){ var L=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k.indexOf(q)===0) L.push(k); } return L; }, shelf=function(){ return pre("tbShelf:"); };
+ /* 영수증 사진(tripRcp:번호)도 같은 곳에. 화면에서는 now()가 바로 주소를 준다 */
+ async function rcp(k,nc){ try{ await move(k,nc); await show(localStorage.getItem(k)||""); }catch(e){} }
+ function now(v){ return on()&&v?String(v).replace(RI,function(a,id){ return U[id]||none(id); }):v; }
+ async function boot(j){ if(!on()||!j) return j; var main=false; try{ main=localStorage.getItem("tripData")===j; }catch(e){} if(main){ try{ await move("tripData"); j=localStorage.getItem("tripData")||j; }catch(e){ try{ console.warn("p_d875 옮기기",e); }catch(_){} } try{ var Q=pre("tripRcp:"); for(var q=0;q<Q.length;q++) await rcp(Q[q]); }catch(e){} setTimeout(rest,4000); } return ids(j).length?show(j):j; }
+ async function rest(){ try{ var L=shelf(); for(var i=0;i<L.length;i++) try{ await move(L[i]); }catch(e){} await sweep(); }catch(e){} }
+ /* 이 브라우저의 어느 여행에도 없는 사진은 표시해 두었다가 7일 뒤, 사본은 30일 뒤 지운다 */
+ async function sweep(){ var R={}, now=Date.now(); for(var i=0;i<localStorage.length;i++) ids(out(localStorage.getItem(localStorage.key(i))||"")).forEach(function(x){ R[x]=1; }); try{ ids(out(payload())).forEach(function(x){ R[x]=1; }); }catch(e){ return; }
+   var K=await keys("ph"); for(var a=0;a<K.length;a++){ var u=await get("un",K[a]); if(R[K[a]]||U[K[a]]){ if(u) await del("un",K[a]); } else if(!u) await put("un",K[a],now); else if(now-u>7*D){ await del("ph",K[a]); await del("un",K[a]); } }
+   var C=await keys("copies"); for(var b=0;b<C.length;b++) if(now-(+String(C[b]).split("@").pop()||now)>30*D) await del("copies",C[b]); }
+ var asked=0;
+ async function save(b){ if(!on()) return ""; try{ var u=await new Promise(function(ok,no){ var r=new FileReader(); r.onload=function(){ ok(r.result); }; r.onerror=no; r.readAsDataURL(b); }), q=await keep(u); if(!asked){ asked=1; try{ navigator.storage.persist().catch(function(){}); }catch(e){} } try{ p844("photo"); }catch(e){} return url(q[0],q[1]); }catch(e){ if(e&&e.name==="QuotaExceededError"){ try{ p844("photo",e); }catch(_){} throw e; } return ""; } }
+ /* 백업 파일·내보내기: 사진을 글 안에 다시 넣는다 */
+ async function pack(j,cnt){ if(!on()) return j; j=out(j); var L=ids(j), M={}; for(var i=0;i<L.length;i++){ var v=null; try{ v=await get("ph",L[i]); }catch(e){} M[L[i]]=v?await enc(v):""; if(cnt) cnt[v?"ok":"no"]=(cnt[v?"ok":"no"]||0)+1; } return L.length?j.replace(RI,function(a,id){ return M[id]||a; }):j; }
+ /* n0 = 이 장소에 이미 있는 사진 수. 이 장소에 둘 수 있는 가장 많은 수를 준다 */
+ function max(n0){ if(!on()) return 12; var t=0; try{ (TRIP.days||[]).forEach(function(d){ (d.stops||[]).forEach(function(x){ if(x&&Array.isArray(x.thumbs)) t+=x.thumbs.filter(Boolean).length; }); }); }catch(e){} return Math.max(n0||0,MAX-t+(n0||0)); }
+ var full=function(){ var t=on()?"사진은 여행마다 "+MAX+"장까지 넣을 수 있어요":"사진은 12장까지 넣을 수 있어요"; say(t); return t; };
+ window.PB={rcp:function(k){ if(on()) rcp(k,1); },now:now,on:on,boot:boot,out:out,take:function(j){ return on()?take(j):Promise.resolve(j); },pack:pack,save:save,max:max,full:full,cap:function(){ return on()?MAX:12; },_:{get:get,put:put,keys:keys,del:del,sweep:sweep,rest:rest}};
+})();</script><script id="p_d867h">/* p_d867 여행을 만들거나 여는 동안 한 화면으로 덮기 */
 (function(){ var K="p867", P=window.P867={k:""}, D=document;
 P.on=function(t,img){ var o=D.getElementById("p867"); if(!o){ o=D.createElement("div"); o.id="p867"; o.setAttribute("role","status"); o.innerHTML='<i></i><b></b><span><u></u><u></u><u></u></span>'; D.documentElement.appendChild(o); } o.classList.remove("out"); o.querySelector("b").textContent=t; if(img) o.querySelector("i").style.backgroundImage='url("'+img+'")'; P.t=t; P.img=img||P.img||""; };
 P.off=function(){ clearTimeout(P.tm); P.k=""; var o=D.getElementById("p867"); if(!o||o.classList.contains("out")) return; o.classList.add("out"); setTimeout(function(){ if(o.classList.contains("out")) o.remove(); },240); };
@@ -5270,7 +5313,7 @@ function immTopHTML(di){ try{ const d=TRIP.days[di]; if(!d) return ""; let h="";
   d.stops.forEach((s,i)=>{ if(!s||!s.imm||s.off) return; const rows=IMM_F.filter(f=>String(s[f[0]]||"").trim()); if(!rows.length) return;
     { /*p_d368d*/ let op=true; try{ op=localStorage.getItem("tpImmOpen")!=="0"; }catch(_){} const sm=[String(s.iNo||"").split(" · ")[0],[s.iDep,s.iArr].filter(Boolean).join(" → ")].filter(x=>String(x||"").trim()).join(" · ");
     const imK=s.imm==="out"?"출국":"귀국", imSum=immSumHTML(s,d.date), imDt=immDateTxt(d.date);
-    h+=`<details class="citymove immtop immdt${imSum?" imrich":""}"${op?" open":""} aria-label="${imK} 항공편"><summary class="cm-route">${imSum||`<b>${imK} 항공편</b>${imDt?`<span class="imdate">${esc(imDt)}</span>`:""}${sm?`<span class="imsm">${esc(sm)}</span>`:""}<i class="imchev" aria-hidden="true"></i>`}</summary><dl class="cm-flt">${rows.map(f=>`<div class="f-${f[0]}"><dt>${f[1]}</dt><dd>${esc(s[f[0]])}${f[0]==="iArr"&&immNextDay(s)?`<em class="nd1">+1일</em>`:""}</dd></div>`).join("")}</dl>${(Array.isArray(s.thumbs)&&s.thumbs.filter(Boolean).length)?`<div class="imph">${s.thumbs.filter(Boolean).slice(0,12).map(u=>`<button type="button" class="imphb" data-imph aria-label="사진 크게 보기"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}<div class="cm-btns"><button type="button" data-e="stop-edit" data-d="${di}" data-s="${i}">항공편 정보 입력·수정</button></div></details>`; } });
+    h+=`<details class="citymove immtop immdt${imSum?" imrich":""}"${op?" open":""} aria-label="${imK} 항공편"><summary class="cm-route">${imSum||`<b>${imK} 항공편</b>${imDt?`<span class="imdate">${esc(imDt)}</span>`:""}${sm?`<span class="imsm">${esc(sm)}</span>`:""}<i class="imchev" aria-hidden="true"></i>`}</summary><dl class="cm-flt">${rows.map(f=>`<div class="f-${f[0]}"><dt>${f[1]}</dt><dd>${esc(s[f[0]])}${f[0]==="iArr"&&immNextDay(s)?`<em class="nd1">+1일</em>`:""}</dd></div>`).join("")}</dl>${(Array.isArray(s.thumbs)&&s.thumbs.filter(Boolean).length)?`<div class="imph">${s.thumbs.filter(Boolean).slice(0,PB.cap()).map(u=>`<button type="button" class="imphb" data-imph aria-label="사진 크게 보기"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>`:""}<div class="cm-btns"><button type="button" data-e="stop-edit" data-d="${di}" data-s="${i}">항공편 정보 입력·수정</button></div></details>`; } });
   return h; }catch(e){ return ""; } }
 /* 랜드마크 12종 + 식당 요약줄 */
 function mealPicksOK(s){ return (s&&s.kind==="meal")?(s.picks||[]).filter(p=>p&&String(p.name||"").trim()&&String(p.name).trim()!=="식당"):[]; }
@@ -5656,7 +5699,7 @@ function n2EmoOpen(k){ const o=n2Stop(k); if(!o) return; const {s}=o;
 function n2PhOpen(k){ const o=n2Stop(k); if(!o) return; const {s}=o; let bg;
   const draw=()=>{ const own=n2Own(s); bg.querySelector(".n2phl").innerHTML=own.map((u,j)=>`<span class="n2pi"><img src="${esc(u)}" alt="" draggable="false">${j===0?`<i class="n2rep">대표</i>`:""}<button type="button" data-n2rm="${j}" aria-label="사진 ${j+1} 빼기">✕</button></span>`).join("")+`<label class="n2pa">${N2I.plus}<span>앨범에서</span><input type="file" accept="image/*" multiple hidden></label>`; bg.querySelector(".n2ph h3").textContent=(s.name||"카드")+" 사진 "+own.length+"장"; };
   bg=n2Pop(`<div class="n2ph"><h3></h3><p>첫 번째 사진이 카드 대표 사진이 돼요</p></div><div class="n2phl"></div><div class="n2pst" contenteditable="true" role="textbox" aria-label="사진 붙여넣기" inputmode="none" spellcheck="false"><b>📋 여기를 길게 눌러 붙여넣기</b><span>캡처하거나 복사한 사진을 바로 넣어요 · PC는 Ctrl+V</span></div><div class="dlgbtns dgbtns"><button type="button" class="dlgb primary" data-n2x>완료</button></div>`,"사진");
-  const add=async fs=>{ fs=fs.filter(f=>f&&/^image\//.test(f.type)); if(!fs.length) return; const a=n2Own(s); for(const f of fs){ if(a.length>=12){ setStatus&&setStatus("사진은 12장까지 넣을 수 있어요"); break; } try{ a.push(await saveImage(f)); }catch(err){ setStatus&&setStatus("사진을 읽지 못했어요"); } } s.thumbs=a; delete s.thumb; draw(); changed(); };
+  const add=async fs=>{ fs=fs.filter(f=>f&&/^image\//.test(f.type)); if(!fs.length) return; const a=n2Own(s), mx=PB.max(a.length); for(const f of fs){ if(a.length>=mx){ PB.full(); break; } try{ a.push(await saveImage(f)); }catch(err){ setStatus&&setStatus("사진을 읽지 못했어요"); } } s.thumbs=a; delete s.thumb; draw(); changed(); };
   bg.addEventListener("change",e=>{ if(e.target.matches("input[type=file]")){ add([...e.target.files]); e.target.value=""; } });
   bg.addEventListener("click",e=>{ const r=e.target.closest("[data-n2rm]"); if(r){ e.preventDefault(); const a=n2Own(s); a.splice(+r.dataset.n2rm,1); s.thumbs=a; delete s.thumb; draw(); changed(); } });
   const pz=bg.querySelector(".n2pst");
@@ -6966,8 +7009,8 @@ function exStatHTML(R){ const items=EXP.items; if(!items.length) return `<div cl
   <h3 class="exh">일차별</h3><div class="exst">${dks.map(k=>bar(esc(k===""?"날짜 없음":(TRIP.days[+k]&&TRIP.days[+k].tab)||"일차"),byDay[k],dmax)).join("")}</div>
   <h3 class="exh">사람별 결제</h3><div class="exst">${people.map(p=>bar(esc(p.m),p.v,pmax,pct(p.v)+"%")).join("")}</div>
   <h3 class="exh">큰 지출 TOP ${top.length}</h3><ul class="extop5">${top.map(x=>`<li><span aria-hidden="true">${exCat(x.it.cat)[2]}</span>${esc(x.it.title||exCat(x.it.cat)[1])}<b>${exWon(x.k)}</b></li>`).join("")}</ul>`; }
-function exRcpGet(id){ try{ return localStorage.getItem("tripRcp:"+id)||""; }catch(e){ return ""; } }
-function exRcpSet(id,v){ try{ if(v) localStorage.setItem("tripRcp:"+id,v); else localStorage.removeItem("tripRcp:"+id); return true; }catch(e){ return false; } }
+function exRcpGet(id){ try{ return PB.now(localStorage.getItem("tripRcp:"+id)||""); }catch(e){ return ""; } }
+function exRcpSet(id,v){ try{ if(v){ localStorage.setItem("tripRcp:"+id,PB.out(v)); PB.rcp("tripRcp:"+id); } else localStorage.removeItem("tripRcp:"+id); return true; }catch(e){ return false; } }
 function exShrink(file,done){ const r=new FileReader(); r.onload=()=>{ const im=new Image(); im.onload=()=>{ const m=900, s=Math.min(1,m/Math.max(im.width,im.height)), c=document.createElement("canvas"); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext("2d").drawImage(im,0,0,c.width,c.height); done(c.toDataURL("image/jpeg",0.7)); }; im.onerror=()=>done(""); im.src=r.result; }; r.onerror=()=>done(""); r.readAsDataURL(file); }
 function renderExpense(){ const R=exCalc(), items=EXP.items.slice();
   const used=[...new Set(items.map(i=>i.cur).filter(c=>c!=="KRW"&&c!=="ETC"))];
@@ -6986,6 +7029,7 @@ async function exRcAI(bg,dataUrl,F,setCat,upd){ const st=bg.querySelector("#exai
   let sm=null; try{ if(typeof aiHasClaude==="function"&&aiHasClaude()) sm=await claude.use("sample"); }catch(e){}
   let ok=false; try{ ok=!!(sm&&sm.limits&&(await sm.limits()).images); }catch(e){}
   if(!ok){ show("이 화면에서는 사진 읽기를 쓸 수 없어요. 아래에 직접 적어 주세요.","off"); return; }
+  { const lm=window.PL50&&PL50.limit(); if(lm){ show((lm.k==="trip"?"이 여행의 무료 50번을 다 썼어요.":"오늘 쓸 수 있는 100번을 다 썼어요.")+" 영수증 내용은 아래에 직접 적어 주세요.","off"); return; } }
   show("AI가 영수증을 읽고 있어요…","ing");
   try{ const blob=(function(u){ var c=String(u).indexOf(","), mt=(/^data:([^;,]+)/.exec(u)||[])[1]||"image/jpeg", bs=atob(String(u).slice(c+1)), a=new Uint8Array(bs.length); for(var j=0;j<bs.length;j++) a[j]=bs.charCodeAt(j); return new Blob([a],{type:mt}); })(dataUrl); const days=TRIP.days.map((d,i)=>d.date?i+":"+d.date:"").filter(Boolean).join(", ");
     const pr="이 영수증 사진을 읽고 JSON 하나로만 답하세요. 설명 없이 JSON만.\n형식: {\"store\":가게 이름(현지어 그대로, 없으면 빈 문자열),\"amount\":최종 결제 총액 숫자(팁·세금 포함, 소수점은 점),\"currency\":\"EUR\"|\"USD\"|\"KRW\"|\"JPY\"|\"GBP\"|\"THB\"|\"TRY\"|\"ETC\",\"date\":\"YYYY-MM-DD\" 또는 빈 문자열,\"category\":\"meal\"(식당·카페·음식)|\"move\"(교통)|\"stay\"(숙소)|\"fun\"(입장권·관광)|\"shop\"(쇼핑·마트)|\"etc\"}\n영수증이 아니거나 읽을 수 없으면 {\"error\":\"이유\"}.";
@@ -6996,7 +7040,7 @@ async function exRcAI(bg,dataUrl,F,setCat,upd){ const st=bg.querySelector("#exai
     if(EXC.some(c=>c[0]===r.category)){ setCat(r.category); got.push("종류"); }
     const dt=String(r.date||""); if(/^\d{4}-\d{2}-\d{2}$/.test(dt)){ const di=TRIP.days.findIndex(d=>d.date===dt); if(di>=0){ bg._aiDay=di; got.push("일차"); } }
     const sn=String(r.store||"").trim().slice(0,40); if(sn){ bg._aiT=sn; got.push("가게 이름"); }
-    upd(); show("AI가 영수증에서 "+got.filter(x=>x!=="가게 이름").join("·")+JO834(got.filter(x=>x!=="가게 이름").join("·"),"을")+" 채웠어요"+(sn?" (가게: "+sn+")":"")+". 맞는지 확인해 주세요.","done");
+    upd(); show("AI가 영수증에서 "+got.filter(x=>x!=="가게 이름").join("·")+JO834(got.filter(x=>x!=="가게 이름").join("·"),"을")+" 채웠어요"+(sn?" (가게: "+sn+")":"")+". 맞는지 확인해 주세요."+(window.PL50&&PL50.on()?(PL50.count()," 무료 "+PL50.left()+"번 남았어요."):""),"done");
   }catch(e){ const c=e&&e.code; show(c==="not_granted"?"AI 사용을 허용하지 않아서 읽지 못했어요. 직접 적어 주세요.":c==="rate_limited"?"요청이 많아 잠시 뒤에 다시 해 주세요. 지금은 직접 적어 주세요.":"영수증을 읽지 못했어요"+(c?" ("+c+")":(e&&e.message?" ("+String(e.message).slice(0,40)+")":""))+". 아래에 직접 적어 주세요.","off"); } }
 function exMemEdit(bg,upd){ const b2=document.createElement("div"); b2.className="sheet-bg";
   const draw=()=>{ const ms=EXP.members.slice(1); b2.innerHTML=`<div class="sheet dlg exmemd" role="dialog" aria-modal="true" aria-label="일행 빼기"><h3>일행</h3><p class="dlgsub">한 번 추가한 일행은 여행 내내 남아 있어요. 같이 가지 않는 사람은 여기서 빼 주세요.</p><div class="exmeml">${ms.length?ms.map(m=>{ const used=EXP.items.some(it=>it.payer===m||(it.split||[]).includes(m)); return `<div class="exmemr"><span>${esc(m)}</span>${used?`<small>지출 기록에 있어 뺄 수 없어요</small>`:`<button type="button" data-xm="${esc(m)}">빼기</button>`}</div>`; }).join(""):`<p class="dlgsub">뺄 일행이 없어요.</p>`}</div><div class="dlgbtns dgbtns"><button type="button" class="dlgb primary" data-x2="x">닫기</button></div></div>`; };
@@ -8433,7 +8477,7 @@ function queueSave(){
   saveTimer=setTimeout(async()=>{
     const json=payload();
     if(dbDoc&&!canWriteMaster){ try{ if(userClear){ localStorage.removeItem("tripUser"); userClear=false; } else localStorage.setItem("tripUser",json); p844("trip"); }catch(e){ if(p844("trip",e)){ setStatus("저장하지 못했어요"); return; } } setStatus(saveLabel()); return; } let le=null; /* p_d844 */
-    try{ localStorage.setItem("tripData",json); }catch(e){ le=e; }
+    try{ localStorage.setItem("tripData",PB.out(json)); }catch(e){ le=e; }
     if(dbDoc){ try{
       if(lastUpd>0){ let ru=0; try{ ru=docUpd(await dbDoc.get()); }catch(e){} /* 다른 화면이 더 최근에 저장했다면 이 (옛) 화면이 덮어쓰지 않는다 */
         if(ru>lastUpd){ setStatus("저장 보류 · 다른 화면에서 더 최근에 저장했어요"); if(!saveHold){ saveHold=true; askDlg({title:"다른 화면에서 더 최근에 저장했어요",sub:"이 화면은 예전 내용이라 저장하면 다른 화면(또는 제가 복원한 내용)이 사라져요. 새로 불러온 뒤 다시 고쳐 주세요.",okLabel:"새로 불러오기",onOk:()=>{ try{ location.reload(); }catch(e){} }}); setTimeout(()=>{ saveHold=false; },20000); } return; } }
@@ -8515,6 +8559,7 @@ async function saveImage(file){
     try{ const b=await shrink(file,1800,.82); const r=await assetsApi.upload(b); setStatus("사진을 올렸어요"+note(b)); return r.url||("/_blob/"+r.id); }catch(e){}
   }
   const b=await shrink(file,1100,.7);
+  if(window.PB&&!dbDoc){ const pu=await PB.save(b); if(pu){ setStatus("사진을 이 기기에만 저장했어요"+note(b)); return pu; } } /* p_d875 */
   const url=await new Promise(res=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.readAsDataURL(b); });
   setStatus("사진을 이 기기에만 저장했어요"+note(b)+(b.size>1000000?" · 1MB가 넘어 모바일 HTML 내보내기에서 빠질 수 있어요":""));
   return url;
@@ -8597,7 +8642,7 @@ function wireImages(form,apply){
   let active=null, activePh=null;
   const phGet=k=>{ try{ const a=JSON.parse(form.elements[k].value||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
   const phSet=(k,a)=>{ form.elements[k].value=JSON.stringify(a); const l=form.querySelector(`[data-phlist="${k}"]`); if(l) l.innerHTML=phListHTML(a,k); apply(); };
-  const phAdd=async(k,files)=>{ const a=phGet(k); for(const f of files){ if(a.length>=12){ setStatus("사진은 12장까지 넣을 수 있어요"); break; } try{ a.push(await saveImage(f)); }catch(err){ setStatus("사진을 읽지 못했어요"); } } phSet(k,a); };
+  const phAdd=async(k,files)=>{ const a=phGet(k), mx=PB.max(a.length); for(const f of files){ if(a.length>=mx){ PB.full(); break; } try{ a.push(await saveImage(f)); }catch(err){ setStatus("사진을 읽지 못했어요"); } } phSet(k,a); };
   form._phAdd=phAdd; form._phGet=phGet; /*p_d394*/
   const phKey=el=>{ const f=el&&el.closest&&el.closest(".phf"); const h=f&&f.querySelector("input[type=hidden]"); return h?h.name:null; };
   const put=async(k,file)=>{ try{ const src=await saveImage(file); form.elements[k].value=src; setPrev(form,k,src); apply(); }catch(err){ setStatus("사진을 읽지 못했어요"); } };
@@ -9526,7 +9571,7 @@ function editImm(di,si,isNew){
   openSheet({ticket:1,title:(s.imm==="out"?"출국":"귀국")+((isNew||!IMM_F.some(f=>String(s[f[0]]||"").trim()))?" 항공편 입력":" 항공편 수정"),values:{...s,...(s.imm==="out"?{iArrD:immArrIso(s,di)}:{}),q:s.url||s.q||((immAirOf(s,di)||{}).q)||"",...((immAirOf(s,di)||{}).ko&&!String(s[s.imm==="out"?"iAp2":"iAp"]||"").trim()?{[s.imm==="out"?"iAp2":"iAp"]:immAirOf(s,di).ko}:{}),thumbs:JSON.stringify(Array.isArray(s.thumbs)?s.thumbs.filter(Boolean):[])}, /*p_d385*/
     fields:[{k:"mailBtn",type:"mailpaste",mode:"imm",imm:s.imm,hint:"예약 확인 메일의 글을 붙여넣으면 편명·공항·시간을 읽어서 채워 줘요."},{k:"q",air:1,label:"📍 구글 지도 링크 입력",hl:1,hint:s.imm==="in"?"출발 공항의 구글 지도 링크를 붙여넣으세요.":"도착 공항의 구글 지도 링크를 붙여넣으세요."},...IMM_F.map(f=>{ const inn=s.imm==="in", sw=inn&&(f[0]==="iAp"||f[0]==="iAp2"), ex=sw?IMM_F.find(x=>x[0]===(f[0]==="iAp"?"iAp2":"iAp"))[2]:f[2], kr=inn?f[0]==="iAp2":f[0]==="iAp"; const apx=immAirOf(s,di); const o={k:f[0],label:f[1],hint:(f[0]==="iNo"||f[0]==="iRes")?"":(((inn&&f[0]==="iAp")||(!inn&&f[0]==="iAp2"))?(apx?"예: "+apx.ko:""):"예: "+ex)}; if(f[0]==="iArrD"&&!inn){ o.label="현지 도착일"; o.type="date"; o.hint="현지에 도착하는 날짜예요. 바꾸면 일차마다 날짜가 맞춰져요."; } if(f[0]==="iMemo"){ o.type="textarea"; o.rows=3; o.hint="수하물, 기내식, 좌석, 라운지 정보를 입력해 주세요."; } if(kr) o.chips=EIN_AIR.map(a=>[a[1],a[0].split(" ")[0]]); return o; }),{k:"thumbs",label:"사진 · 캡처 붙여넣기 (항공권·예약 화면)",type:"photos"}],
     groups:[{title:"출발",keys:[["iAp",7],["iTerm",5],["iDep",6],["iBoard",6],["iChk",6],["iCnt",6]]},{title:"도착",deco:1,keys:[["iAp2",7],["iTerm2",5],["iArr",6],["iArrD",6]]},{title:"예약 정보",keys:[["iNo",5],["iRes",7]]},{title:"메모",keys:[["iMemo",12]]},{title:"사진",keys:[["thumbs",12]]}],
-    onSave:o=>{ const t={...s}; IMM_F.forEach(f=>{ const v=String(o[f[0]]==null?"":o[f[0]]).trim(); if(v) t[f[0]]=v; else delete t[f[0]]; }); { let th=[]; try{ th=JSON.parse(o.thumbs||"[]").filter(u=>typeof u==="string"&&u); }catch(e){} if(th.length) t.thumbs=th.slice(0,12); else delete t.thumbs; } /*p_d385*/
+    onSave:o=>{ const t={...s}; IMM_F.forEach(f=>{ const v=String(o[f[0]]==null?"":o[f[0]]).trim(); if(v) t[f[0]]=v; else delete t[f[0]]; }); { let th=[]; try{ th=JSON.parse(o.thumbs||"[]").filter(u=>typeof u==="string"&&u); }catch(e){} if(th.length) t.thumbs=th.slice(0,PB.cap()); else delete t.thumbs; } /*p_d385*/
       { const mq=String(o.q||"").trim(); delete t.url; delete t.q; if(mq){ if(safeMapUrl(mq)) t.url=mq; else t.q=mq; } }
       const ci=d.stops.indexOf(s); if(ci<0) return; d.stops[ci]=t; s=t; try{ if(t.imm==="out"){ if(/^\d{4}-\d{2}-\d{2}$/.test(t.iArrD||"")) immSetArr(t.iArrD,ci>=0?TRIP.days.indexOf(d):0); else immShiftDates(immNextDay(t)); } }catch(_){} changed();
       try{ const ap=String((t.imm==="out"?t.iAp2:t.iAp)||"")+" "+String(t.q||""); let hit=""; Object.keys(IMM_CAP).forEach(c=>{ const v=IMM_CAP[c]; if(!hit&&v&&((v[0]&&new RegExp("\\b"+v[0]+"\\b").test(ap))||(v[1]&&ap.toLowerCase().includes(v[1].toLowerCase())))) hit=c; });
@@ -9630,7 +9675,7 @@ function editStop(di,si,isNew){
       {k:"note3",label:"연결할 가이드 3 (선택)",type:"select",opts:noteOpts()},
       {k:"day",label:"소속 일차",type:"select",opts:dayOpts(),hint:"바꾸면 그 일차 맨 끝으로 옮겨져요."}]),
     onSave:o=>{
-      const t={...s,...o}; if(o.pAmt!==undefined||o.pCur!==undefined){ const am=parseFloat(String(o.pAmt||"").replace(/,/g,"")); const P0=prParse(s.price); t.price=am>0?prFmt(o.pCur||"EUR",am):(String(o.pAmt||"").trim()?String(o.pAmt).trim():(P0.amt?"":String(s.price||""))); if(!t.price) delete t.price; delete t.pCur; delete t.pAmt; } { const mm=llParse(o.llT); if(mm) t.ll=mm; else delete t.ll; delete t.llT; } delete t.maphotel; delete t.rname; delete t.mealType; if(t.kind==="meal"&&o.mealType&&o.mealType!==mealDet(s.name)&&String(o.name==null?"":o.name).trim()===String(s.name||"").trim()) t.name=o.mealType; { const mq=String(o.q||"").trim(); if(safeMapUrl(mq)){ t.url=mq; t.q=""; } else { t.q=withCity(mq,d.city,isNew&&!isStay); t.url=""; } if(!t.name||isPlaceholderName(t.name)){ const nm=nameFromMapUrl(t.url)||(t.url?"":String(mq||"").split(/\s*,\s*/)[0].trim()); if(nm) t.name=nm; } /* p_d363a */ } if(t.kind==="stay"){ t.stay=stayType(t); delete t.nights; delete t.scope; } else delete t.stay; { let th=[]; try{ th=JSON.parse(o.thumbs||"[]").filter(u=>typeof u==="string"&&u); }catch(e){} delete t.thumb; if(th.length) t.thumbs=th.slice(0,12); else delete t.thumbs; } delete t.day; if(o.off==="1") t.off=true; else delete t.off; if(o.must==="1") t.must=true; else delete t.must; t.rec=o.rec||"none"; t.steps=parseInt(o.steps,10)||undefined;
+      const t={...s,...o}; if(o.pAmt!==undefined||o.pCur!==undefined){ const am=parseFloat(String(o.pAmt||"").replace(/,/g,"")); const P0=prParse(s.price); t.price=am>0?prFmt(o.pCur||"EUR",am):(String(o.pAmt||"").trim()?String(o.pAmt).trim():(P0.amt?"":String(s.price||""))); if(!t.price) delete t.price; delete t.pCur; delete t.pAmt; } { const mm=llParse(o.llT); if(mm) t.ll=mm; else delete t.ll; delete t.llT; } delete t.maphotel; delete t.rname; delete t.mealType; if(t.kind==="meal"&&o.mealType&&o.mealType!==mealDet(s.name)&&String(o.name==null?"":o.name).trim()===String(s.name||"").trim()) t.name=o.mealType; { const mq=String(o.q||"").trim(); if(safeMapUrl(mq)){ t.url=mq; t.q=""; } else { t.q=withCity(mq,d.city,isNew&&!isStay); t.url=""; } if(!t.name||isPlaceholderName(t.name)){ const nm=nameFromMapUrl(t.url)||(t.url?"":String(mq||"").split(/\s*,\s*/)[0].trim()); if(nm) t.name=nm; } /* p_d363a */ } if(t.kind==="stay"){ t.stay=stayType(t); delete t.nights; delete t.scope; } else delete t.stay; { let th=[]; try{ th=JSON.parse(o.thumbs||"[]").filter(u=>typeof u==="string"&&u); }catch(e){} delete t.thumb; if(th.length) t.thumbs=th.slice(0,PB.cap()); else delete t.thumbs; } delete t.day; if(o.off==="1") t.off=true; else delete t.off; if(o.must==="1") t.must=true; else delete t.must; t.rec=o.rec||"none"; t.steps=parseInt(o.steps,10)||undefined;
       ["steps","dur","price","memo","q","q2","wiki","wp","yt","note","note2","note3","badge","photo","thumb","url","photoCredit","tagline","hours","tip","rsv"].forEach(k=>{ if(!t[k]) delete t[k]; });
       { let ms=[]; try{ ms=JSON.parse(o.mvs||"[]"); }catch(e){} if(!Array.isArray(ms)) ms=[];
         ms=ms.filter(x=>x&&((x.sum||"").trim()||(x.text||"").trim())).slice(0,6).map(x=>{ const it={mode:x.mode||"etc",sum:(x.sum||"").trim(),text:(x.text||"").trim()}; ["cost","stn","mp"].forEach(k=>{ const v=String(x[k]||"").trim(); if(v) it[k]=v; }); const wk=parseInt(x.wk,10); if(wk>0) it.wk=wk; return it; });
@@ -10859,7 +10904,7 @@ async function exportHtml(){
     try{ const r=await fetch(location.href.split("#")[0],{cache:"no-store"}); if(r.ok) src=await r.text(); }catch(e){}
     if(!src||src.indexOf("let TRIP")<0||src.indexOf('json=localStorage.getItem("tripData")')<0){ expNote("페이지 원본을 가져오지 못했어요. 잠시 뒤 다시 눌러 주세요.",false); return; }
     src=src.replace(/<meta name="guide-src"[^>]*>\s*/,"").replace(/<meta name="guide-add"[^>]*>\s*/g,"");
-    let data=JSON.stringify({v:1,TRIP,NOTES},libRep);
+    let data=await PB.pack(JSON.stringify({v:1,TRIP,NOTES},libRep));
     const ids=[...new Set((src+data).match(/\/_blob\/[0-9a-f]+/g)||[])];
     let n=0, fail=0;
     for(const id of ids){
@@ -11990,6 +12035,7 @@ function maybeStartScreen(){ try{ if(TRIP&&TRIP.start===true){ if(location.hash&
   let json=null;
   if(db){ try{ dbDoc=db.doc("tripdata/main"); const r0=await dbDoc.get(); lastUpd=docUpd(r0); json=unwrapJson(r0); if(json&&typeof json==="object"&&json.z) json=await ungzB64(json.z); }catch(e){ dbDoc=null; } }
   if(!dbDoc){ try{ json=localStorage.getItem("tripData"); }catch(e){} }
+  if(!dbDoc&&json&&window.PB){ try{ json=await PB.boot(json); }catch(e){} } /* p_d875 */
   masterJson=json;
   if(dbDoc){ /* 편집자인지 확인: 편집자가 아니면 수정은 이 기기에만 저장하고, 저장해 둔 내 수정이 있으면 그것을 보여 준다 */
     let ua=null; try{ ua=await Promise.race([claude.use("user"),new Promise(r=>setTimeout(()=>r(null),6000))]); }catch(e){}
@@ -15768,7 +15814,7 @@ async function tbSaveList(L){ const m=await tbMode(); tbLSset("tbShelfN",String(
   return tbLSset("tbShelf",JSON.stringify(L)); }
 async function tbPut(id,json,side){ const m=await tbMode();
   if(m==="db"){ let dat={json,side,updated:Date.now()}; if(json.length>90000&&typeof gzB64==="function"){ try{ dat={z:await gzB64(json),side,updated:Date.now()}; }catch(e){} } await tbDbApi.doc("tripshelf/"+id).set(dat); return true; }
-  if(!tbLSset("tbShelf:"+id,JSON.stringify({json,side}))) throw new Error("quota"); return true; }
+  if(!tbLSset("tbShelf:"+id,JSON.stringify({json:PB.out(json),side}))) throw new Error("quota"); return true; }
 async function tbGet(id){ const m=await tbMode();
   if(m==="db"){ const r=await tbDbApi.doc("tripshelf/"+id).get(); const d=r&&(typeof r.data==="function"?r.data():r.data); if(!d) return null; let json=d.json||null; if(!json&&d.z&&typeof ungzB64==="function") json=await ungzB64(d.z); return json?{json,side:d.side||{}}:null; }
   try{ return JSON.parse(tbLS("tbShelf:"+id)||"null"); }catch(e){ return null; } }
@@ -15779,7 +15825,7 @@ async function tbStash(){ if(!tbHas()) return true; const meta=tbMeta(); const j
 /* 원래 저장 자리에 바로 쓰기(queueSave와 같은 규칙) */
 async function tbWriteMain(json){ try{ clearTimeout(saveTimer); }catch(e){}
   if(dbDoc&&!canWriteMaster){ if(!tbLSset("tripUser",json)) throw new Error("quota"); return; }
-  tbLSset("tripData",json);
+  if(!tbLSset("tripData",PB.out(json))&&!dbDoc) throw new Error("quota");
   if(dbDoc){ let dat={json,updated:Date.now()}; if(json.length>90000&&typeof gzB64==="function"){ try{ dat={z:await gzB64(json),updated:Date.now()}; }catch(e){} } await dbDoc.set(dat); lastUpd=dat.updated; } }
 /* 팝업 닫힘 뒤 뒤로가기 정리(p_d227 reconcile → history.go)가 새로고침을 취소하지 않게 잠깐 기다렸다가 새로고침 */
 async function tbReload(){ await new Promise(r=>setTimeout(r,350)); try{ history.replaceState(null,"","#home"); }catch(e){} try{ P867.save(); }catch(e){} location.reload(); } /* p_d631 */ window.tbBusy=tbBusy; window.tbLSset=tbLSset; window.tbWriteMain=tbWriteMain; window.tbReload=tbReload; window.tbFail=tbFail; window.TB_SIDE=TB_SIDE; window.tbList=tbList; window.tbGet=tbGet; window.tbMeta=tbMeta; window.tbHas=tbHas; window.tbOpen=tbOpen; /* p_exptrip */ window.tbPut=tbPut; window.tbSaveList=tbSaveList; /* p_d721 */
@@ -17282,7 +17328,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
 </style>
 <script id="p_d518j">
 (function(){
-  const ok=u=>typeof u==="string"&&!!u&&!/^[ct]:/.test(u)&&!(u.startsWith("data:")&&u.length>3000);
+  const ok=u=>typeof u==="string"&&!!u&&!/^[ct]:/.test(u)&&!(u.startsWith("data:")&&u.length>3000)&&!/#ph=/.test(u);
   function stopPhoto(){ let u=""; try{ (TRIP.days||[]).some(d=>(d.stops||[]).some(s=>{ if(!s||s.kind!=="main"||!s.name) return false; let x=""; try{ x=(thumbList(s)[0])||""; }catch(e){} if(ok(x)){ u=x; return true; } return false; })); }catch(e){} return u; }
   function ctryCover(cs){ try{ cs=(cs||[]).map(c=>String(c||"").trim()).filter(Boolean); if(!cs.length) return ""; const L=libIdx().filter(x=>x&&x.cover);
     for(const c of cs){ const hit=L.find(x=>String(x.name||"")===c||(x.regs||[]).includes(c)||(x.all||[]).includes(c)||String(x.cities||"").split(/[·,\s]+/).includes(c)); if(hit) return hit.cover; }
@@ -17944,7 +17990,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
       else if(m.t==="close") close();
       else if(m.t==="backed"){ if(m.did) mark(); else close(); }
       else if(m.t==="save"&&same()&&!D.ro){ TRIP.alb2=m.s; const bank=new Set((m.bank||[]).map(x=>"#"+x)); (m.rec||[]).forEach(r=>{ const s=find(r.u); if(!s) return; touched=1; if("star" in r){ if(r.star) s.rating=r.star; else delete s.rating; } if("mood" in r){ if(r.mood.length) s.mood=r.mood; else delete s.mood; } if("tags" in r){ const L=[...(s.tags||[]).filter(x=>!bank.has(x)),...r.tags.map(x=>"#"+x)]; if(L.length) s.tags=L; else delete s.tags; } }); call(queueSave); }
-      else if(m.t==="add"&&same()&&!D.ro){ const s=find(m.u); if(!s){ say("photo",{u:m.u,urls:[],msg:"일정에서 이 장소를 찾지 못했어요. 앨범을 닫았다가 다시 열어 주세요"}); return; } const a=own(s), add=[]; let msg=""; for(const f of m.files||[]){ if(a.length>=12){ msg="한 장소에 사진은 12장까지 넣을 수 있어요"; break; } try{ const u=await saveImage(f); if(u){ a.push(u); add.push(abs(u)); } }catch(_){ msg="사진을 읽지 못했어요. 다른 사진으로 골라 주세요"; } } if(add.length&&same()){ s.thumbs=a; delete s.thumb; touched=1; call(queueSave); } say("photo",{u:m.u,urls:add,msg}); } };
+      else if(m.t==="add"&&same()&&!D.ro){ const s=find(m.u); if(!s){ say("photo",{u:m.u,urls:[],msg:"일정에서 이 장소를 찾지 못했어요. 앨범을 닫았다가 다시 열어 주세요"}); return; } const a=own(s), add=[], mx=PB.max(a.length); let msg=""; for(const f of m.files||[]){ if(a.length>=mx){ msg=PB.on()?"사진은 여행마다 "+PB.cap()+"장까지 넣을 수 있어요":"한 장소에 사진은 12장까지 넣을 수 있어요"; break; } try{ const u=await saveImage(f); if(u){ a.push(u); add.push(abs(u)); } }catch(_){ msg="사진을 읽지 못했어요. 다른 사진으로 골라 주세요"; } } if(add.length&&same()){ s.thumbs=a; delete s.thumb; touched=1; call(queueSave); } say("photo",{u:m.u,urls:add,msg}); } };
     const t6=setTimeout(()=>{ if(!got) old(); },6000); fr.addEventListener("load",()=>setTimeout(()=>{ if(!got) old(); },500));
     ov.querySelector(".p843x").addEventListener("click",close); addEventListener("message",onM); document.addEventListener("keydown",onK,true);
     document.body.appendChild(ov); document.documentElement.classList.add("alb-open"); mark(); return true; };
@@ -21523,9 +21569,9 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
  function isApp(){ try{ return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()); }catch(e){ return false; } }
  function today(){ var d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0"); }
- async function build(){ var out={app:"tripbinder",kind:"backup",v:1,at:new Date().toISOString(),cur:null,shelf:[],prefs:{}};
-   var curId=null; try{ if(window.tbHas&&tbHas()){ var m=tbMeta(); curId=m.id; var side={}; TBS.forEach(function(k){ side[k]=ls(k); }); out.cur={meta:m,json:payload(),side:side}; } }catch(e){}
-   try{ var L=window.tbList?await tbList():[]; for(var i=0;i<L.length;i++){ var x=L[i]; if(!x||!x.id||x.id===curId) continue; var g=await tbGet(x.id); if(g&&g.json) out.shelf.push({meta:x,json:g.json,side:g.side||{}}); } }catch(e){}
+ async function build(){ var PC=build.n={}; var out={app:"tripbinder",kind:"backup",v:1,at:new Date().toISOString(),cur:null,shelf:[],prefs:{}};
+   var curId=null; try{ if(window.tbHas&&tbHas()){ var m=tbMeta(); curId=m.id; var side={}; TBS.forEach(function(k){ side[k]=ls(k); }); out.cur={meta:m,json:await PB.pack(payload(),PC),side:side}; } }catch(e){}
+   try{ var L=window.tbList?await tbList():[]; for(var i=0;i<L.length;i++){ var x=L[i]; if(!x||!x.id||x.id===curId) continue; var g=await tbGet(x.id); if(g&&g.json) out.shelf.push({meta:x,json:await PB.pack(g.json,PC),side:g.side||{}}); } }catch(e){}
    PRE.forEach(function(k){ var v=ls(k); if(v!=null) out.prefs[k]=v; });
    return out; }
  function count(o){ return (o.cur?1:0)+o.shelf.length; }
@@ -21537,7 +21583,7 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  async function copy(txt){ try{ await navigator.clipboard.writeText(txt); return true; }catch(e){ var t=document.createElement("textarea"); t.value=txt; document.body.appendChild(t); t.select(); var ok=false; try{ ok=document.execCommand("copy"); }catch(_){} t.remove(); return ok; } }
  var last=null;
  function openBackup(){ if(typeof askDlg!=="function") return;
-   askDlg({title:"여행 백업하기",sub:"",okLabel:"닫기",html:'<div class="p721d"><p>지금 여행과 보관한 여행을 한 파일로 저장해요. 휴대폰을 바꾸거나 앱을 지우기 전에 백업해 주세요. 파일 안에는 일정·메모·경비 기록이 들어 있어요.</p>'+(isApp()?'':'<button type="button" class="bt pri" data-p721="file">백업 파일 저장</button>')+'<button type="button" class="bt'+(isApp()?' pri':'')+'" data-p721="copy">백업 내용 복사하기</button><p style="margin-top:8px">복사한 내용은 메모 앱이나 나에게 보내기에 붙여 넣어 두면 돼요.</p><div class="msg" role="status"></div></div>',onOk:function(){}}); }
+   askDlg({title:"여행 백업하기",sub:"",okLabel:"닫기",html:'<div class="p721d"><p>지금 여행과 보관한 여행을 한 파일로 저장해요. 휴대폰을 바꾸거나 앱을 지우기 전에 백업해 주세요. 파일 안에는 일정·사진·메모·경비 기록이 들어 있어요.</p>'+(isApp()?'':'<button type="button" class="bt pri" data-p721="file">백업 파일 저장</button>')+'<button type="button" class="bt'+(isApp()?' pri':'')+'" data-p721="copy">백업 내용 복사하기</button><p style="margin-top:8px">복사한 내용은 메모 앱이나 나에게 보내기에 붙여 넣어 두면 돼요.</p><div class="msg" role="status"></div></div>',onOk:function(){}}); }
  function openRestore(){ if(typeof askDlg!=="function") return;
    askDlg({title:"백업 불러오기",sub:"",okLabel:"닫기",html:'<div class="p721d"><p>백업한 여행을 "보관한 여행"에 넣어요. 지금 보고 있는 여행은 바뀌지 않아요.</p><button type="button" class="bt pri" data-p721="pick">백업 파일 고르기</button><input type="file" accept=".json,.txt,application/json,text/plain" hidden data-p721="in"><p style="margin-top:10px">또는 복사한 백업 내용을 붙여넣어 주세요.</p><textarea data-p721="ta" placeholder="백업 내용 붙여넣기"></textarea><button type="button" class="bt" data-p721="paste">붙여 넣은 내용 불러오기</button><div class="msg" role="status"></div></div>',onOk:function(){}}); }
  async function restore(txt){ var o; try{ o=JSON.parse(String(txt||"").trim()); }catch(e){ msg("백업 내용을 읽지 못했어요. 전체를 빠짐없이 넣었는지 확인해 주세요.",1); return; }
@@ -21546,7 +21592,7 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
    if(!items.length){ msg("백업 안에 여행이 없어요.",1); return; }
    try{ var curId=null; try{ if(window.tbHas&&tbHas()) curId=tbMeta().id; }catch(_){}
      var L=await tbList(); var n=0;
-     for(var i=0;i<items.length;i++){ var x=items[i]; if(x.meta.id===curId) continue; await tbPut(x.meta.id,x.json,x.side||{}); L=L.filter(function(y){ return y.id!==x.meta.id; }); L.push(x.meta); n++; }
+     for(var i=0;i<items.length;i++){ var x=items[i]; if(x.meta.id===curId) continue; await tbPut(x.meta.id,await PB.take(x.json),x.side||{}); L=L.filter(function(y){ return y.id!==x.meta.id; }); L.push(x.meta); n++; }
      await tbSaveList(L);
      Object.keys(o.prefs||{}).forEach(function(k){ if(ls(k)==null&&PRE.indexOf(k)>=0){ try{ localStorage.setItem(k,o.prefs[k]); }catch(_){} } });
      var skipped=items.length-n;
@@ -21558,8 +21604,8 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
    if(k==="row-b"){ e.preventDefault(); e.stopPropagation(); openBackup(); return; }
    if(k==="row-r"){ e.preventDefault(); e.stopPropagation(); openRestore(); return; }
    if(k==="file"||k==="copy"){ e.preventDefault(); msg("백업을 만드는 중이에요…"); var o=await build(); if(!count(o)){ msg("백업할 여행이 아직 없어요.",1); return; } var txt=JSON.stringify(o); last=txt;
-     if(k==="copy"){ var ok=await copy(txt); msg(ok?"여행 "+count(o)+"개를 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요.":"복사하지 못했어요. 다시 눌러 주세요.",!ok); return; }
-     var r=await saveFile(txt,"triplanet-backup-"+today()+".json"); msg(r==="saved"?"여행 "+count(o)+"개를 파일로 저장했어요.":r==="cancel"?"저장을 취소했어요.":"이 화면에서는 파일 저장이 안 돼요. 백업 내용 복사하기를 써 주세요.",r!=="saved"); return; }
+     if(k==="copy"){ if(txt.length>3e6){ msg("사진이 많아서 복사할 수 없어요. 위의 백업 파일 저장을 눌러 주세요.",1); return; } var ok=await copy(txt); msg(ok?"여행 "+count(o)+"개를 복사했어요. 메모 앱 등에 붙여 넣어 보관하세요.":"복사하지 못했어요. 다시 눌러 주세요.",!ok); return; }
+     var r=await saveFile(txt,"triplanet-backup-"+today()+".json"); msg(r==="saved"?"여행 "+count(o)+"개"+(build.n.ok?"와 사진 "+build.n.ok+"장을":"를")+" 파일로 저장했어요."+(build.n.no?" 사진 "+build.n.no+"장은 찾지 못해 넣지 못했어요.":""):r==="cancel"?"저장을 취소했어요.":"이 화면에서는 파일 저장이 안 돼요. 백업 내용 복사하기를 써 주세요.",r!=="saved"); return; }
    if(k==="pick"){ var inp=b.parentNode.querySelector('[data-p721="in"]'); if(inp) inp.click(); return; }
    if(k==="paste"){ var ta=b.parentNode.querySelector('[data-p721="ta"]'); restore(ta?ta.value:""); return; }
  },true);
@@ -23932,7 +23978,7 @@ H8.html=function(old){ var m=(new Date().getMonth()+3)%12+1; H8.mon=m; var t=doc
     '<div class="h8-in"><button type="button" class="nt-hi" data-nth="say"><span>플래니와 대화로 여행 만들기</span><i class="go">'+NT.ic("up")+'</i></button></div>'+
     '<div class="nt-hc"><button type="button" data-nth="paste">짜 둔 일정 붙여넣기</button><button type="button" data-nth="gen">궁금한 것 물어보기</button></div>'+(hr?hr.outerHTML:"")+'<div data-p811></div>'+
     '<div class="h8-h" role="heading" aria-level="3">몇 월에 떠나세요?</div><div class="h8-row h8-m">'+[0,1,2,3,4,5,6,7,8,9,10,11].map(function(i){ var k=(new Date().getMonth()+i)%12+1; return '<button type="button" data-h8="mon" data-m="'+k+'" aria-pressed="'+(k===m)+'">'+k+'월</button>'; }).join("")+'</div><div class="h8-row h8-c">'+H8.cards(m)+'</div>'+
-    '<div class="h8-h" role="heading" aria-level="3">트립플래닛의 특별한 기능</div><div class="h8-t"><button type="button" class="h8-al" data-h8="al"><b>자동으로 완성되는<br>여행 앨범<small>사진만 넣으면<br>문구와 배치까지<br>채워 드려요</small></b><span class="sm">샘플 앨범 보기</span><i style="'+H8.ex(0,200,112)+'"></i><i style="'+H8.ex(200,200,112)+'"></i></button><button type="button" class="h8-au" data-h8="au" style="background:url(guides/audio/sagrada/img/cl1_exterior.jpg) 50% 0/cover"><b>오디오 가이드<small>사그라다 파밀리아부터 들어 보세요</small></b><span class="pb"><u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></u>들어 보기</span></button>'+
+    '<div class="h8-h" role="heading" aria-level="3">트립플래닛의 특별한 기능</div><div class="h8-t"><button type="button" class="h8-al" data-h8="al"><b>자동으로 완성되는<br>여행 앨범<small>'+(window.PB&&PB.on()?'문구와 배치까지<br>채워 드려요.<br>앨범에 없는 사진도<br>300장까지 담아요':'사진만 넣으면<br>문구와 배치까지<br>채워 드려요')+'</small></b><style>@media(max-width:599px){.h8-al{height:250px!important}}</style><span class="sm">샘플 앨범 보기</span><i style="'+H8.ex(0,200,112)+'"></i><i style="'+H8.ex(200,200,112)+'"></i></button><button type="button" class="h8-au" data-h8="au" style="background:url(guides/audio/sagrada/img/cl1_exterior.jpg) 50% 0/cover"><b>오디오 가이드<small>사그라다 파밀리아부터 들어 보세요</small></b><span class="pb"><u><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg></u>들어 보기</span></button>'+
     '<button type="button" class="h8-sf" data-h8="live"><b>여행 중 모드<small>다음에 갈 곳을 바로 알려 드려요</small></b><span class="h8-ms1">다음<u>포로 로마노</u></span><span class="h8-ms2">길찾기<u>도보 11분</u></span></button>'+
     '<button type="button" class="h8-sf" data-h8="log"><b>여행 기록<small>스티커 하나만 남겨도 돼요</small></b><span class="h8-sk">'+["행복","감동","뿌듯"].map(H8.stk).join("")+'</span>'+'</button></div>'+
     (N.length?'<div class="h8-h" role="heading" aria-level="3">나라별 추천 일정</div><div class="h8-row h8-n">'+N.map(function(x){ return '<button type="button" data-hm="new" data-ctry="'+e(x.id)+'"><img src="'+e(x.cover)+'" alt="" loading="lazy" draggable="false"><b>'+e(x.name)+'</b><small>일정 '+x.n+'개</small></button>'; }).join("")+'</div>':"")+'</section>'; };
@@ -25497,6 +25543,7 @@ function chLimit(){ if(!chLimOn()) return null; if(!CH.gen&&chCntGet(chKey()+"|n
 function chCount(){ if(!chLimOn()) return; chCntSet(chKey()+"|n",chCntGet(chKey()+"|n")+1); var dk="p755day|"+chToday(); chCntSet(dk,chCntGet(dk)+1); }
 /* p_lim50: 새 여행 대화에서 쓴 횟수를 만든 여행으로 옮겨 셈 */
 (function(){ var f=NT.done; NT.done=function(S,src){ var k="p755|new|n", n=src==="trip"?0:chCntGet(k), r=f.apply(this,arguments), z; if(n){ z=chKey()+"|n"; if(z!==k){ chCntSet(k,0); chCntSet(z,chCntGet(z)+n); } } return r; }; })();
+window.PL50={on:chLimOn,limit:chLimit,count:function(){ chCount(); },left:function(){ return Math.max(0,CH_LIM.trip-chCntGet(chKey()+"|n")); }};
 /*p873>*/
 (function(){ var sv=chSave, sd=chSend, fq=chFQ, rn=chRun, ck=NT.click, mu=chModeUI;
  var lastU=function(L){ for(var i=(L||[]).length-1;i>=0;i--) if(L[i]&&L[i].r==="u") return i; return -1; };

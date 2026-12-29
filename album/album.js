@@ -422,7 +422,7 @@ const cvs_=(w,h)=>{const c=document.createElement("canvas");c.width=w;c.height=h
   for(let i=0;i<32400;i++){const v=255*(g[i]-lo)/Math.max(1,hi-lo);e[i*4]=e[i*4+1]=e[i*4+2]=0;e[i*4+3]=Math.max(0,Math.min(255,(235-v)*1.25))}x.putImageData(q,0,0);const u=c.toDataURL(),st=document.createElement("style");st.textContent=`.k-s_${id}{-webkit-mask-image:url(${u});mask-image:url(${u})}`;document.head.append(st)};
 /* 사진 주소를 캔버스에서도 쓸 수 있는 주소로 바꾼다. 안 되면 원래 주소를 그대로 보여 주고 색은 재지 않는다 */
 const RAW={},ELM=new Map,
- idOf=(u,lib)=>(lib?"r_":"u")+h36(u),
+ idOf=(u,lib)=>{const p=/#ph=(\w+)$/.exec(u);return p?"u"+p[1]:(lib?"r_":"u")+h36(u)},
  imgOf=u=>new Promise((ok,no)=>{const m=new Image;m.onload=()=>ok(m);m.onerror=no;m.src=u}),
  BLB={},
  /* 줄인 그림. 브라우저가 화면을 멈추지 않고 뒤에서 풀게 한다 */
