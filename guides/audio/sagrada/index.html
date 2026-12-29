@@ -773,6 +773,7 @@ function open(s,auto){if(n&&n!==s){pause()}clearTimeout(P.adv);n=s;const st=stop
 function close(){const s=n;pause();clearTimeout(P.adv);$('#gs').classList.remove('on');$('#gsIn').innerHTML='';document.body.style.overflow='';n=0;cardBar(s);
   const el=document.getElementById('s'+s);if(el)el.scrollIntoView({block:'start'})}
 
+window.sgOpen=open; /* 앱의 재생 막대에서 이어 듣기 */
 /* card launcher */
 function cardBar(s){const c=document.getElementById('s'+s);if(!c)return;const t=ST.pos[s]||0,d=AUD[s].d,i=c.querySelector('.at .bar i'),x=c.querySelector('.at .ctx');
   if(i)i.style.width=Math.min(100,t/d*100)+'%';if(x)x.textContent=t>1?`이어 듣기 ${fmt(t)} / ${fmt(d)}`:fmt(d)}
@@ -836,9 +837,10 @@ const show=t=>{btns.forEach(b=>{const on=b.dataset.t===t;b.setAttribute('aria-se
 btns.forEach(b=>b.addEventListener('click',()=>{show(b.dataset.t);if(location.hash!=='#'+b.dataset.t)history.replaceState(null,'','#'+b.dataset.t)}));
 document.querySelector('.tabbar').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const i=btns.indexOf(document.activeElement);const b=btns[(i+1)%2];b.focus();b.click()}});
 let first='before';
-const h=location.hash.slice(1);
+const h0=location.hash.slice(1),lm=/^listen-([1-7])-([01])$/.exec(h0),h=lm?'onsite':h0;
 if(h==='before'||h==='onsite')first=h;else{try{first=localStorage.getItem('sgf-tab')||'before'}catch(e){}}
 show(first==='onsite'?'onsite':'before');
+if(lm){history.replaceState(null,'','#onsite');document.getElementById('resumePill')?.remove();window.sgOpen?.(+lm[1],lm[2]==='1')}
 addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t==='before'||t==='onsite')show(t)});
 }
 </script>
