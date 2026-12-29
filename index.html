@@ -21748,7 +21748,7 @@ if(typeof smLeg==="function"&&!smLeg.p868){ var o=smLeg, f=function(a,b){ var r=
  /* ② 길찾기 → 구글 지도 바로 (window capture: 기존 document capture 핸들러보다 먼저) */
  window.addEventListener("click",function(e){ var b=e.target.closest&&e.target.closest("[data-mo3dir]"); if(!b) return;
    var h=S(b.dataset.href); if(!/^https:\/\//.test(h)) return;
-   e.preventDefault(); e.stopImmediatePropagation(); window.open(h,"_blank","noopener"); },true);
+   e.preventDefault(); e.stopImmediatePropagation(); if(window.P872&&P872(h)) return; window.open(h,"_blank","noopener"); },true);
  /* ③ 시간 글자 → 팝업 */
  window.addEventListener("click",function(e){ var l=e.target.closest&&e.target.closest(".mo3leg:not(.mo3imleg) > .l, .mo3imleg:not(.mo3car):not(.mo3tour) > .l"); if(!l) return;
    var I=legInfo(l); if(!I||typeof mtOpen!=="function") return; e.preventDefault(); e.stopImmediatePropagation(); window.__p738leg=I; mtOpen(I.di,I.si,I.href); },true);
@@ -26897,6 +26897,20 @@ window.p830find=function(city,q){ return index().then(function(){ var c=cityOf(c
 #moHome .p753fab:has(.nt-fc),.p753fab:has(.nt-fc){overflow:visible!important}.p753fab .nt-fc{border-radius:50%}
 .p753fab::after{position:absolute;top:-5px;right:-5px;margin:0;background:#557a2c;color:#fff;box-shadow:0 0 0 2px #fff}
 </style>
+<style id="p872css">.p872 .mo-mt{max-height:86vh;overflow:auto}.p872 .w{border:1px solid #e3dfcc;border-radius:14px;padding:12px 14px;margin:10px 0 0;background:#fff;text-align:left}.p872 .w b{display:block;font-size:15px;color:#33361f}.p872 .w p{margin:4px 0 0!important;font-size:13px;line-height:1.55;color:#55583f;text-align:left}.p872 .w a{display:inline-block;margin:8px 8px 0 0;padding:7px 12px;border-radius:999px;background:#eef0e3;color:#4d5530;font-size:13px;font-weight:700;text-decoration:none}.p872 .n{display:block;margin:10px 2px;font-size:12px;line-height:1.5;color:#6d705f;text-align:left}</style><script id="p872js">(function(){
+ var W=[{re:/preikestolen|pulpit rock/i,ll:[58.9864,6.1906],city:"스타방에르",name:"프레이케스톨렌",
+  ways:[{t:"직행버스 약 50분",d:"스타방에르 버스 터미널에서 등산로 입구까지 바로 가요. 2026년에는 3월부터 11월 1일까지 다녔고, 봄과 가을에는 편수가 적어요. 버스에서는 표를 팔지 않으니 미리 예매하세요.",l:[["Pulpit Rock Tours 예매","https://www.pulpitrock.no/"]]},
+   {t:"직행버스가 없는 겨울",d:"100번 버스로 예르펠란(Jørpeland)까지 간 다음 택시로 갈아타요. 눈과 얼음이 있어서 가이드와 함께 가는 하이킹을 추천해요."}],
+  n:"회사가 다르면 표를 함께 쓸 수 없으니 왕복은 같은 회사로 예매하세요. 떠나기 전에 시간표를 다시 확인해 주세요."}];
+ function part(h,k){ try{ return new URL(h).searchParams.get(k)||""; }catch(e){ return ""; } }
+ function at(w,q){ if(w.re.test(q)) return true; var m=/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/.exec(q); return !!m&&Math.abs(m[1]-w.ll[0])<.02&&Math.abs(m[2]-w.ll[1])<.04; }
+ window.P872=function(h){ try{ h=String(h||""); if(h.indexOf("google.com/maps/dir")<0) return false; var o=part(h,"origin"), d=part(h,"destination"), w=null, back=false;
+   W.forEach(function(x){ if(w||!TRIP.days.some(function(y){ return String(y&&y.city||"").indexOf(x.city)>=0; })) return; var a=at(x,o), b=at(x,d); if(a!==b){ w=x; back=a; } }); if(!w) return false;
+   var g=document.createElement("div"); g.className="mo-mtbg p872"; var car=h.replace(/&travelmode=[a-z]+/,"")+"&travelmode=driving", E=function(t){ return String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); };
+   g.innerHTML='<div class="mo-mt" role="dialog" aria-modal="true" aria-label="가는 법"><h3>'+(back?w.name+"에서 돌아오는 법":w.name+" 가는 법")+'</h3><p>구글 지도에는 대중교통 길이 나오지 않는 곳이에요</p>'+w.ways.map(function(y){ return '<div class="w"><b>'+E(y.t)+'</b><p>'+E(y.d)+'</p>'+(y.l||[]).map(function(l){ return '<a href="'+E(l[1])+'" target="_blank" rel="noopener">'+E(l[0])+'</a>'; }).join("")+'</div>'; }).join("")+'<div class="w"><b>차로 가는 길</b><a href="'+E(car)+'" target="_blank" rel="noopener">구글 지도에서 보기</a></div><small class="n">'+E(w.n)+'</small><div class="mo-mtb"><button type="button" data-x>닫기</button></div></div>';
+   g.addEventListener("click",function(e){ if(e.target===g||e.target.closest("[data-x]")) g.remove(); }); document.body.appendChild(g); return true; }catch(e){ return false; } };
+ window.addEventListener("click",function(e){ var a=e.target.closest&&e.target.closest('a[href*="google.com/maps/dir"]'); if(!a||a.closest(".mo-mtbg")||a.style.display==="none") return; if(P872(a.href)){ e.preventDefault(); e.stopImmediatePropagation(); } },true);
+})();</script>
 <script id="p871js">(function(){
  var real=window.open;
  window.open=function(u,t,f){ if(t==="_blank"&&/noopener/.test(String(f||""))&&/^https?:\/\//.test(String(u||""))){ var a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; a.style.display="none"; document.body.appendChild(a); a.click(); a.remove(); return null; } return real.apply(window,arguments); };
