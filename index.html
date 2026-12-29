@@ -18516,7 +18516,7 @@ i.tfb.plgw img.plgb{width:100%;height:100%;margin:0;border-radius:inherit;box-sh
     const st=(r.steps||[]).filter(x=>x.min>0||x.k==="t").map(x=>x.k==="t"?`<li class="t">${esc(VN[x.v]||"대중교통")}${x.line?" "+esc(x.line):""}${x.stops?` · ${x.stops}정거장`:""} · ${x.min}분</li>`:`<li>걸어서 ${x.min}분</li>`).join("");
     box.innerHTML=`<b>구글 지도 기준 ${walk?"걸어서 ":""}약 ${r.min}분${km}</b>${st&&!walk?`<ol>${st}</ol>`:""}<small>출발 시각에 따라 달라질 수 있어요</small>`; }
   /* p_d539 (12-12 현민 님): 주요 도시는 공개 대중교통 자료(GTFS)로 미리 계산한 시간을 먼저 씀 → 없을 때만 구글 */
-  const TCITY={"바르셀로나":"bcn","로마":"rom","마드리드":"mad","프라하":"prg","비엔나":"vie","빈":"vie"}, tmem={};
+  const TCITY={"밀라노":"mil","바르셀로나":"bcn","로마":"rom","마드리드":"mad","프라하":"prg","비엔나":"vie","빈":"vie"}, tmem={};
   async function gtfs(pr){ try{ const [di]=last.k.split("-").map(Number); const d=TRIP.days[di]||{}; const c=String(d.city||(typeof dayCity==="function"?dayCity(di):"")||"").trim(); const f=TCITY[c]; if(!f) return null;
       if(!tmem[f]) tmem[f]=fetch("lib/transit/"+f+".json").then(r=>r.ok?r.json():null).catch(()=>null); const T=await tmem[f]; if(!T||!T.p) return null;
       const k=pr.a.map(v=>(+v).toFixed(4)).join(",")+"|"+pr.b.map(v=>(+v).toFixed(4)).join(","); const v=T.p[k]; return v?{T,v}:null; }catch(_){ return null; } }
@@ -21643,8 +21643,8 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  async function need(){ try{ if(typeof TRIP==="undefined"||!TRIP||!TRIP.days) return; var I=await idx(); var fs={};
    TRIP.days.forEach(function(d){ var c=String((d&&d.city)||"").trim(); if(c&&I[c]) fs[I[c]]=1; });
    Object.keys(fs).forEach(function(f){ if(F[f]) return; F[f]=P864N("lib/legs/",f).then(function(o){ if(o&&o.p){ Object.assign(L,o.p); redraw(); } }).catch(function(){}); }); }catch(e){} }
-  var G={}, GF={}, TC={"바르셀로나":"bcn","로마":"rom","마드리드":"mad","프라하":"prg","비엔나":"vie","빈":"vie"};
- function needG(){ try{ (TRIP.days||[]).forEach(function(d){ var f=TC[String((d&&d.city)||"").trim()]; if(!f||GF[f]) return; GF[f]=fetch("lib/transit/"+f+".json").then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(o&&o.p){ Object.assign(G,o.p); redraw(); } }).catch(function(){}); }); }catch(e){} }
+  var GL=[]; window.p874s=function(a,b){ var q=k(a)+"|"+k(b), o=GL.filter(function(x){ return x.p[q]; })[0]; return o&&o.src||""; }; var G={}, GF={}, TC={"밀라노":"mil","바르셀로나":"bcn","로마":"rom","마드리드":"mad","프라하":"prg","비엔나":"vie","빈":"vie"};
+ function needG(){ try{ (TRIP.days||[]).forEach(function(d){ var f=TC[String((d&&d.city)||"").trim()]; if(!f||GF[f]) return; GF[f]=fetch("lib/transit/"+f+".json").then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(o&&o.p){ Object.assign(G,o.p); GL.push(o); redraw(); } }).catch(function(){}); }); }catch(e){} }
  if(typeof smLeg==="function"&&!smLeg.p730){ var o=smLeg; var f=function(a,b){ var r=o.apply(this,arguments); try{ if(!a||!b||!r||r.mode==="walk") return r; var key=k(a)+"|"+k(b);
      var g=G[key]; if(g&&g[0]>0){ var v0=L[key], hk0=(typeof hav==="function")?hav(a,b):0, ex={}; if(v0&&!(hk0>0&&v0[2]/1000>Math.max(1.2,hk0*3))){ ex.road=v0[2]/1000; ex.car=v0[1]; } /* 12-18: 시간표 값에도 미리 계산한 도로 거리·자동차 시간을 함께 */ return Object.assign({},r,{mode:"metro",min:Math.round(g[0]),p730:"gtfs"},ex); }
      var v=L[key]; if(!v) return r; var hk=(typeof hav==="function")?hav(a,b):0; if(hk>0&&v[2]/1000>Math.max(1.2,hk*3)) return r;
@@ -21660,14 +21660,19 @@ html:not(.mo-home) body{background:var(--kfefdfa,#fefdfa)!important}
  function wk(a,b){ return hv(a,b)*1.3/4.5*60; }
  function redraw(){ clearTimeout(tm); tm=setTimeout(function(){ try{ if(typeof refresh==="function") refresh(); }catch(e){} },150); }
  function need(){ try{ if(typeof TRIP==="undefined"||!TRIP||!TRIP.days) return; TRIP.days.forEach(function(d){ var f=TC[String((d&&d.city)||"").trim()]; if(!f||HF[f]) return;
-   HF[f]=P864N("lib/transit/hub-",f).then(function(o){ if(o&&o.h&&o.m){ HB[f]=o; redraw(); } }).catch(function(){}); }); }catch(e){} }
+   HF[f]=P864N("lib/transit/hub-",f).then(function(o){ if(o&&o.h&&o.m){ HB[f]=o; redraw(); } }).catch(function(){}); if(f==="mil") fetch("lib/transit/hc-"+f+".json").then(function(r){ return r.ok?r.json():null; }).then(function(o){ if(!o||!o.t) return; o.x={}; o.c.forEach(function(p,i){ o.x[k4(p)]=i; }); HC[f]=o; redraw(); }).catch(function(){}); }); }catch(e){} }
+ /* p_d874 역→장소 시간표: 한쪽이 표에 있는 장소면 다른 쪽(숙소)에서 가까운 역까지 걷기 + 표 값 */
+ var HC={}; function k4(p){ return (+p[0]).toFixed(4)+","+(+p[1]).toFixed(4); }
+ function hc(a,b){ var R=null; Object.keys(HC).forEach(function(f){ var o=HB[f], t=HC[f]; if(!o) return; [[a,b],[b,a]].forEach(function(p){ if(R&&R.f===f&&p[0]===b) return; var j=t.x[k4(p[1])]; if(j==null) return;
+   near(o,p[0]).forEach(function(x){ if(x[1]>1.2) return; var q=t.t[x[0]*t.c.length+j]; if(!q) return; var v=x[1]*1.3/4.5*60+q; if(!R||v<R.v) R={v:v,f:f,src:t.src}; }); }); }); return R; }
+ window.p874=function(a,b){ a=[+a[0],+a[1]]; b=[+b[0],+b[1]]; var c=hc(a,b); if(c) return c.src; var e=est(a,b); return e&&HB[e.f].src||""; };
  function near(o,p){ var L=[]; for(var i=0;i<o.h.length;i++){ var d=hv(p,o.h[i]); if(L.length<3||d<L[2][1]){ L.push([i,d]); L.sort(function(x,y){ return x[1]-y[1]; }); if(L.length>3) L.pop(); } } return L; }
  var W={bcn:1,mad:0.6,prg:0.6,rom:0.5,vie:0.5}; /* 시작값 */
  function est(a,b){ var best=null, bf=null; Object.keys(HB).forEach(function(f){ var o=HB[f], n=o.h.length, A=near(o,a), B=near(o,b); if(!A.length||!B.length||A[0][1]>1.2||B[0][1]>1.2) return;
    var v=wk(a,b); A.forEach(function(x){ B.forEach(function(y){ if(x[0]===y[0]) return; var t=x[1]*1.3/4.5*60+o.m[x[0]*n+y[0]]+y[1]*1.3/4.5*60; if(t<v) v=t; }); });
    if(best===null||v<best){ best=v; bf=f; } }); return best===null?null:{v:best,f:bf}; }
  if(typeof smLeg==="function"&&!smLeg.p732){ var o=smLeg; var f=function(a,b){ var r=o.apply(this,arguments); try{ if(!a||!b||!r||r.mode==="walk"||r.far||r.p730==="gtfs") return r;
-     var pa=[+a[0],+a[1]], pb=[+b[0],+b[1]]; if(isNaN(pa[0])||isNaN(pb[0])) return r; var h=est(pa,pb); if(h===null) return r;
+     var pa=[+a[0],+a[1]], pb=[+b[0],+b[1]]; if(isNaN(pa[0])||isNaN(pb[0])) return r; var h=est(pa,pb), c4=hc(pa,pb); if(c4&&c4.v<wk(pa,pb)) return Object.assign({},r,{mode:"metro",min:Math.max(1,Math.round(h?Math.min(h.v,c4.v):c4.v)),p732:"hub",p874:1}); if(h===null) return r;
      var base=13+hv(pa,pb)*1.3/16*60, w=(W[h.f]!=null?W[h.f]:0.5); return Object.assign({},r,{mode:"metro",min:Math.max(1,Math.round(w*h.v+(1-w)*base)),p732:"hub"}); /* 12-18 명세 2: 도시별 섞는 비율 w */ }catch(e){ return r; } }; f.p732=1; f.p730=o.p730; window.smLeg=f; }
  window.p732hub=function(a,b){ var e=est(a,b); return e?e.v:null; };
  setTimeout(need,700); setInterval(need,5000);
@@ -21802,7 +21807,7 @@ if(typeof smLeg==="function"&&!smLeg.p868){ var o=smLeg, f=function(a,b){ var r=
    var D,Tff,cE=false; if(r.car!=null&&rk!=null){ D=rk; Tff=r.car; } else if(r.car!=null){ Tff=r.car; D=carD(h); } else { D=carD(h); Tff=D/v0(h)*60; cE=true; }
    var cr=Math.max(3,Math.round(Tff*cong(cg,D,Tff,tm))), call=(s.imm||s.transit||s.arr||s.dep)?2:4;
    out.push({m:"taxi",t:"택시",min:cr,km:km,est:cE,add:"+호출 "+call+"분"});
-   out.wy=wy; out.rec=(r.mode==="walk")?"walk":"metro"; /* 12-17 0d9da1f7 추천 이동 방법 */
+   try{ out.src=r.p730==="gtfs"?p874s(A,B):r.p732==="hub"?p874(A,B):""; }catch(_){} out.wy=wy; out.rec=(r.mode==="walk")?"walk":"metro"; /* 12-17 0d9da1f7 추천 이동 방법 */
    return out; }catch(x){ return null; } } window.p738opts=opts;
  new MutationObserver(function(ms){ ms.forEach(function(m){ m.addedNodes.forEach(function(n){ if(!(n instanceof HTMLElement)) return;
    var f=n.matches&&n.matches("form.mo-dr")?n:(n.querySelector&&n.querySelector("form.mo-dr")); if(!f||f.dataset.p738) return; f.dataset.p738="1";
@@ -21812,6 +21817,7 @@ if(typeof smLeg==="function"&&!smLeg.p868){ var o=smLeg, f=function(a,b){ var r=
      var hh0=f.querySelector(".mo-drh"); (hh0||f.querySelector(".mo-drl2")).parentNode.insertBefore(nb,hh0||f.querySelector(".mo-drl2")); return; }
    var box=document.createElement("div"); box.className="p738o"; f.dataset.p747rec=O.rec||"";
    var k0=O[0].km, kt=k0<1?Math.round(k0*1000)+"m":k0.toFixed(1)+"km"; box.innerHTML='<b>예상 이동시간<small>'+kt+(O.wy?' · '+O.wy+' 기준':'')+' · 눌러서 고르기</small></b>'+O.map(function(o,i){ return '<button type="button" data-i="'+i+'"><span>'+o.t+' <em>'+rng(o)+(o.add?' <small style="font-weight:500;opacity:.7">'+o.add+'</small>':'')+'</em></span></button>'; }).join("");
+   if(O.src){ var sr=document.createElement("small"); sr.className="p874s"; sr.style.cssText="display:block;margin-top:6px;font-size:11px;line-height:1.45;opacity:.75;font-weight:400"; sr.textContent="대중교통 시간 자료: "+O.src; box.appendChild(sr); }
    var hh=f.querySelector(".mo-drh"); (hh||f.querySelector(".mo-drl2")).parentNode.insertBefore(box,hh||f.querySelector(".mo-drl2"));
    box.addEventListener("click",function(e){ var b=e.target.closest("button[data-i]"); if(!b) return; e.preventDefault(); var o=O[+b.dataset.i];
      var mb=f.querySelector('.mo-drt[data-m="'+o.m+'"]'); if(mb) mb.click();
