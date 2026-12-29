@@ -375,17 +375,17 @@ const FREE=["발길이 닿으면\n이야기가 된다","바람이 부는 대로,
    앱 쪽 짝은 tools/p_d843.py. 앱에는 서버나 AI를 부르는 곳이 없다 */
 const post=(t,d)=>parent.postMessage({tpAlb:1,t,...d},"*");
 /* 묶음 파일(글꼴·스티커·지도)은 처음 쓸 때 script로 읽는다. PK(이름, {열쇠: base64}) */
-const PACK={},PWAIT={},b64=(s,type)=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return type?new Blob([a],{type}):a.buffer};
+const PACK={},PWAIT={},FB={},BU=new Map,bu_=b=>{const u=URL.createObjectURL(b);BU.set(u,b);return u},b64=(s,type)=>{const b=atob(s),n=b.length,a=new Uint8Array(n);for(let i=0;i<n;i++)a[i]=b.charCodeAt(i);return type?new Blob([a],{type}):a.buffer};
 window.PK=(n,o)=>{PACK[n]=o};
 const need=n=>PWAIT[n]=PWAIT[n]||new Promise((ok,no)=>{if(PACK[n]){open_(n);ok();return}const s=document.createElement("script");s.src=n+".js";s.onload=()=>{try{open_(n);ok()}catch(e){no(e)}};s.onerror=()=>{delete PWAIT[n];s.remove();no(new Error(n))};document.head.append(s)}).catch(()=>{}),
  FKEY={mar:"f-mar",sgn:"f-pen",rnd:"f-pen",let:"f-let",thn:"f-let",hrt:"f-let",dip:"f-let"},FRDY=new Set,
  FDSC={sgn:[101.6,75.3,23.1],rnd:[98.5,79.9,21.4],let:[101.5,79,19.5],thn:[102.7,75.5,21.9],mar:[100,97,31],hrt:[85.1,84.5,33.1],dip:[70.7,102.8,38.6]},
  SKEY={wat:"s-wat",pap:"s-wat",jel:"s-jel",cut:"s-jel",wax:"s-wax",gla:"s-wax",emb:"s-emb",bb:"s-emb",nac:"s-asi",cer:"s-asi",jia:"s-asi",mes:"s-asi",pp:"s-asi"},
  open_=n=>{const o=PACK[n];delete PACK[n];if(!o)return;const r=document.documentElement.style;
-  for(const k in o){if(n[0]==="f"){const f=k.slice(0,3),d=FDSC[f],F=new FontFace("TH "+f+(k[3]==="b"?"2":""),b64(o[k]),{sizeAdjust:d[0]+"%",ascentOverride:d[1]+"%",descentOverride:d[2]+"%",lineGapOverride:"0%"});document.fonts.add(F);F.load()}
+  for(const k in o){if(n[0]==="x"){FB[k]=o[k];continue}if(n[0]==="f"){FB[k]=o[k];const f=k.slice(0,3),d=FDSC[f],F=new FontFace("TH "+f+(k[3]==="b"?"2":""),b64(o[k]),{sizeAdjust:d[0]+"%",ascentOverride:d[1]+"%",descentOverride:d[2]+"%",lineGapOverride:"0%"});document.fonts.add(F);F.load()}
    else if(n[0]==="r")RAW["r_"+k]=URL.createObjectURL(b64(o[k],"image/webp"));
-   else if(n==="maps"){const u=URL.createObjectURL(b64(o[k],"image/webp")),s=document.createElement("style");s.textContent=`.k-${k}{-webkit-mask-image:url(${u});mask-image:url(${u})}`;document.head.append(s)}
-   else r.setProperty("--k_"+k,`url(${URL.createObjectURL(b64(o[k],/^pp_/.test(k)?"image/jpeg":"image/webp"))})`)}
+   else if(n==="maps"){const u=bu_(b64(o[k],"image/webp")),s=document.createElement("style");s.textContent=`.k-${k}{-webkit-mask-image:url(${u});mask-image:url(${u})}`;document.head.append(s)}
+   else r.setProperty("--k_"+k,`url(${bu_(b64(o[k],/^pp_/.test(k)?"image/jpeg":"image/webp"))})`)}
   if(n[0]==="f"){for(const f in FKEY)if(FKEY[f]===n)FRDY.add(f);Promise.resolve().then(()=>document.fonts.ready).then(()=>document.fonts.dispatchEvent(new Event("loadingdone")))}},
  /* 스티커 그림 이름을 CSS 값으로 */
  K=k=>{const z=k.replace(/^k_/,"").match(/^(wat|pap|jel|cut|wax|gla|emb|bb|nac|cer|jia|mes)/);if(z)need(SKEY[z[1]]);return `var(--${k})`},
@@ -550,6 +550,7 @@ addEventListener("message",async e=>{if(e.source!==parent||!e.data||e.data.tpApp
   (async()=>{await each(A.rest,2,async i=>{await load(i,2);delete BLB[i];WASH_(i);await new Promise(r=>setTimeout(r,15))});if(HOOK.rest)HOOK.rest()})()}
  else if(d.t==="back"){const did=BACK();post("backed",{did:+!!did})}
  else if(d.t==="photo"&&HOOK.photo)HOOK.photo(d);
+ else if(d.t==="out"&&HOOK.out)HOOK.out(d);
  else if(d.t==="flush"&&HOOK.save)HOOK.save(1)});
 
 const RUN=()=>{
@@ -1286,20 +1287,92 @@ sc.addEventListener("scroll",()=>{const k=Math.round(sc.scrollLeft/W());if(k!==c
 const view=(list,k,bv)=>{stop();$("vw").classList.toggle("bv",!!bv);$("vs").innerHTML=list.map(i=>`<div>${MOV[i]?`<video src="${MOV[i]}" poster="${src(i)}" muted loop playsinline autoplay controls></video>`:`<img src="${src(i)}" alt="" loading="lazy">`}</div>`).join("");$("vw").classList.add("on");const v=$("vs"),f=()=>{const k=Math.round(v.scrollLeft/(v.clientWidth||1)),r=!bv&&rdyOf(list[k]);if(r){if(f.r!==r)$("vp").innerHTML=`<span class="rd_"><b>${E(r.at)}</b>앱에서 준비한 사진이에요${RO_?"":`<button data-myp="${r.id}">내 사진으로 바꾸기</button>`}</span>`}else $("vp").textContent=list.length>1?`${k+1} / ${list.length}`:"";f.r=r};v.onscroll=f;v.scrollLeft=k*v.clientWidth;f();$("vx").focus()};
 const shut=()=>{$("vw").classList.remove("on");$("vs").innerHTML=""};
 /* 문구를 누르거나 버튼을 누르면 다음 후보로 */
-/* 공유. 장을 그대로 내보낸다. 로고는 앨범의 마지막 장에만 한 번 */
-let Sk="now",Rt=1,Mo=1,Mq=1;const days_=()=>(A.sub.match(/\d+일/)||[""])[0],stpg=()=>A.pages.find(p=>p.k==="stp"),
- stbg=p=>{const v=p.k==="cover"?S==="dia"?Co.cloth:Co.col:S==="dia"?paperOf(p).col:(mTone(p)||{col:Co.col}).col,[,C,h]=OK.lch(v);return OK.hex(.43,Math.min(C,.062),h)},
- story=p=>`<span class="sto_" style="--sb:${stbg(p)}"><span class="mi_">${mini_(p,A.pages.indexOf(p),{},3)}</span></span>`,
- lnk=rt=>`<span class="ln_"><i style="background-image:url(${src(((ADJ.get(A.pages[0])||{}).dia0||{}).ph||A.cover)})"></i><b>${E(A.name)}, ${E(A.sub)}</b><u>${E(T(A.pages[0]).replace(/\n/g," "))}</u><span><em>앨범 넘겨 보기</em>${rt?"<em>다녀온 길 보기</em>":""}</span></span>`,
- sw=(k,on,t,s)=>`<button class="sw_" role="switch" data-sw="${k}" aria-checked="${!!on}"><span>${t}<small>${s}</small></span><i></i></button>`,
- shr=()=>{const mt=A.pages.find(p=>mpOf(p)),P=[["now",page()],["cover",A.pages[0]],["map",mt],["stp",stpg()],["end",A.pages[A.pages.length-1]]].filter(([k,p],i,a)=>p&&(Mo||p.k!=="note")&&a.findIndex(x=>x[1]===p)===i).filter((x,i,a)=>a.length<5||x[0]!=="stp"),nm={now:cur?"이 장":"표지",stp:"도장 모음",map:"다녀온 길",cover:"표지",end:"마지막 장"},I_=(k,t,d)=>`<button data-sd="${k}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></i>${t}</button>`;if(!P.some(x=>x[0]===Sk))Sk=P[0][0];NOM=+!Mo;NOMP=+!Mq;
-  $("s2").innerHTML=P.map(([k,p])=>`<button data-sk="${k}" aria-pressed="${k===Sk}">${story(p)}${nm[k]}</button>`).join("");
-  NOM=NOMP=0;$("s3").innerHTML=(mt?sw("mp",Mq,"지도에 표시한 장소 보이기","끄면 지도 대신 사진을 보내요"):"")+(A.nw?"":sw("me",Mo,"메모와 별점 보이기","끄면 사진과 큰 문구만 보내요")+sw("rt",Rt,"링크에 다녀온 길 담기","숙소와 경비는 들어가지 않아요"));
-  $("s4").innerHTML=I_("인스타 스토리에 올리기","스토리",'<path d="M12 3.500a8.500 8.500 0 1 1-8.500 8.500" /><path d="M9.300 3.900a8.500 8.500 0 0 0-3 1.700M4.500 7.900a8.500 8.500 0 0 0-.9 2.600M12 8v8M8 12h8"/>')+I_("카카오톡으로 보내기","카카오톡",'<path d="M12 4.500c-5 0-8.700 3-8.700 6.800 0 2.500 1.600 4.600 4 5.800l-.8 3 3.500-2.200c.6.100 1.300.1 2 .1 5 0 8.700-3 8.700-6.700S17 4.500 12 4.500z"/>')+I_("링크 만들기","링크 복사",'<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/>')+I_("사진첩에 저장하기","사진 저장",'<path d="M12 4v11M7.500 10.800l4.500 4.500 4.500-4.500M4.500 19.500h15"/>')},
- shut_=()=>{$("sh").classList.remove("on");$("ab").focus({preventScroll:true})};
-$("sb").onclick=()=>{stop();menu(0);Sk="now";shr();$("sh").classList.add("on");$("sx").focus({preventScroll:true})};
-$("sh").addEventListener("click",e=>{const b=e.target.closest("button"),d=b?b.dataset:{};if(e.target.id==="sh"||b&&b.id==="sx"&&!slide.d)shut_();else if(d.sk){Sk=d.sk;shr()}else if(d.sw){if(d.sw==="me")Mo=+!Mo;else if(d.sw==="mp")Mq=+!Mq;else Rt=+!Rt;shr();$("sh").querySelector(`[data-sw="${d.sw}"]`).focus()}else if(d.sd)tip("앱에서 제공할 예정이에요");e.stopPropagation()});
-addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sh").classList.contains("on"))shut_()});
+/* 공유. 앨범 장을 9:16 그림(1080×1920)으로 만들어 저장하거나 폰의 보내기 창으로 넘긴다. 서버를 쓰지 않는다. 로고는 마지막 장에만 한 번 */
+let Mo=1,Mq=1;const stbg=p=>{const v=p.k==="cover"?S==="dia"?Co.cloth:Co.col:S==="dia"?paperOf(p).col:(mTone(p)||{col:Co.col}).col,[,C,h]=OK.lch(v);return OK.hex(.43,Math.min(C,.062),h)},
+ slots_=g=>[...g.querySelectorAll(SLOT[S])].filter(e=>!e.closest(".its")),
+ /* 장 하나를 다시 그린다. 직접 옮기거나 바꾼 것(ADJ)도 입힌다. 메모를 숨기면 칸 번호가 달라져서, 숨기기 전의 칸과 짝을 맞춘다 */
+ leaf_=p=>{const i=A.pages.indexOf(p),mk=()=>{const b=document.createElement("span");b.className="sto_";b.style.setProperty("--sb",stbg(p));b.innerHTML=`<span class="mi_">${useF(mini_(p,i,{},3))}</span>`;return b},key=e=>e.tagName+e.className,J=ADJ.get(p);
+  NOM=+!Mo;NOMP=+!Mq;const g=mk();NOM=NOMP=0;if(J&&Object.keys(J).length){const N=Mo&&Mq?null:slots_(mk()).map(key);let k=0;slots_(g).forEach((e,j)=>{if(N){j=N.indexOf(key(e),k);if(j<0)return;k=j+1}const a=J[lk(p)+j];if(a)wear(e,a)})}return g},
+ sw=(k,on,t,s)=>`<button class="sw_" role="switch" data-sw="${k}" aria-checked="${!!on}"><span>${t}<small>${s}</small></span><i></i></button>`;
+
+/* 그림으로 만들기: 장을 화면 밖에 한 번 놓아 글씨와 사진 자리를 맞춘 뒤, 쓰인 모양·글꼴·사진을 모두 담은 SVG로 옮겨 캔버스에 그린다 */
+const XW=405,XH=720,OW=1080,OH=1920,DU=new Map,
+ rd_=b=>new Promise((ok,no)=>{const r=new FileReader;r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)}),
+ blobOf=u=>{if(BU.has(u))return BU.get(u);for(const i in BLB)if(IMG[i]===u)return BLB[i]},
+ /* 주소를 data 주소로. 큰 사진은 내보내는 크기까지만 줄인다. 읽지 못한 사진은 빈칸으로 둔다 */
+ dat=u=>{if(/^data:/.test(u))return Promise.resolve(u);if(!DU.has(u))DU.set(u,(async()=>{const b=blobOf(u);if(b&&(BU.has(u)||b.size<9e5))return rd_(b);
+   const m=await new Promise((ok,no)=>{const m=new Image;if(/^https?:/.test(u)&&new URL(u).origin!==location.origin)m.crossOrigin="anonymous";m.onload=()=>ok(m);m.onerror=no;m.src=u}),k=Math.min(1,2200/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement("canvas");c.width=Math.round(m.naturalWidth*k);c.height=Math.round(m.naturalHeight*k);c.getContext("2d").drawImage(m,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.93)})().catch(()=>"data:,"));return DU.get(u)},
+ /* 글 속의 주소를 모두 바꾼다 */
+ swapU=async t=>{const L=[...new Set([...t.matchAll(/(?:blob:|https?:\/\/(?!www\.w3\.org))[^"'()\s<>&]+/g)].map(m=>m[0]))],V=await Promise.all(L.map(dat));L.forEach((u,j)=>{t=t.split(u).join(V[j])});return t},
+ /* 내보내는 글꼴: 화면과 같은 글꼴을 자주 쓰는 한글 2,350자만 담은 것(x-font.js) */
+ LAT_="U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122",EXT_="U+0100-0130,U+0132-0151,U+0154-02BA,U+1E00-1E9F,U+1EF2-1EFF",
+ XF={"Nanum Pen Script":[["np",400]],"Noto Sans KR":[["nk4",400],["nk5",500],["nk7",700]],"Gowun Batang":[["gb4",400],["gb7",700]],"Gowun Dodum":[["gd",400]],"Yeon Sung":[["ys",400]],"Bodoni Moda":[["bm","400 900","normal",LAT_],["bmx","400 900","normal",EXT_],["bi",400,"italic",LAT_],["bix",400,"italic",EXT_]]},
+ face=(f,d,w,s,r,x="")=>`@font-face{font-family:"${f}";src:url(data:font/woff2;base64,${d});font-weight:${w};font-style:${s||"normal"};${r?`unicode-range:${r};`:""}${x}}`,
+ fonts_=g=>{const F=new Map,W=document.createTreeWalker(g,4);for(let n;n=W.nextNode();){if(!n.data.trim())continue;const c=getComputedStyle(n.parentElement),it=c.fontStyle!=="normal"?"italic":"normal";if(c.display==="none")continue;for(const f of c.fontFamily.split(",").map(x=>x.trim().replace(/^["']|["']$/g,""))){const m=/^TH (\w{3})(2?)$/.exec(f);if(m){const k=m[1]+(m[2]?"b":"a"),d=FDSC[m[1]];if(FB[k])F.set(k,face(f,FB[k],400,"","",`size-adjust:${d[0]}%;ascent-override:${d[1]}%;descent-override:${d[2]}%;line-gap-override:0%`))}
+    else if(XF[f]){const L=XF[f].filter(x=>(x[2]||"normal")===it),V=L.length?L:XF[f],w=+c.fontWeight,near=x=>/ /.test(x[1])?0:Math.abs(x[1]-w),b=Math.min(...V.map(near));V.filter(x=>near(x)===b).forEach(x=>FB[x[0]]&&F.set(x[0],face(f,FB[x[0]],x[1],x[2],x[3])))}}}
+  return [...F.values()].join("")},
+ /* 이 장에 걸리는 모양만 골라 담는다. 폭에 따라 달라지는 규칙과 움직임은 빼서 어느 기기에서나 같은 그림이 나온다 */
+ css_=g=>{const O=[],hit=s=>{const q=s.replace(/::?(?:before|after|first-line|first-letter|marker|selection|placeholder|-webkit-[\w-]+)/g,"").replace(/:(?:hover|active|focus|focus-visible)\b/g,":not(*)");try{return !!g.querySelector(q.replace(/(^|[\s>+~,(])(?=[,)]|$)/g,"$1*"))}catch(_){return false}},go_=L=>{for(const [s,b] of L){if(s[0]!=="@"){if(hit(s))O.push(s+b)}else if(/^@supports/.test(s)&&CSS.supports(s.slice(9).trim()))go_(rules_(b.slice(1,-1)))}};
+  document.querySelectorAll("style").forEach(e=>{if(!e.R_)e.R_=rules_(e.textContent);go_(e.R_)});return O.join("\n")},
+ /* 글로 적힌 규칙을 그대로 나눈다. 브라우저가 돌려주는 규칙(cssText)은 font에 var()가 있으면 값이 비어 나온다 */
+ rules_=t=>{const O=[];let d=0,a=0,b=0;t=t.replace(/\/\*[\s\S]*?\*\//g,"");for(const m of t.matchAll(/"[^"]*"|'[^']*'|[{}]/g)){if(m[0]==="{"){if(!d++)b=m.index}else if(m[0]==="}"&&!--d){O.push([t.slice(a,b).trim(),t.slice(b,m.index+1)]);a=m.index+1}}return O},
+ INH="font-family font-size font-weight font-style line-height letter-spacing word-spacing color text-align word-break overflow-wrap line-break white-space text-wrap".split(" ");
+let HOST=null;
+/* 화면 밖의 9:16 자리. 여기 놓고 문구가 사진과 겹치지 않게 글씨 크기를 맞춘다 */
+const host_=g=>{if(!HOST){HOST=document.createElement("div");HOST.id="xo_";HOST.setAttribute("aria-hidden","true");HOST.style.cssText=`position:absolute;left:-3000px;top:0;width:${XW}px;height:${XH}px;pointer-events:none`;$("ph").append(HOST)}HOST.replaceChildren(g)};
+const shot=async p=>{await need("x-font");const ph=$("ph"),g=leaf_(p);host_(g);try{
+  await Promise.all([...g.querySelectorAll("img")].map(m=>m.complete&&m.naturalWidth?0:m.decode().catch(()=>{})));await document.fonts.ready;g.querySelectorAll("img[data-f]").forEach(aim);
+  const q=g.querySelector(".pg"),z=parseFloat(document.documentElement.style.getPropertyValue("--tk"))||1;fit1(q,p);const k=(parseFloat(q.style.getPropertyValue("--tk"))||z)/z;q.style.setProperty("--tk",k.toFixed(4));
+  const cs=getComputedStyle(HOST),R=document.documentElement,b=g.cloneNode(true);let body=new XMLSerializer().serializeToString(b),css=css_(HOST),fo=fonts_(g);
+  /* 쓰인 변수만: 장 바깥(#ph, :root)에서 정한 것 */
+  const V=new Map,all=(n)=>(ph.style.getPropertyValue(n)||R.style.getPropertyValue(n)||getComputedStyle(ph).getPropertyValue(n)).trim(),more=t=>{for(const m of t.matchAll(/var\((--[\w-]+)/g))if(!V.has(m[1])){const v=all(m[1]);V.set(m[1],v);if(v)more(v)}};more(css);more(body);V.delete("--tk");
+  const wrap=document.createElementNS("http://www.w3.org/1999/xhtml","div");wrap.id="ph";wrap.className=S==="dia"?"dia":"";wrap.setAttribute("style",`position:relative;width:${XW}px;height:${XH}px;overflow:hidden;`+INH.map(n=>`${n}:${cs.getPropertyValue(n)}`).join(";"));
+  const head=await swapU([...V].filter(x=>x[1]).map(([n,v])=>`${n}:${v}`).join(";")),st=document.createElementNS("http://www.w3.org/1999/xhtml","style");css=await swapU(css);body=await swapU(body);
+  st.textContent=`${fo}\n#ph{${head}}\n${css}\n#ph *,#ph *::before,#ph *::after{animation:none!important;transition:none!important}`;
+  const xs=new XMLSerializer,[a,c]=xs.serializeToString(wrap).split(/(?=<\/div>$)|\/>$/),
+   svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${OW}" height="${OH}" viewBox="0 0 ${XW} ${XH}"><foreignObject x="0" y="0" width="${XW}" height="${XH}">${c?a:a+">"}${xs.serializeToString(st)}${body}</div></foreignObject></svg>`;
+  const im=new Image;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await im.decode();
+  const C=document.createElement("canvas"),x=C.getContext("2d",{willReadFrequently:false});C.width=OW;C.height=OH;const put=()=>{x.fillStyle="#fff";x.fillRect(0,0,OW,OH);x.drawImage(im,0,0,OW,OH)};put();
+  /* 사파리는 처음 그릴 때 글꼴과 사진이 빠질 때가 있어서, 같은 그림이 두 번 이어질 때까지 다시 그린다 */
+  if(/apple/i.test(navigator.vendor||"")){const t=document.createElement("canvas"),y=t.getContext("2d");t.width=54;t.height=96;let o="",n=0;for(let j=0;j<14&&n<2;j++){await new Promise(r=>setTimeout(r,90));put();y.drawImage(C,0,0,54,96);const h=t.toDataURL();n=h===o?n+1:0;o=h}}
+  return await new Promise((ok,no)=>C.toBlob(b=>b?ok(b):no(new Error("blob")),"image/jpeg",.92))}finally{HOST.replaceChildren()}};
+/* 보낼 장 고르기. 보던 장이 먼저 골라져 있고, 고를 때마다 그림을 뒤에서 미리 만들어 둔다(폰의 보내기 창은 누른 직후에만 열 수 있다) */
+const SL=new Set,SHT=new Map,MAXS=10,IOS_=/iP(hone|ad|od)/.test(navigator.userAgent)||/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1,
+ shOn=()=>$("sh").classList.contains("on"),kOf=p=>A.pages.indexOf(p)+"|"+Mo+Mq,
+ /* 샘플 사진만 가득한 장은 뺀다. 샘플 사진은 앨범에 섞어 쓰는 방식으로만 나간다 */
+ raw_=(p,i)=>noT(p)&&(L=>L.length>0&&L.every(e=>/^r_/.test(e.dataset.p)))([...sc.children[i].querySelectorAll("[data-p]")]),
+ can_=()=>A.pages.filter((p,i)=>(Mo||p.k!=="note")&&!raw_(p,i)),pic_=()=>can_().filter(p=>SL.has(p)),
+ way_=()=>D_&&D_.out||"app",
+ send_=()=>{if(way_()!=="web")return true;try{const P=document.featurePolicy;return !!navigator.canShare&&!(P&&P.features&&P.features().includes("web-share")&&!P.allowsFeature("web-share"))&&navigator.canShare({files:[new File(["a"],"a.jpg",{type:"image/jpeg"})]})}catch(_){return false}};
+let MKQ=Promise.resolve(),busy_="",run_=0,mkT=0;
+const mk_=p=>{const k=kOf(p),o=SHT.get(k);if(o)return o.p;const j={b:null};SHT.set(k,j);
+  j.p=MKQ=MKQ.catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,16))).then(()=>shOn()&&SL.has(p)&&kOf(p)===k?shot(p):null).then(b=>{if(b)j.b=b;else if(SHT.get(k)===j)SHT.delete(k);stat_();return b},e=>{if(SHT.get(k)===j)SHT.delete(k);console.warn("album",e);throw e});j.p.catch(()=>{});return j.p},
+ ahead=()=>{clearTimeout(mkT);if(way_()!=="app")mkT=setTimeout(()=>shOn()&&pic_().forEach(mk_),180)},
+ stat_=()=>{if(!shOn())return;const L=pic_(),n=L.length,all=n>0&&n===can_().length,d=L.filter(p=>(SHT.get(kOf(p))||{}).b).length;$("shn").textContent=n?`${n}장`:"";$("sha").textContent=all?"모두 해제":"모두 선택";
+  $("s2").querySelectorAll("[data-sk]").forEach(b=>b.setAttribute("aria-checked",String(SL.has(A.pages[+b.dataset.sk]))));
+  $("s4").querySelectorAll("[data-sd]").forEach(b=>{const w=busy_===b.dataset.sd;b.disabled=!n||!!busy_&&!w;b.setAttribute("aria-busy",String(w));b.querySelector("span").textContent=w?`만드는 중 ${Math.min(d+1,n)}/${n}`:b.dataset.sd==="send"?"사진 보내기":"사진 저장"})},
+ /* 작은 장도 저장할 그림과 같게: 글씨 크기를 하나씩 맞춘다 */
+ fitS=()=>{const n=++fitS.n,Q=[...$("s2").children],go_=()=>{if(n!==fitS.n||!shOn())return;const t=performance.now();while(Q.length&&performance.now()-t<14){const b=Q.shift(),g=b.firstElementChild,q=document.createComment("");if(HOST&&HOST.firstChild){Q.unshift(b);break}g.replaceWith(q);host_(g);fit1(g.querySelector(".pg"),A.pages[+b.dataset.sk]);q.replaceWith(g)}if(Q.length)setTimeout(go_,30)};go_()},
+ shr=()=>{const L=can_(),mt=A.pages.some(p=>mpOf(p)),me=A.pages.some((p,i)=>{if(p.k==="note")return true;const a=mini_(p,i,{},3);NOM=1;const b=mini_(p,i,{},3);NOM=0;return a!==b});SL.forEach(p=>L.includes(p)||SL.delete(p));
+  const y=$("s2").scrollTop;$("s2").replaceChildren(...L.map(p=>{const b=document.createElement("button"),i=A.pages.indexOf(p),n=pnm(p).replace("일째 ","일 ");b.dataset.sk=i;b.setAttribute("role","checkbox");b.setAttribute("aria-label",`${n}, ${i+1}번째 장`);b.append(leaf_(p));b.insertAdjacentHTML("beforeend",`<i class="ck_"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 12.500l3.800 3.800 7.200-8.300"/></svg></i><span>${E(n)}</span>`);return b}));$("s2").scrollTop=y;fitS();
+  $("s3").innerHTML=(mt?sw("mp",Mq,"지도에 표시한 장소 보이기","끄면 지도 대신 사진을 담아요"):"")+(me?sw("me",Mo,"메모와 별점 보이기","끄면 사진과 큰 문구만 담아요"):"");
+  $("s4").innerHTML=`<button data-sd="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800l4.500 4.500 4.500-4.500M4.500 19.500h15"/></svg><span></span></button>`+(send_()?`<button data-sd="send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.500V4M7.800 8L12 3.800 16.200 8M7 11.500H5.500v9h13v-9H17"/></svg><span></span></button>`:"");stat_();ahead()},
+ shut_=()=>{run_++;busy_="";clearTimeout(mkT);$("sh").classList.remove("on");$("s2").replaceChildren();SL.clear();SHT.clear();DU.clear();$("ab").focus({preventScroll:true})},
+ give_=async(how,B,ok)=>{const nm=E_=>`${E_.replace(/[\\/:*?"<>|]+/g," ").trim()||"여행"} 앨범`,F=B.map((b,i)=>new File([b],`${nm(A.name)}${B.length>1?" "+String(i+1).padStart(2,"0"):""}.jpg`,{type:"image/jpeg"}));
+  if(how==="send"||IOS_&&way_()==="web"&&send_()){const again=()=>tip(`그림이 준비됐어요. ${how==="send"?"사진 보내기를":"사진 저장을"} 한 번 더 눌러 주세요`);
+   if(navigator.userActivation&&!navigator.userActivation.isActive)return again();if(how==="save")tip("이미지 저장을 선택하면 사진첩에 담겨요");
+   try{await navigator.share({files:F})}catch(e){if(e.name==="NotAllowedError")again();else if(e.name!=="AbortError")tip(how==="send"?"보내지 못했어요. 사진 저장을 눌러 주세요":"저장하지 못했어요. 다시 눌러 주세요")}return}
+  if(way_()==="dl"){post("out",{files:F.map(f=>({name:f.name,blob:f})),zip:`${nm(A.name)}.zip`});return}
+  for(const f of F){if(!ok())return;const a=document.createElement("a"),u=URL.createObjectURL(f);a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);if(F.length>1)await new Promise(r=>setTimeout(r,350))}
+  tip(`사진 ${F.length}장을 저장했어요`)},
+ out_=async how=>{const L=pic_(),w=way_();if(busy_||!L.length)return;if(w==="app"||how==="send"&&w!=="web")return tip("앱에서 제공할 예정이에요");
+  if(L.length>MAXS&&(how==="send"||IOS_&&send_()))return tip(`사진은 한 번에 ${MAXS}장까지 ${how==="send"?"보낼":"저장할"} 수 있어요`);
+  const n=++run_,ok=()=>n===run_&&shOn();if(L.every(p=>(SHT.get(kOf(p))||{}).b))return give_(how,L.map(p=>SHT.get(kOf(p)).b),ok);
+  busy_=how;stat_();try{const B=[];for(const p of L){const b=await mk_(p);if(!ok()||!b)return;B.push(b)}busy_="";stat_();await give_(how,B,ok)}catch(_){if(ok())tip("그림을 만들지 못했어요. 다시 눌러 주세요")}finally{if(n===run_){busy_="";stat_()}}};
+HOOK.out=d=>tip(d.ok?d.n>1?`사진 ${d.n}장을 파일 하나로 저장했어요`:"사진을 저장했어요":d.no?"저장을 취소했어요":"저장하지 못했어요. 다시 눌러 주세요");
+fitS.n=0;$("sb").onclick=()=>{stop();menu(0);SL.clear();SL.add(page());$("sh").classList.add("on");shr();if(!SL.size)stat_();const b=$("s2").querySelector('[aria-checked="true"]');$("s2").scrollTop=b?Math.max(0,b.offsetTop-$("s2").offsetTop-($("s2").clientHeight-b.offsetHeight)/2):0;$("sx").focus({preventScroll:true})};
+$("sh").addEventListener("click",e=>{const b=e.target.closest("button"),d=b?b.dataset:{};if(e.target.id==="sh"||b&&b.id==="sx"&&!slide.d)shut_();else if(b&&!busy_){if(d.sk){const p=A.pages[+d.sk];SL.delete(p)||SL.add(p);stat_();ahead()}else if(b.id==="sha"){const L=can_(),a=L.every(p=>SL.has(p));SL.clear();if(!a)L.forEach(p=>SL.add(p));stat_();ahead()}else if(d.sw){if(d.sw==="me")Mo=+!Mo;else Mq=+!Mq;shr();const q=$("sh").querySelector(`[data-sw="${d.sw}"]`);if(q)q.focus()}else if(d.sd)out_(d.sd)}e.stopPropagation()});
+$("s2").addEventListener("load",e=>e.target.dataset&&e.target.dataset.f&&aim(e.target),true);
 const swap=()=>{const p=A.pages[cur],c=T(cv());stop();let k=p.t.indexOf(T(p));do k=(k+1)%p.t.length;while(p!==cv()&&p.t[k]===c&&p.t.length>1);pick.set(p,k);if(isPh(p)){draw(1);return}A.pages.forEach((q,i)=>{if(q!==p&&p!==cv())return;const h=sc.children[i].querySelector("h3");h.innerHTML=hd(q);if(!i)h.style.fontSize=h.closest(".lb")?`calc((${tz(T(q))})*var(--tk,1))`:""});fitAll();if(p===cv())cards();retz();mark()};
 document.addEventListener("click",e=>{const b=e.target.closest("button"),d=b?b.dataset:{};if(press.on&&Date.now()-press.on<400&&e.target.closest("#sc")){press.on=0;return}if(ed&&tapEd(e,b,d))return;if(e.target.id==="bk")return $("bk").classList.remove("on");if(b&&b.id==="ob"){toPh();return openBox()}if(tapBox(b,d))return;
  if(!b)return;
