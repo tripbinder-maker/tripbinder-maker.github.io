@@ -6483,7 +6483,7 @@ function mvStnHTML(mc,nr){
 }
 /* 선택한 이동편의 걸음 수 (wk) 합계. 화면에 이동 줄이 보이는 구간만, 이동 보기가 켜져 있을 때만 센다 */
 /* p_d353 하루 걸음 합계(관람+이동)는 이 함수 하나로 계산. 관람 = 꺼진 카드·숙소·띠 제외한 카드의 steps, 이동 = dayMoveSteps. visitOnly면 이동 계산 생략 */
-function daySteps(d,visitOnly){ if(typeof d==="number") d=TRIP.days[d]; if(!d||!d.stops) return {visit:0,move:0,tot:0}; const visit=d.stops.reduce((t,s)=>(s&&s.kind!=="stay"&&s.kind!=="band"&&!s.off)?t+(parseInt(String(s.steps==null?"":s.steps).replace(/,/g,""),10)||0):t,0); let move=0; if(!visitOnly){ try{ move=dayMoveSteps(d); }catch(_){} } return {visit,move,tot:visit+move}; }
+function daySteps(d,visitOnly){ if(typeof d==="number") d=TRIP.days[d]; if(!d||!d.stops) return {visit:0,move:0,tot:0}; const visit=d.stops.reduce((t,s)=>(s&&s.kind!=="stay"&&s.kind!=="band"&&!s.off)?t+(window.p871st?p871st(s):(parseInt(String(s.steps==null?"":s.steps).replace(/,/g,""),10)||0)):t,0); let move=0; if(!visitOnly){ try{ move=dayMoveSteps(d); }catch(_){} } return {visit,move,tot:visit+move}; }
 function dayMoveSteps(d){
   if(!state.mvOn) return 0;
   return d.stops.reduce((t,s,i)=>{
@@ -7518,7 +7518,7 @@ function smPop(kind,di){ const d=TRIP.days[di]; if(!d) return; const dn=esc(d.ti
       if(on){ const st=parseInt(String(s.steps).replace(/,/g,""),10)||0; v+=st; if(st||(s.kind!=="meal"&&!s.imm&&!s.transit)){ n++; L.push({t:"p",n,name:shortName(s.name),dur:s.dur&&s.dur!=="—"?s.dur:"",st}); } }
       if(state.mvOn){ const c=mvCtx(d,i); if(c){ const o=c.opts[Math.min(Math.max(c.h[c.sel]|0,0),c.opts.length-1)], wk=parseInt(o&&o.wk,10)||0; if(wk>0){ m+=wk; L.push({t:"m",sum:String(o.sum||"").replace(/\s*\(예상\)/,""),st:wk}); } } } });
     const _ds=daySteps(d); v=_ds.visit; m=_ds.move; const tot=_ds.tot, mx=Math.max(1,...L.map(x=>x.st)), pv=tot?Math.round(v/tot*100):0; /* p_d353 합계는 daySteps */
-    const lv=stepLevel(tot);
+    const lv=stepLevel(window.p871hard&&p871hard(d)?1e9:tot);
     const rows=L.map(x=>x.t==="p"?`<div class="sm2r"><b class="sm2n">${pad2(x.n)}</b><span class="sm2t"><span class="sm2nm">${esc(x.name)}${x.dur?`<small>${esc(x.dur)}</small>`:""}</span><i class="sm2b" style="width:${Math.max(3,Math.round(x.st/mx*100))}%"></i></span><span class="sm2a">${x.st?fmt(x.st):"—"}</span></div>`
       :`<div class="sm2r mv"><b class="sm2n p664mv">${window.p664ic?window.p664ic(x.sum):"↳"}</b><span class="sm2t"><span class="sm2nm">${esc(x.sum||"이동")}</span><i class="sm2b" style="width:${Math.max(3,Math.round(x.st/mx*100))}%"></i></span><span class="sm2a">${fmt(x.st)}</span></div>`).join("");
     body=L.length?`<div class="sm2top"><div class="sm2big"><b>${fmt(tot)}</b><span>보</span><em class="sm2lv ${lv[1]}">${lv[0]}</em></div>
@@ -14824,7 +14824,7 @@ function summary(){
   if(ex){ ex.classList.remove("mo-hide"); if(sm3.firstElementChild!==ex) sm3.prepend(ex); set(ex,ICM.coin,"예상 경비",fee?fee:"-"); ex.classList.toggle("p657has",!!fee);/*p657fee*/ ex.title="직접 입력한 경비만 더해요 · 카드의 요금 연필을 눌러 금액을 넣으세요"; }
   set(tab,ICM.cal,"한눈에 보기",`${pl.length}곳`+(hrs?` · 약 ${Math.round(hrs/60)}시간`:""));
   const dgT=sm3.querySelector(":scope>[data-dg]"); if(dgT&&!tab&&sunTile(sm3,dgT,d0,pl,set)){ dgT.classList.add("mo-hide"); } else if(dgT&&!tab){ dgT.classList.remove("mo-hide"); set(dgT,`<svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" style="filter:saturate(.62);flex-shrink:0"><path d="M1.6 3.6l4.1-1.4 4.6 1.4 4.1-1.4v10.2l-4.1 1.4-4.6-1.4-4.1 1.4z" fill="#eaf2dc" stroke="#7d9a4a" stroke-width=".9" stroke-linejoin="round"/><path d="M5.7 2.2v10.2M10.3 3.6v10.2" stroke="#7d9a4a" stroke-width=".8" opacity=".55"/><path d="M3.4 10.6c1.6-.2 2.2-2.4 4-2.6 1.5-.2 2.2 1 3.6.2" fill="none" stroke="#d9673a" stroke-width="1.1" stroke-dasharray="1.4 1.1" stroke-linecap="round"/><path d="M11.6 4.2a1.9 1.9 0 0 1 1.9 1.9c0 1.4-1.9 3.1-1.9 3.1s-1.9-1.7-1.9-3.1a1.9 1.9 0 0 1 1.9-1.9z" fill="#e2553a" stroke="#b8402a" stroke-width=".6"/><circle cx="11.6" cy="6.1" r=".7" fill="#fff"/></svg>`,"전체 동선",`${pl.length}곳`+(hrs?` · 약 ${Math.round(hrs/60)}시간`:"")); }
-  set(st,`<svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink:0" data-i="p657foot"><g transform="translate(4.9 10.2) rotate(-12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g><g transform="translate(11.1 5.9) rotate(12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g></svg>`,"예상 걸음",stepsN?`${stepsN.toLocaleString("en-US")}보 · ${(stepsN/((window.STEP_RULE&&STEP_RULE.kmSteps)||1300)).toFixed(1)}km`:"-"); /* p_d315 현민 님 "예상 걸음수라고 앞에" */
+  set(st,`<svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" style="flex-shrink:0" data-i="p657foot"><g transform="translate(4.9 10.2) rotate(-12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g><g transform="translate(11.1 5.9) rotate(12) scale(1.18)"><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="#c5dcf3"/><path d="M-1.55 1.2C-1.6 1.9-1.65 2.5-1.4 3.2-1.1 4.1 1.1 4.1 1.4 3.2 1.65 2.5 1.6 1.9 1.55 1.2z" fill="#a9c8ea"/><path d="M0 -3.7C1.9 -3.7 2.2 -1.2 1.8 .4 1.5 1.5 1.6 2.4 1.4 3.2 1.1 4.1-1.1 4.1-1.4 3.2-1.7 2.3-1.4 1.5-1.7 .3-2.1-1.3-1.9-3.7 0-3.7z" fill="none" stroke="#7b9cc6" stroke-width="1" stroke-linejoin="round"/></g></svg>`,"예상 걸음",stepsN?`${stepsN.toLocaleString("en-US")}보 · ${window.p871hard&&p871hard(TRIP.days[(st&&st.dataset.d!=null&&st.dataset.d!=="")?+st.dataset.d:di])?"알차게":(stepsN/((window.STEP_RULE&&STEP_RULE.kmSteps)||1300)).toFixed(1)+"km"}`:"-"); /* p_d315 현민 님 "예상 걸음수라고 앞에" */
   /* 지도 */
   let mp=sc.querySelector(".mo-map"); const route=sc.querySelector(".mo-route");
   if(!mp){ mp=document.createElement("details"); mp.className="mo-map"; (route||sm3).after(mp); mp.addEventListener("toggle",()=>LS("tpMapFold",mp.open?"0":"1")); }
@@ -19921,7 +19921,31 @@ TR.link=function(txt){ var s=String(txt||"").trim(), m=/https?:\/\/[^\s<>"']+|(?
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864n{pointer-events:none}
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p864card{padding:0!important;margin:0!important;background:none!important;border:0!important;box-shadow:none!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;position:static!important;transform:none!important}
 :is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3to{font-weight:700;color:#4d5236}
-:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3nb>.mo3n:empty{display:none}</style><script id="p864js">/* p_d864 오늘 동선 지도 바탕에 진짜 지도(코멘트 85c82a99). 숙소 창의 도시 지도 그림(guides/stays/m/, 91곳)을 같이 씀.
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo3nb>.mo3n:empty{display:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871>summary{display:block!important;background:#fff;border:1px solid #e3dfcc;border-radius:16px;padding:12px 14px!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871h{display:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s{display:flex;align-items:center;gap:10px}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .ln{flex:1;display:flex;align-items:center;min-width:0}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .ln small{color:#6d705f;font-size:12px}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .d{flex:none;width:22px;height:22px;border-radius:50%;background:#5b7030;color:#fff;font-size:11px;font-weight:700;font-style:normal;text-decoration:none;display:flex;align-items:center;justify-content:center}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .d.m{background:#b5663a}.p871s .d.s{background:#80694a}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s.many .d{width:17px;height:17px;font-size:9px}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s u{text-decoration:none;min-width:4px;height:0;border-top:2px dotted #8f9c62}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s u.b{border-top:3px solid #e08a4a}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s u.q{border-top-color:#cfd0c4}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .tt{flex:none;text-align:center;line-height:1.3}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .tt b{display:block;font-size:12px;color:#33361f}.p871s .tt small{font-size:10px;color:#6d705f}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .ch{flex:none;font-size:18px;color:#6d705f}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871k{display:flex;gap:12px;margin-top:6px;font-size:11px;color:#6d705f}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871k i{display:inline-block;width:18px;margin-right:4px;vertical-align:middle;border-top:2px dotted #8f9c62}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871k i.b{border-top:3px solid #e08a4a}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871[open]{position:fixed!important;left:0;right:0;bottom:0;z-index:900;margin:0 auto!important;max-width:720px;max-height:88vh;overflow:auto;background:#fbfaf3;border-radius:22px 22px 0 0;padding:0 12px calc(14px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 100vmax rgba(30,32,20,.45)}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871[open]>summary{border:0;background:none;padding:16px 4px 12px!important;border-radius:0}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871[open]>summary>.p871s,.mo-map.p871[open]>summary>.p871k{display:none}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871[open] .p871h{display:flex;align-items:center;justify-content:space-between}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871h b{font-size:16px;color:#33361f}.p871h em{padding:8px 4px;font-size:14px!important;font-weight:700}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .mo-map.p871[open] .mo-mapb{height:62vh!important}
+:is(#main,.dgpop,#p864a#p864b#p864c#p864d#p864e#p864f) .p871s .ln small.one{margin-left:8px;color:#33361f;font-weight:700;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}</style><script id="p864js">/* p_d864 오늘 동선 지도 바탕에 진짜 지도(코멘트 85c82a99). 숙소 창의 도시 지도 그림(guides/stays/m/, 91곳)을 같이 씀.
    그림이 없는 도시: 웹은 구글 지도, 구글이 막힌 화면(claude.ai)과 오프라인은 전처럼 점과 선 */
 window.P864=(function(){
  var K0=512/360, FR=null, FP=null, TL={}, IM={}, PK={}, PT=new WeakMap();
@@ -19936,7 +19960,7 @@ window.P864=(function(){
  function img(f){ if(IM[f.k]) return IM[f.k]; var o=IM[f.k]={}; o.p=(f.p?(PK[f.p[0]]||(PK[f.p[0]]=js(f.p[0]).catch(function(e){ delete PK[f.p[0]]; throw e; }))).then(function(j){ var v=j[f.p[1]]; if(!v) throw 0; return v; }):Promise.resolve(f.k)).then(function(u){ var e=new Image(); e.alt=""; e.draggable=false; e.src=u; return e.decode().then(function(){ o.e=e; return e; }); }); o.p.catch(function(){ delete IM[f.k]; }); return o; }
  /* 날의 장소 X(세계 좌표)를 w×h 상자에 담을 그림과 자리 고르기 */
  function pick(X,w,h){ var a=X.map(function(q){ return q[0]; }), b=X.map(function(q){ return q[1]; }), x0=Math.min.apply(0,a), x1=Math.max.apply(0,a), y0=Math.min.apply(0,b), y1=Math.max.apply(0,b), zf=Math.min(15,Math.log2(Math.min((w-64)/Math.max(x1-x0,1e-9),(h-96)/Math.max(y1-y0,1e-9)))), B=null, bs=1e9;
-  FR.forEach(function(f){ var z=Math.max(Math.min(zf,f.z+.45),f.z+Math.log2(Math.max(w/f.w,h/f.h))), s=Math.pow(2,z), S=Math.pow(2,f.z), hx=f.w/2/S-w/2/s, hy=f.h/2/S-h/2/s, m=15/s; if(z>zf+.01||x0<f.x-f.w/2/S+m||x1>f.x+f.w/2/S-m||y0<f.y-f.h/2/S+m||y1>f.y+f.h/2/S-m) return;
+  FR.forEach(function(f){ var z=Math.max(Math.min(zf,f.z+.1),f.z+Math.log2(Math.max(w/f.w,h/f.h))), s=Math.pow(2,z), S=Math.pow(2,f.z), hx=f.w/2/S-w/2/s, hy=f.h/2/S-h/2/s, m=15/s; if(z>zf+.01||x0<f.x-f.w/2/S+m||x1>f.x+f.w/2/S-m||y0<f.y-f.h/2/S+m||y1>f.y+f.h/2/S-m) return;
    var cx=(x0+x1)/2, cy=(y0+y1)/2+15/s, dx=Math.max(f.x-hx,Math.min(f.x+hx,cx)), dy=Math.max(f.y-hy,Math.min(f.y+hy,cy)), sc=(zf-z)*2+Math.abs(z-f.z+.4)+(Math.abs(dx-cx)*s/w+Math.abs(dy-cy)*s/h)*3; if(sc<bs){ bs=sc; B={f:f,z:z,x:dx,y:dy}; } }); return B; }
  /* 자리가 정해진 창("지도 크게")에 맞는 그림: 창을 많이 덮고 확대가 비슷한 것 */
  function pickAt(x,y,z,w,h){ var B=null, bs=1.6, s=Math.pow(2,z); FR.forEach(function(f){ var S=Math.pow(2,f.z), ov=function(c,H,q,L){ return Math.max(0,Math.min(q+L/2/s,c+H/2/S)-Math.max(q-L/2/s,c-H/2/S))*s/L; }, o=ov(f.x,f.w,x,w)*ov(f.y,f.h,y,h); if(o<.75) return; var d=z-f.z+.4, sc=(1-o)*6+Math.abs(d)*.35*(d>.9?2:1); if(sc<bs){ bs=sc; B={f:f,z:z,x:x,y:y}; } }); return B; }
@@ -19993,15 +20017,23 @@ window.P864=(function(){
   var go=function(){ if(PT.get(mp)!==o||!box.isConnected) return; var X=o.P.map(function(p){ return W(p.la,p.lo); }), t=!X.length&&TL[o.c]; if(!X.length&&!t) return; var v=FR&&pick(t?[W(t[0],t[1])]:X,w,h); if(!v) return t?0:goog(o,box,w,h);
    var v0={x:v.x,y:v.y,z:v.z}, s=VS[o.key]; o.v0=v0; o.fz=v.z; o.v=s?{x:s.x,y:s.y,z:s.z}:v0; o.mv=s?1:0; o.L=legs(o); o.P.forEach(function(p){ try{ var x=TRIP.days[o.di].stops[p.i]; p.nm=p.stay?'숙소':shortName(x.name||''); }catch(e){} }); if(!paint(o,box)) { o.v=v0; o.mv=0; paint(o,box); } if(!box.querySelector(":scope>.p864c")){ var a=document.createElement("small"); a.className="p864c"; a.textContent="© OpenStreetMap"; box.appendChild(a); } hands(o,box); card(o,mp); };
   if(FR) go(); else idx().then(go); }
+ /* p_d871 평소에는 동선 띠(점과 선만, 선 길이 = 이동 시간). 누르면 큰 지도가 아래에서 올라옴 */
+ function mins(t){ var h=/(\d+)시간/.exec(t||""), m=/(\d+)분/.exec(t||""); return (h?+h[1]*60:0)+(m?+m[1]:0); }
+ function dur(n){ return (n>=60?Math.floor(n/60)+"시간":"")+(n%60?(n>=60?" ":"")+n%60+"분":""); }
+ function strip(mp){ var o=PT.get(mp), sm=mp.querySelector(":scope>summary"); if(!o||!sm||!mp.closest("#main")) return; var P=o.P, L=legs(o), sum=0, w=0, b=0, unk=0;
+  var h=P.map(function(p,j){ var d='<i class="d'+(p.meal?" m":p.stay?" s":"")+'">'+(p.n||(p.meal?"식":p.stay?"숙":""))+'</i>'; if(j===P.length-1) return P.length===1?d+'<small class="one">'+String((function(){try{return TRIP.days[o.di].stops[p.i].name}catch(e){return ""}})()).replace(/&/g,"&amp;").replace(/</g,"&lt;")+'</small>':d; var t=L[j]||"", n=mins(t), walk=/^도보/.test(t); sum+=n; if(t&&walk) w=1; else if(t) b=1; if(!n) unk=1; return d+'<u class="'+(t?(walk?"w":"b"):"q")+'" style="flex:'+Math.max(5,Math.min(n||10,60))+'"></u>'; }).join("");
+  var x='<span class="p871h"><b>오늘 동선 지도</b><em>닫기</em></span><span class="p871s'+(P.length>7?" many":"")+'"><span class="ln">'+(h||'<small>지도에 표시할 장소가 아직 없어요</small>')+'</span>'+(sum&&!unk?'<span class="tt"><b>'+dur(sum)+'</b><small>이동</small></span>':'')+'<span class="ch" aria-hidden="true">&rsaquo;</span></span>'+(w||b?'<span class="p871k">'+(w?'<span><i class="w"></i>걷기</span>':'')+(b?'<span><i class="b"></i>대중교통·차</span>':'')+'</span>':'');
+  if(sm.__h!==x||!sm.querySelector(".p871s")){ sm.__h=x; sm.innerHTML=x; sm.setAttribute("aria-label","오늘 동선 지도 열고 닫기"); } mp.classList.add("p871"); }
+ document.addEventListener("click",function(e){ var m=document.querySelector("#main .mo-map.p871[open]"); if(!m||m.contains(e.target)||!e.target.closest||e.target.closest(".mo-mtbg,.dgpop")) return; if(e.target.closest("#main")){ m.open=false; e.preventDefault(); e.stopPropagation(); } else m.open=false; },true);
  /* 이동 줄이 늦게 생기거나 바뀌면 지도 위 이동편도 맞춤 */
- var tl=0; new MutationObserver(function(){ clearTimeout(tl); tl=setTimeout(function(){ document.querySelectorAll("#main .mo-map[open]").forEach(function(mp){ var o=PT.get(mp), b=mp.querySelector(".mo-mapb"); if(!o||!o.v||!b||!b.isConnected) return; var L=legs(o); if(L.join("|")!==(o.L||[]).join("|")){ o.L=L; paint(o,b); } }); },250); }).observe(document.documentElement,{childList:true,subtree:true});
+ var tl=0; new MutationObserver(function(){ clearTimeout(tl); tl=setTimeout(function(){ document.querySelectorAll("#main .mo-map").forEach(function(mp){ strip(mp); if(!mp.open) return; var o=PT.get(mp), b=mp.querySelector(".mo-mapb"); if(!o||!o.v||!b||!b.isConnected) return; var L=legs(o); if(L.join("|")!==(o.L||[]).join("|")){ o.L=L; paint(o,b); } }); },250); }).observe(document.documentElement,{childList:true,subtree:true});
  /* 그림이 없는 도시: 구글 지도를 바탕으로(키 없음) */
  function goog(o,box,w,h){ if(window.__plBlocked||navigator.onLine===false||typeof ovFit!=="function"||location.protocol==="file:") return; var pts=o.P.map(function(p){ return {ll:[p.la,p.lo]}; }), f=ovFit(pts,w,h,64), sc=256*Math.pow(2,f.z), u="https://www.google.com/maps?ll="+f.cll[0].toFixed(6)+","+f.cll[1].toFixed(6)+"&z="+f.z+"&output=embed&hl=ko", fr=document.createElement("iframe");
   fr.className="p864g"; fr.title="구글 지도"; fr.tabIndex=-1; fr.loading="lazy"; fr.referrerPolicy="no-referrer"; fr.onload=function(){ if(window.__plBlocked||!box.isConnected){ fr.remove(); return; } box.classList.add("p864on"); (function(){ var c=f.cll, q=W(c[0],c[1]); o.L=legs(o); pins(o,box,{x:q[0],y:q[1],z:f.z-1},w,h,1); })(); }; fr.src=u; box.insertBefore(fr,box.firstChild); }
  document.addEventListener("securitypolicyviolation",function(){ setTimeout(function(){ if(window.__plBlocked) document.querySelectorAll(".p864g").forEach(function(f){ f.parentNode.classList.remove("p864on"); f.remove(); }); },0); });
  var tm=0; window.addEventListener("resize",function(){ clearTimeout(tm); tm=setTimeout(function(){ document.querySelectorAll(".mo-map").forEach(draw); },200); });
  return {find:function(L,w,h){ return idx().then(function(){ return FR&&pick(L.map(function(l){ return W(l[0],l[1]); }),w,h); }); },
-  day:function(mp,P,c,di){ PT.set(mp,{P:P,c:c||'',di:di,key:di+'|'+(c||'')+'|'+P.map(function(p){ return p.i+':'+p.la+','+p.lo; }).join('|')}); if(!mp.__p864){ mp.__p864=1; mp.addEventListener("toggle",function(){ if(mp.open&&!mp.querySelector(".p864w,.p864g")) draw(mp); }); } draw(mp); requestAnimationFrame(function(){ if(!mp.querySelector(".p864w,.p864g")) draw(mp); }); },
+  day:function(mp,P,c,di){ if(!mp.__p871){ mp.__p871=1; mp.open=false; } PT.set(mp,{P:P,c:c||'',di:di,key:di+'|'+(c||'')+'|'+P.map(function(p){ return p.i+':'+p.la+','+p.lo; }).join('|')}); if(!mp.__p864){ mp.__p864=1; mp.addEventListener("toggle",function(){ if(mp.open&&!mp.querySelector(".p864w,.p864g")) draw(mp); }); } strip(mp); draw(mp); requestAnimationFrame(function(){ if(!mp.querySelector(".p864w,.p864g")) draw(mp); }); },
   /* "지도 크게" 창에서 구글 지도가 막혔을 때의 바탕 */
   big:function(fw,pts,f){ var k=fw._p864=(fw._p864||0)+1; idx().then(function(){ if(!FR||fw._p864!==k||!fw.isConnected) return; var w=fw.clientWidth, h=fw.clientHeight, q=W(f.cll[0],f.cll[1]), v=pickAt(q[0],q[1],f.z-1,w,h); if(!v) return; img(v.f).p.then(function(e){ if(fw._p864===k&&fw.isConnected) lay(fw,v,e,w,h,1); }).catch(function(){}); }); }}; })();
 /* 낱개 파일이 없으면(claude.ai는 파일 수 한도로 묶어 올림) 묶음에서 꺼냄 */
@@ -26865,4 +26897,11 @@ window.p830find=function(city,q){ return index().then(function(){ var c=cityOf(c
 #moHome .p753fab:has(.nt-fc),.p753fab:has(.nt-fc){overflow:visible!important}.p753fab .nt-fc{border-radius:50%}
 .p753fab::after{position:absolute;top:-5px;right:-5px;margin:0;background:#557a2c;color:#fff;box-shadow:0 0 0 2px #fff}
 </style>
+<script id="p871js">(function(){
+ var real=window.open;
+ window.open=function(u,t,f){ if(t==="_blank"&&/noopener/.test(String(f||""))&&/^https?:\/\//.test(String(u||""))){ var a=document.createElement("a"); a.href=u; a.target="_blank"; a.rel="noopener"; a.style.display="none"; document.body.appendChild(a); a.click(); a.remove(); return null; } return real.apply(window,arguments); };
+ var H={"프레이케스톨렌":11000,"트롤퉁가":36000,"트롬스달스틴 산":16000,"올림포스산":18000,"사마리아 협곡":22000,"메텔호른":25000,"난타이산":18000,"펜 이 판":14000};
+ window.p871st=function(s){ var n=parseInt(String(s.steps==null?"":s.steps).replace(/,/g,""),10)||0; return H.hasOwnProperty(s.name)?Math.max(n,H[s.name]):n; };
+ window.p871hard=function(d){ return !!(d&&d.stops&&d.stops.some(function(s){ return s&&!s.off&&H.hasOwnProperty(s.name); })); };
+})();</script>
 </body></html>
