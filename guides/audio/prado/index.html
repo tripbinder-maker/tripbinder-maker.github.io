@@ -491,7 +491,7 @@ function artistGroups(){const g=new Map();W.forEach(w=>{const k=AK(w);if(!g.has(
   return [...g.entries()].sort((a,b)=>a[0]==='미술관 건물'?1:b[0]==='미술관 건물'?-1:a[0].localeCompare(b[0],'ko'))}
 function artistList(){return artistGroups().flatMap(([k,l])=>l)}
 function navList(w){if(S.view==='artist')return artistList();const C=S.course&&COURSES[S.course];return C&&C.ids.includes(w.id)?C.ids.map(id=>byId[id]):listOf(w.f)}
-function seenHtml(w){const d=S.heard[w.id]?.done;return `<button class="btn ${d?'o':'p'}" id="seenBtn"${d?' aria-disabled="true"':''}>${d?'✓ 관람한 작품':'다 들었어요'}</button><p>해설을 끝까지 듣거나 '다 들었어요'를 누르면 관람한 작품으로 표시돼요. 기록은 이 기기에만 저장돼요.</p>`}
+function seenHtml(w){const d=S.heard[w.id]?.done;return `<button class="btn ${d?'o':'p'}" id="seenBtn"${d?' aria-disabled="true"':''}>${d?'✓ 관람한 작품':'다 들었어요'}</button><p>해설을 끝까지 듣거나 '다 들었어요'를 누르면 관람한 작품으로 표시돼요.${ALB?' 여행 앨범에도 담겨요.':''} 기록은 이 기기에만 저장돼요.</p>`}
 const OFF={busy:false,p:0};
 const OFFMB=Math.round(FAR().reduce((a,id)=>a+AUD[id].dur*6000,0)/1e6);const WEBBOX=`<div class="ag-web">이 화면에서는 「시녀들」만 바로 들을 수 있어요. 다른 작품은 웹에서 들려 드려요. <a href="https://tripbinder-maker.github.io/prado/" target="_blank" rel="noopener">웹에서 듣기</a></div>`;
 function renderTop(){const el=$('#top3');if(!el)return;
@@ -698,12 +698,13 @@ function play(){
   speakFrom();
 }
 function stop(){clearTimeout(PB.ah);clearTimeout(P.adv);P.gen++;P.playing=false;clearTimeout(P.timer);clearRT();clearInterval(P.tick);clearInterval(P.at);if(AU)try{AU.pause()}catch(e){}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
+let ALB=0;
 function finish(){
   stop();const h=(S.heard[cur.id]||={secs:0});const first=!h.done;
   h.done=true;h.si=0;if(S.last===cur.id)S.last=null;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
-  save();P.i=sentences(XT(cur)).length;drawPlayer();renderGuide();renderLog();renderAlbum();
+  save();tell();P.i=sentences(XT(cur)).length;drawPlayer();renderGuide();renderLog();renderAlbum();
   if($('#seenBox'))$('#seenBox').innerHTML=seenHtml(cur);renderTop();
-  if(first&&!S.auto)toast(`「${cur.t}」을(를) 관람한 작품으로 표시했어요`);
+  if(first&&!S.auto)toast(`「${cur.t}」을(를) ${ALB?'관람한 작품으로 표시하고 여행 앨범에 담았어요':'관람한 작품으로 표시했어요'}`);
   autoNext();
 }
 /* v14: auto play. When on, the next work in the current list opens and plays 2 s after one ends; stops after the last */
@@ -870,7 +871,7 @@ document.addEventListener('click',e=>{
   else if(t.hasAttribute('data-heart')){const id=t.closest('[data-a]').dataset.a;const a=S.album[id];a.heart=!a.heart;save();renderAlbum()}
   else if(t.hasAttribute('data-voice')){const id=t.closest('[data-a]').dataset.a;t.textContent='녹음 중… (시연)';t.disabled=true;setTimeout(()=>{S.album[id].voice=3+Math.floor(Math.random()*12);save();renderAlbum();toast('음성 메모를 남겼어요 (시연)')},1500)}
   else if(t.id==='resetLog'){if(!t.classList.contains('arm')){t.classList.add('arm');t.textContent='한 번 더 누르면 모두 지워져요';clearTimeout(t._tm);t._tm=setTimeout(()=>{t.classList.remove('arm');t.textContent='관람 기록 초기화'},4000);return}
-    clearTimeout(t._tm);t.classList.remove('arm');t.textContent='관람 기록 초기화';S.heard={};S.album={};S.seq=0;save();renderGuide();renderLog();renderAlbum();window.scrollTo(0,0);toast('관람 기록을 초기화했어요')}
+    clearTimeout(t._tm);t.classList.remove('arm');t.textContent='관람 기록 초기화';S.heard={};S.album={};S.seq=0;save();tell(1);renderGuide();renderLog();renderAlbum();window.scrollTo(0,0);toast('관람 기록을 초기화했어요')}
   else if(t.id==='endBtn')openSum();
   else if(t.id==='closeSum')$('#sum').classList.remove('on');
   else if(t.id==='copySum'){const r=summaryText();navigator.clipboard?.writeText(r.txt).then(()=>toast('요약을 복사했어요'),()=>toast('이 화면에서는 복사가 막혀 있어요'))||toast('이 화면에서는 복사가 막혀 있어요')}
@@ -929,6 +930,10 @@ if(lm){$('#resumePill')?.remove();(S.heard.meninas||={secs:0}).si=aIdxOf(o.pos[1
 if(AU){AU.addEventListener('timeupdate',()=>{const n=Date.now();if(n-(pput.t||0)>2000){pput.t=n;pput()}});AU.addEventListener('pause',pput);addEventListener('pagehide',pput)}
 /* 폰의 뒤로 버튼: 큰 사진 → 작품 → 목록 순서로. 더 닫을 것이 없으면 false */
 window.agBack=()=>{if($('#zoom').classList.contains('on')){closeZoom();return true}if(cur){closeSheet();return true}return false};
+/* 여행 앨범과 잇기: 앱 안에서 열렸을 때만. 앱은 지금 여행에 프라도가 있으면 in:1로 답함 */
+function tell(c){if(parent===window)return;try{parent.postMessage({tpAud:1,g:'prado',clr:c?1:0,L:heardList().map(w=>({i:w.id,t:w.t,a:w.a,o:w.o,at:S.heard[w.id].at||0,h:w.id==='meninas'?2:w.hi?1:0}))},'*')}catch(e){}}
+addEventListener('message',e=>{const m=e.data;if(e.source===parent&&parent!==window&&m&&m.tpApp===1&&m.t==='aud'){ALB=m.in?1:0;if(cur&&$('#seenBox'))$('#seenBox').innerHTML=seenHtml(cur)}});
+tell();
 renderTop();loadOffline();
 fetch(WB+'manifest.webmanifest',{mode:'no-cors'}).catch(()=>{});  // 막힌 곳인지 미리 알아보기(작은 파일)
 }
