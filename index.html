@@ -5165,7 +5165,7 @@ var n=0, iv=setInterval(function(){ if(!P.k||++n>200) return clearInterval(iv); 
 .ra-pg{position:relative;overflow:hidden;aspect-ratio:720/1208;border-radius:10px;background:#fff;box-shadow:0 0 0 1px rgba(38,48,28,.06),0 14px 36px rgba(38,48,28,.17)}
 .ra-pg.d{background:#f7ead8}
 .ra-pg u{position:absolute;inset:0;text-decoration:none}.ra-pg u>i{position:absolute;inset:0}
-.ra-pg .t{bottom:auto;height:32.12%}.ra-pg .p{position:absolute;left:0;right:0;top:32.12%;height:32.95%}.ra-pg .b{top:65.07%}
+.ra-pg .t{bottom:auto;height:30.13%}.ra-pg .p{position:absolute;left:0;right:0;top:30.13%;height:37.09%}.ra-pg .b{top:67.22%}
 .ra-pg .p,.ra-pg u{opacity:0;transition:opacity .7s,transform .8s cubic-bezier(.2,.7,.2,1)}.ra-pg .p{transform:scale(1.05)}.ra-pg .t,.ra-pg .b{transform:translateY(9px)}
 .ra-w.go .p,.ra-w.go u{opacity:1;transform:none}.ra-w.go .t{transition-delay:.45s}.ra-w.go .b{transition-delay:.95s}
 .ra-pg .nw{animation:rafd .38s both}@keyframes rafd{from{opacity:0}}
@@ -5175,6 +5175,7 @@ var n=0, iv=setInterval(function(){ if(!P.k||++n>200) return clearInterval(iv); 
 .ra-f i{position:absolute;left:50%;top:14px;width:148px;margin-left:-74px;aspect-ratio:400/711;border-radius:8px;box-shadow:0 0 0 1px rgba(38,48,28,.05),0 9px 24px rgba(38,48,28,.2);background-color:#fff!important}
 .ra-f i:nth-child(1){transform:translate(-94px,15px) rotate(-7deg)}.ra-f i:nth-child(2){transform:translate(94px,15px) rotate(7deg)}
 .h8s .ra-o{display:block;margin:12px auto 0;height:48px;padding:0 24px;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px #b9c6a5 inset;font-size:calc(15.5px*var(--fz,1));font-weight:700;color:#456623;cursor:pointer}
+.ra .ra-oh{text-align:center;margin-top:18px}.ra-os{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}.h8s .ra-os .ra-o{flex:1 1 140px;max-width:220px;margin:0;height:auto;min-height:48px;padding:8px 6px}
 .ra-h{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:18px;border-radius:16px;overflow:hidden}.ra-h i{aspect-ratio:1}
 .h8s.ra .h8-ft .pmb{max-width:560px;margin:0 auto;display:block}
 .ra button:focus-visible{outline:2px solid #557a2c!important;outline-offset:2px}
@@ -24737,8 +24738,9 @@ H8.wd=function(x){ return Math.max(48,H8.lab(x).length*11.2+36); };
 H8.stop=function(){ if(H8.st){ clearTimeout(H8.st.tm); if(H8.st.ro) H8.st.ro.disconnect(); H8.st=null; } };
 H8.toDay=function(b,d){ var c=b.closest(".br-card"); if(c) requestAnimationFrame(function(){ c.scrollIntoView({block:"start"}); }); };
 /* 앨범 미리 보기: 시안 가운데 고른 이탈리아 8일 앨범(home10/mk.py)을 앨범 창에 보여 줌(저장하지 않음). 12-26 현민 님 "앨범은 우리가 넣었던 시안들을 토대로 가장 잘 나온 것 하나를 샘플로 넣어줘" */
-H8.alb=function(){ if(!window.p843Open||H8.albw) return; H8.albw=1; var u="album/demo-it.json"; try{ u=new URL(u,document.baseURI).href; }catch(_){}
-  (H8.albd?Promise.resolve(H8.albd):fetch(u).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){ var P=d.ph; delete d.ph; d.days.forEach(function(x){ x.stops.forEach(function(s){ s.photos=s.photos.map(function(i){ return P[i]; }); }); }); return H8.albd=d; })).then(function(d){ H8.albw=0; if(!document.getElementById("moHome")) return; window.p843Demo=d; try{ window.p843Open(); }finally{ window.p843Demo=null; } },function(){ H8.albw=0; soon("앨범을 불러오지 못했어요. 인터넷 연결을 확인해 주세요"); }); };
+H8.albd={}; /* 둘째 샘플: 프랑스 8일 다이어리(home10/fr) */
+H8.alb=function(k){ if(!window.p843Open||H8.albw) return; H8.albw=1; k=k==="fr"?"fr":"it"; var u=k==="fr"?"album/demo-fr.json":"album/demo-it.json"; try{ u=new URL(u,document.baseURI).href; }catch(_){}
+  (H8.albd[k]?Promise.resolve(H8.albd[k]):fetch(u).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(d){ var P=d.ph; delete d.ph; d.days.forEach(function(x){ x.stops.forEach(function(s){ s.photos=s.photos.map(function(i){ return P[i]; }); }); }); return H8.albd[k]=d; })).then(function(d){ H8.albw=0; if(!document.getElementById("moHome")) return; window.p843Demo=d; try{ window.p843Open(); }finally{ window.p843Demo=null; } },function(){ H8.albw=0; soon("앨범을 불러오지 못했어요. 인터넷 연결을 확인해 주세요"); }); };
 /* 코스 칸: 고른 도시, 박수, 도시 사이 이동 시간, 만들기 단추 */
 H8.panel=function(st){ var C=H8.C, bx=st.co, h=st.sky.parentNode; h.classList.toggle("h8-on",!!C.length); st.sky.querySelectorAll(".h8-cn button").forEach(function(b,i){ b.setAttribute("aria-pressed",String(i===H8.cn())); });
   st.tt.innerHTML=C.length?"다음은<br>어디로 갈까요?":"어디로<br>떠나 볼까요?"; st.ss.innerHTML=C.length?'<b>'+H8.mon+'월</b> 낮 기온':"도시를 눌러 코스를 짜 보세요"; if(!C.length){ bx.innerHTML=""; return; } var T=C.reduce(function(a,x){ return a+x.n; },0);
@@ -24887,7 +24889,7 @@ H8.wall=function(){ var A=H8.RP, P=A[2]; if(!document.getElementById("p888i")){ 
 /*p_rec[*/
 /* p_rec 여행 기록과 앨범 소개 (12-29 21:39 현민 님 "기록페이지와 여행앨범을 묶어서 설명하는 페이지를 만들어줄 수 있을까?")
    앨범 장은 실제 앨범이 같은 기록으로 만든 화면을 찍은 것. 그림은 한 장(rec.webp)에 모여 있고 H8.RP가 자리 */
-H8.RI="img/rec.webp"; H8.RP=[1950,2707,{"p":[2,1882,600,332],"t0":[606,1882,600,323],"b0":[1214,811,600,352],"d0":[2,2,480,805],"t1":[1210,1882,600,323],"b1":[2,1526,600,352],"d1":[486,2,480,805],"t2":[2,2218,600,323],"b2":[606,1526,600,352],"d2":[970,2,480,805],"t3":[606,2218,600,323],"b3":[1210,1526,600,352],"d3":[1454,2,480,805],"c":[2,811,400,711],"l":[406,811,400,711],"s":[810,811,400,711],"g0":[1210,2218,160,160],"g1":[1374,2218,160,160],"g2":[1538,2218,160,160],"g3":[1702,2218,160,160],"g4":[2,2545,160,160],"g5":[166,2545,160,160],"g6":[330,2545,160,160],"g7":[494,2545,160,160],"g8":[658,2545,160,160],"g9":[822,2545,160,160]}];
+H8.RI="img/rec.webp"; H8.RP=[1950,2663,{"p":[1214,811,600,373],"t0":[606,1860,600,303],"b0":[2,1526,600,330],"d0":[2,2,480,805],"t1":[1210,1860,600,303],"b1":[606,1526,600,330],"d1":[486,2,480,805],"t2":[2,2194,600,303],"b2":[1210,1526,600,330],"d2":[970,2,480,805],"t3":[606,2194,600,303],"b3":[2,1860,600,330],"d3":[1454,2,480,805],"c":[2,811,400,711],"l":[406,811,400,711],"s":[810,811,400,711],"g0":[1210,2194,160,160],"g1":[1374,2194,160,160],"g2":[1538,2194,160,160],"g3":[1702,2194,160,160],"g4":[2,2501,160,160],"g5":[166,2501,160,160],"g6":[330,2501,160,160],"g7":[494,2501,160,160],"g8":[658,2501,160,160],"g9":[822,2501,160,160]}];
 H8.rp=function(n){ var A=H8.RP, p=A[2][n], f=function(v){ return v.toFixed(3)+"%"; }; return "background:url("+H8.RI+") "+f(p[0]/(A[0]-p[2])*100)+" "+f(p[1]/(A[1]-p[3])*100)+"/"+f(A[0]/p[2]*100)+" "+f(A[1]/p[3]*100)+" no-repeat"; };
 H8.RK=["설렘","노을","평온","행복"];
 H8.log=function(){ var on=window.PB&&PB.on&&PB.on(), k=1, sty="m", say="사진 찍어주느라 고생한 동행에게 이 영광을", al={m:"매거진",d:"다이어리"},
@@ -24899,7 +24901,7 @@ H8.log=function(){ var on=window.PB&&PB.on&&PB.on(), k=1, sty="m", say="사진 �
   +'<div class="ra-l">한 줄</div><p class="ra-s">'+say+'</p></div><p class="ra-n">스티커, 한 줄, 해시태그 중 하나만 남겨도 기록이 돼요.</p></section>'
   +'<section class="ra-a"><h3><small>여행을 마치면</small>앨범이 자동으로 완성돼요</h3><div class="ra-g" role="group" aria-label="앨범 스타일">'+["m","d"].map(function(s){ return '<button type="button" data-ra="s" data-s="'+s+'" aria-pressed="'+(s===sty)+'">'+al[s]+'</button>'; }).join("")+'</div>'
   +'<div class="ra-w" data-s="'+sty+'"><figure>'+pg("m",'<u class="t">'+im("t"+k)+'</u>'+im("p","p")+'<u class="b">'+im("b"+k)+'</u>')+'<figcaption>매거진</figcaption></figure><figure>'+pg("d",'<u>'+im("d"+k)+'</u>')+'<figcaption>다이어리</figcaption></figure></div><p class="ra-n">고른 스티커와 한 줄 후기에 맞춰 어울리는 문구와 속지를 담아 드려요.</p></section>'
-  +'<section class="ra-b"><h3>표지부터 마지막 장까지 <br>한 권으로 이어져요</h3><p>지나온 도시와 발자취도 자동으로 담기고 <br>하나의 스토리로 만들어 드려요.</p><div class="ra-f" aria-hidden="true">'+im("l")+im("s")+im("c")+'</div><button type="button" class="ra-o" data-ra="al">샘플 앨범 보기</button></section>'
+  +'<section class="ra-b"><h3>표지부터 마지막 장까지 <br>한 권으로 이어져요</h3><p>지나온 도시와 발자취도 자동으로 담기고 <br>하나의 스토리로 만들어 드려요.</p><div class="ra-f" aria-hidden="true">'+im("l")+im("s")+im("c")+'</div><p class="ra-n ra-oh">샘플 앨범 두 권을 펼쳐 보세요.</p><div class="ra-os"><button type="button" class="ra-o" data-ra="al" data-al="it">이탈리아 매거진 보기</button><button type="button" class="ra-o" data-ra="al" data-al="fr">프랑스 다이어리 보기</button></div></section>'
   +'<section class="ra-x"><h3>앨범에 없는 사진도 <br>함께 간직해요</h3><p>'+(on?"여행마다 사진을 300장까지 담을 수 있어요.":"앨범에 넣지 않은 사진도 같이 보관하실 수 있어요.")+'</p><div class="ra-h" aria-hidden="true">'+[0,1,2,3,4,5,6,7,8,9].map(function(i){ return im("g"+i); }).join("")+'</div></section></div>'+H8.FT,"여행 기록과 앨범");
   bg.classList.add("ra"); var x0=bg.p46x; bg.p46x=function(){ if(!document.getElementById("p843")) x0(); }; /* 샘플 앨범이 위에 떠 있을 때는 앨범만 닫히게 */ var sc=bg.querySelector(".ra-sc"), W=bg.querySelector(".ra-w"), A=bg.querySelector(".ra-a");
   var sw=function(u,n){ var o=u.lastChild, x=document.createElement("i"); x.style.cssText=H8.rp(n); x.className="nw"; u.appendChild(x); setTimeout(function(){ while(u.firstChild!==x&&u.contains(x)) u.removeChild(u.firstChild); },420); };
@@ -24907,7 +24909,7 @@ H8.log=function(){ var on=window.PB&&PB.on&&PB.on(), k=1, sty="m", say="사진 �
   var im0=new Image(), go=function(){ bg.classList.add("rdy"); if(!window.IntersectionObserver){ W.classList.add("go"); return; } var io=new IntersectionObserver(function(E){ if(E.some(function(x){ return x.isIntersecting; })){ W.classList.add("go"); io.disconnect(); } },{root:sc,rootMargin:"0px 0px -22% 0px"}); io.observe(W); }; im0.onload=im0.onerror=go; im0.src=H8.RI;
   sc.addEventListener("scroll",function(){ bg.classList.toggle("sd",sc.scrollTop>8); },{passive:true});
   bg.addEventListener("click",function(ev){ var t=ev.target.closest("[data-ra]"); if(!t) return; var a=t.dataset.ra, pr=function(){ t.parentNode.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed",String(b===t)); }); };
-    if(a==="al"){ H8.alb(); return; }
+    if(a==="al"){ H8.alb(t.dataset.al); return; }
     if(a==="s"){ pr(); W.dataset.s=t.dataset.s; return; }
     if(+t.dataset.i===k) return; k=+t.dataset.i; pr(); W.classList.add("go"); sw(W.querySelector(".m .t"),"t"+k); sw(W.querySelector(".m .b"),"b"+k); sw(W.querySelector(".d u"),"d"+k);
     /* 바뀐 문구가 화면 밖이면 스티커와 앨범이 함께 보이는 자리로 */ var r=W.getBoundingClientRect(), s=sc.getBoundingClientRect(), y=bg.querySelector(".ra-k").getBoundingClientRect().top-s.top-70, d=r.top+r.width*.55-s.bottom; if(d>0) sc.scrollBy({top:Math.min(d,y),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"}); }); };
