@@ -18341,7 +18341,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
     const same=()=>typeof TRIP!=="undefined"&&TRIP&&TRIP.tid===tid;
     const close=()=>{ if(dead) return; dead=1; clearTimeout(t6); removeEventListener("message",onM); document.removeEventListener("keydown",onK,true); ov.remove(); if(!document.getElementById("p526")&&!document.getElementById("moAlb")) document.documentElement.classList.remove("alb-open"); if(touched&&same()) call(changed); };
     const old=()=>{ if(dead) return; close(); if(tid==="h8demo") return; bad=1; window.p526Story(i0); bad=0; };
-    const onM=async e=>{ const m=e.data; if(e.source!==fr.contentWindow||!m||m.tpAlb!==1) return;
+    const onM=async e=>{ const m=e.data; if(e.source!==fr.contentWindow||!m||m.tpAlb!==1) return; if(m.t==="pg"){ fr.title="여행 앨범, "+String(m.s||"").slice(0,90); return; } /* p_albcm */
       if(m.t==="ready"){ if(!got){ got=1; clearTimeout(t6); say("trip",{d:D}); } }
       else if(m.t==="shown"){ shown=1; ov.classList.add("on"); try{ fr.contentWindow.focus(); }catch(_){} }
       else if(m.t==="fail"){ try{ console.warn("album",m.m); }catch(_){} old(); }
