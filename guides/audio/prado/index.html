@@ -220,20 +220,25 @@ button.big{width:calc(100% - 36px);text-align:left;cursor:zoom-in}
 
 /* v4: 볼 곳 표시 (영역 강조, 자동 확대, 문장 타이밍) */
 .big .ph.fit.cw{min-height:0}
-.cam{position:absolute;top:0;left:0;transform-origin:50% 50%;transition:transform 1.4s cubic-bezier(.33,0,.2,1);will-change:transform;--s:1;z-index:1}
+.cam{position:absolute;top:0;left:0;transform-origin:50% 50%;transition:transform 2s cubic-bezier(.45,.05,.25,1);will-change:transform;--s:1;z-index:1}
 .big .ph.fit .cam img{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:fill}
 .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ov .dim{fill:rgba(8,7,6,.6);transition:opacity 1s ease}
-.ov .shs{filter:drop-shadow(0 0 3px rgba(0,0,0,.75))}
-.ov .sh{fill:none;stroke:#ffd27a;stroke-width:calc(2.5px / var(--s,1));vector-effect:non-scaling-stroke}
-.ov .sh.new{animation:shIn .9s ease-out,shPulse 2.4s ease-in-out .9s 1}
-.ov .sh.out,.ov .mk .out{animation:shOut .9s ease forwards}.ov .mk .new{animation:shIn .9s ease-out}
-@keyframes shIn{from{opacity:0}to{opacity:1}}@keyframes shOut{from{opacity:1}to{opacity:0}}@keyframes shPulse{0%,100%{opacity:1}50%{opacity:.55}}
+.drift{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform;z-index:1}
+.ov .dim{fill:rgba(8,7,6,.6);transition:opacity 1.4s cubic-bezier(.4,0,.2,1)}
+.ov .shs{filter:drop-shadow(0 0 7px rgba(255,220,160,.32))}
+.ov .sh{fill:rgba(255,236,200,.07);stroke:none}
+.ov .sh,.ov .mk>*{transform-box:fill-box;transform-origin:center}
+.ov .sh.new{animation:shIn 1.2s cubic-bezier(.22,.61,.36,1) both,shGlow 3s ease-in-out 1.2s 1}
+.ov .sh.out,.ov .mk .out{animation:shOut 1.2s cubic-bezier(.4,0,.2,1) forwards}.ov .mk .new{animation:shIn 1.2s cubic-bezier(.22,.61,.36,1) both}
+@keyframes shIn{from{opacity:0;scale:1.08}to{opacity:1;scale:1}}@keyframes shOut{from{opacity:1;scale:1}to{opacity:0;scale:.97}}@keyframes shGlow{0%,100%{opacity:1}50%{opacity:.55}}
+.labs .lab.out b{animation:labOut 1s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes labOut{from{opacity:1}to{opacity:0}}
+@media (prefers-reduced-motion:reduce){.ov .sh.new,.ov .mk .new,.labs .lab.new b{animation-duration:.01s}.ov .sh.new{animation:none}}
 .labs{position:absolute;inset:0;pointer-events:none}
 .labs .lab{position:absolute;width:0;height:0;transform:scale(calc(1 / var(--s,1)));transform-origin:0 0}
 .labs .lab b{position:absolute;left:0;top:0;white-space:nowrap;background:rgba(20,18,16,.9);color:#fff;font-size:13px;font-weight:600;padding:3px 9px;border-radius:10px;border:1px solid rgba(255,210,122,.55)}
-.labs .lab.new b{animation:labIn .9s ease-out}
-@keyframes labIn{from{opacity:0}to{opacity:1}}
+.labs .lab.new b{animation:labIn 1.1s cubic-bezier(.22,.61,.36,1) .2s both}
+@keyframes labIn{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
 .zw{position:relative;flex:none;transform-origin:center;will-change:transform;--s:1}
 .zoom .zw img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;transform:none}
 .zl{position:absolute;left:0;right:0;bottom:46px;display:flex;gap:6px;overflow-x:auto;padding:0 14px;z-index:2;touch-action:pan-x;scrollbar-width:none}
@@ -339,6 +344,8 @@ button.big{width:calc(100% - 36px);text-align:left;cursor:zoom-in}
 .mvd{margin-top:8px;padding:10px 14px;border-radius:12px;background:rgba(255,255,255,.07);font-size:14px;line-height:1.65;color:#e8e3da}
 .mvd ul{margin:0;padding-left:18px}.mvd li+li{margin-top:4px}
 #close,#plist,#pauto,.nav,.top{display:none!important}</style>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f1d1a">
 </head>
 <body>
 <div class="app" hidden>
@@ -373,7 +380,7 @@ button.big{width:calc(100% - 36px);text-align:left;cursor:zoom-in}
     <div class="pad">
       <small style="color:var(--mute)">앨범</small>
       <h2 id="albumTitle">프라도 관람 앨범</h2>
-      <p class="lead">해설을 끝까지 듣거나 '봤어요'를 누른 작품이 자동으로 담겨요. 사진, 하트, 메모를 남겨 보세요.</p>
+      <p class="lead">해설을 끝까지 듣거나 '다 들었어요'를 누른 작품이 자동으로 담겨요. 사진, 하트, 메모를 남겨 보세요.</p>
       <div class="trip"><span aria-hidden="true">🗓</span><div>여행 앱에서는 이 앨범이 <b>마드리드 여행 첫째 날 · 프라도</b> 일정에 자동으로 붙어요. <span style="color:var(--mute)">(시제품에서는 연결 안 됨)</span></div></div>
       <div id="albumList"></div>
       <button class="btn p end" id="endBtn">관람 마치고 요약 카드 만들기</button>
@@ -392,8 +399,8 @@ button.big{width:calc(100% - 36px);text-align:left;cursor:zoom-in}
 const FLOORS={"0": {"name": "0층", "sub": "아래층", "intro": "플랑드르와 이탈리아 초기 그림, 뒤러, 그리고 고야의 「5월 3일」과 검은 그림이 있어요."}, "1": {"name": "1층", "sub": "중심층", "intro": "벨라스케스의 「시녀들」을 중심으로 스페인 황금시대, 티치아노, 루벤스, 고야의 궁정 그림이 있어요."}, "2": {"name": "2층", "sub": "위층", "intro": "고야가 왕실 태피스트리를 위해 그린 밝은 밑그림과, 프라도에 하나뿐인 렘브란트 그림이 있어요."}};
 const W=[{"id":"meninas","f":"1","t":"시녀들","o":"Las Meninas, 1656","a":"디에고 벨라스케스","room":"1층 · 벨라스케스 전시실","c":["#57422a","#231a0f","#110d09"],"hi":1,"v":1,"zone":"벨라스케스"}];
 /* 해설 두 가지: b 입문 2분 (처음 보는 분), e 심화 3분 (미술을 아는 분). 빈 줄은 문단 */
-const TX={"meninas":{"b":"디에고 벨라스케스의 「시녀들」입니다. 1656년 작품이에요. 먼저 한가운데의 금발 소녀를 보세요. 펠리페 4세의 딸 마르가리타 공주입니다. 이때 다섯 살이었죠. 공주 왼쪽에는 무릎 꿇은 시녀가 작은 붉은 잔에 마실 것을 건네고, 오른쪽에도 몸을 살짝 숙인 시녀가 있습니다. 그 오른쪽에는 왕실에서 함께 지내던 왜소증을 가진 여인 마리바르볼라와 소년 니콜라시토가 서 있고, 바닥에는 커다란 개가 졸고 있어요.\n\n당시 유럽 왕실에서는 왜소증이 있는 사람들을 왕족의 곁에 두고 말벗이나 놀이 상대로 삼는 관습이 있었습니다. 하지만 벨라스케스는 이들을 구석의 소품처럼 숨기지 않고, 공주 바로 옆 빛이 잘 드는 앞자리에 사실적으로 배치했죠. 그의 시선이 신분을 떠나 모든 인간을 동등하게 바라보고 있었음을 보여 줍니다. 덕분에 이 그림은 격식 있는 왕실 초상화라기보다, 살아 숨 쉬는 궁정의 한 장면을 포착한 듯 자연스럽게 다가옵니다.\n\n이제 시선을 왼쪽으로 옮겨 보세요. 붓과 팔레트를 든 남자, 바로 화가 벨라스케스 자신이에요. 궁정 화가가 왕족 곁에 자기 모습을 직접 그려 넣은 거죠. 화가의 가슴에는 붉은 십자가가 보입니다. 귀족에게 주는 산티아고 기사단의 표시인데, 벨라스케스는 그림을 완성하고 3년 뒤에야 이 영예를 받았어요. 그래서 나중에 십자가를 덧그린 거예요. 그는 이 작품을 통해 그림 그리기가 단순한 손재주가 아니라, 귀족에게 어울리는 지적인 일이라고 드러낸 것이죠.\n\n화가 앞에는 뒷면만 보이는 커다란 캔버스가 서 있어요. 그는 무엇을 그리고 있을까요? 힌트는 뒷벽의 작은 거울에 있습니다. 거기에 희미하게 비친 두 사람이 바로 펠리페 4세와 마리아나 왕비예요. 왕과 왕비는 지금 우리가 서 있는 그림 밖 자리에서 이 장면을 바라보고 있죠. 화가와 공주, 그리고 여러 인물이 일제히 정면, 곧 우리 쪽을 향하는 이유도 바로 그 때문입니다.\n\n결국 이 그림 앞에 선 우리는 왕과 왕비의 자리, 곧 화가가 그리는 모델의 자리에 서게 됩니다. 관람객인 우리가 그림의 모델이 되었다는 사실을 깨닫는 순간, 보는 사람과 보이는 사람의 관계가 뒤바뀌는 거예요. 그림의 차원을 넘어 관람객과 작품의 관계까지 그려 낸 벨라스케스, 정말 대단하지 않나요?"}};
-const AUD={"meninas":{"src":"meninas.mp3","dur":172.2,"b":[0,3.48,6.36,9.48,13.1,15.48,24.82,36.99,45.94,56.08,62.1,72.48,75.55,81.97,87.13,91.21,100.07,103.51,113.5,118.05,120.77,124.37,130.67,136.85,146.25,154.82,164.12]}};
+const TX={"meninas":{"b":"디에고 벨라스케스의 「시녀들」입니다. 1656년 작품이에요. 먼저 한가운데의 금발 소녀를 보세요. 펠리페 4세의 딸 마르가리타 공주입니다. 이때 다섯 살이었죠. 공주 왼쪽에는 무릎 꿇은 시녀가 작은 붉은 잔에 마실 것을 건네고, 오른쪽에도 몸을 살짝 숙인 시녀가 있습니다. 그 오른쪽에는 왕실에서 함께 지내던 왜소증을 가진 여인 마리바르볼라와 소년 니콜라시토가 서 있고, 바닥에는 커다란 개가 졸고 있어요.\n\n당시 유럽 왕실에서는 왜소증이 있는 사람들을 왕족의 곁에 두고 말벗이나 놀이 상대로 삼는 관습이 있었습니다. 그림에서도 이들은 왕족 곁의 소품처럼 구석에 작게 놓이거나, 우스꽝스럽게 그려져 왕족을 돋보이게 하는 역할을 맡곤 했어요. 하지만 벨라스케스는 이들을 공주 바로 옆, 빛이 잘 드는 앞자리에 세우고 과장 없이 있는 그대로 그렸습니다. 이들을 밀어내지 않고 한 화면에 함께 담은 데서, 화폭 안에서만큼은 신분의 높낮이를 넘어 모두가 동등한 인격체라는 인본주의적 시선이 읽혀요. 덕분에 이 그림은 격식 있는 왕실 초상화라기보다, 살아 숨 쉬는 궁정의 한 장면처럼 자연스럽게 다가옵니다.\n\n「시녀들」이라는 제목도 이런 느낌을 살려 줘요. 이 그림은 오랫동안 「펠리페 4세의 가족」으로 불렸습니다. 왕과 왕실 혈통에 초점을 맞춘 이름이죠. 그러다 1843년 프라도 미술관이, 벨라스케스의 전기를 쓴 팔로미노의 글에서 따와 「시녀들」이라는 새 이름을 붙였어요. 한가운데에 공주가 있는데도 곁의 시녀들을 제목으로 삼으면서, 권위적인 왕실 초상화가 아니라 공주와 시녀들, 주변 사람들이 한데 어우러진 궁정의 한순간으로 이 그림을 바라보게 한 거예요.\n\n다시 그림으로 돌아가 볼까요? 이번에는 시선을 왼쪽으로 옮겨 보세요. 붓과 팔레트를 든 남자가 보이죠. 바로 화가 벨라스케스 자신이에요. 궁정의 모습을 그리는 자기 모습까지 화면에 그려 넣었습니다. 화가의 가슴에 있는 붉은 십자가를 보세요. 스페인 귀족 사회에서 손꼽히는 명예였던 '산티아고 기사단'의 표시예요. 벨라스케스는 그림을 완성하고 3년 뒤에야 이 영예를 받았고, 그래서 십자가는 나중에 덧그려졌습니다. 이 십자가는 화가 자신의 신분 상승을 보여 주는 중요한 상징이자, 그림이 단순한 손재주가 아니라 왕족 곁에 나란히 설 만한 고귀한 예술이라는 선언이기도 해요.\n\n이 그림에는 구도에 숨은 재미있는 장치도 있어요. 화가 앞에 뒷면만 보이는 커다란 캔버스가 서 있죠? 그는 무엇을 그리고 있을까요? 힌트는 뒷벽의 작은 거울에 있습니다. 거울에 희미하게 비친 두 사람이 바로 펠리페 4세와 마리아나 왕비예요. 왕과 왕비는 지금 우리가 선 자리, 곧 그림 밖에서 이 장면을 바라보고 있습니다. 화가와 공주, 여러 인물이 일제히 정면, 우리 쪽을 향하는 것도 그 때문이죠.\n\n이 그림 앞에 선 우리는 어느새 왕과 왕비의 자리, 곧 화가가 그리는 모델의 자리에 서 있다는 사실을 깨닫습니다. 거울 하나를 그려 넣었을 뿐인데, 그림을 보던 우리가 그림 속 인물들에게 보이는 사람이 되는 거예요. 보는 사람과 보이는 사람의 관계를 뒤바꾸고, 그림 밖의 관람객까지 작품 안으로 끌어들인 벨라스케스, 정말 대단하지 않나요?"}};
+const AUD={"meninas":{"src":"meninas-2.mp3","dur":247.416,"b":[0.29,3.49,6.42,9.7,13.11,15.54,24.86,37.05,46.78,57.47,67.81,80.13,90.38,94.44,99.37,103.28,114.31,132.06,134.54,137.92,140.77,144.24,148.84,152.87,158.77,167.55,181.09,185.53,189.99,191.58,196.16,203.11,210.59,218.48,227.8,236.07]}};
 const XT=w=>(TX[w.id]&&TX[w.id].b)||"";
 const COURSES={};
 const PD='위키미디어 공용 · 퍼블릭 도메인';
@@ -473,7 +480,7 @@ function artistGroups(){const g=new Map();W.forEach(w=>{const k=AK(w);if(!g.has(
   return [...g.entries()].sort((a,b)=>a[0]==='미술관 건물'?1:b[0]==='미술관 건물'?-1:a[0].localeCompare(b[0],'ko'))}
 function artistList(){return artistGroups().flatMap(([k,l])=>l)}
 function navList(w){if(S.view==='artist')return artistList();const C=S.course&&COURSES[S.course];return C&&C.ids.includes(w.id)?C.ids.map(id=>byId[id]):listOf(w.f)}
-function seenHtml(w){const d=S.heard[w.id]?.done;return `<button class="btn ${d?'o':'p'}" id="seenBtn"${d?' aria-disabled="true"':''}>${d?'✓ 관람한 작품':'봤어요'}</button><p>해설을 끝까지 듣거나 '봤어요'를 누르면 관람한 작품으로 표시돼요. 기록은 이 기기에만 저장돼요.</p>`}
+function seenHtml(w){const d=S.heard[w.id]?.done;return `<button class="btn ${d?'o':'p'}" id="seenBtn"${d?' aria-disabled="true"':''}>${d?'✓ 관람한 작품':'다 들었어요'}</button><p>해설을 끝까지 듣거나 '다 들었어요'를 누르면 관람한 작품으로 표시돼요. 기록은 이 기기에만 저장돼요.</p>`}
 const OFF={busy:false,p:0};
 const NA=typeof AUD!=='undefined'?Object.keys(AUD).length:0,OFFMB=(2.8+(typeof AUD!=='undefined'?Object.values(AUD).reduce((a,x)=>a+x.dur*4000,0):0)/1e6).toFixed(1),APPMB=45;
 function renderTop(){const el=$('#top3');if(!el)return;
@@ -488,13 +495,20 @@ function renderTop(){const el=$('#top3');if(!el)return;
    ${OFF.busy?`<div class="ob"><div style="width:${OFF.p*100}%"></div></div>`:''}
 </div>`;
 }
-async function saveOffline(){if(OFF.busy)return;OFF.busy=true;OFF.p=0;renderTop();
+async function saveOne(c,u){for(let k=0;k<2;k++){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),90000);try{const r=await fetch(u,{cache:'reload',signal:ac.signal});if(r.ok){await c.put(u,r);clearTimeout(tm);return true}}catch(e){}clearTimeout(tm)}return false}
+async function saveOffline(){if(OFF.busy)return;const again=!!S.off;OFF.busy=true;OFF.p=0;renderTop();
   const urls=W.map(w=>'img/'+w.id+'.jpg').concat(NA?Object.values(AUD).map(x=>x.src):[]);let c=null,ok=0,st=0;
   try{if('caches' in window)c=await caches.open(KEY+'-offline')}catch(e){c=null}
-  for(let i=0;i<urls.length;i++){try{const r=await fetch(urls[i],{cache:'reload'});if(r.ok){ok++;if(c){try{await c.put(urls[i],r.clone());st++}catch(e){}}}}catch(e){}
+  for(let i=0;i<urls.length;i++){try{if(c){if(!again&&await c.match(urls[i])){ok++;st++}else if(await saveOne(c,urls[i])){ok++;st++}}else{const r=await fetch(urls[i],{cache:'reload'});if(r.ok)ok++}}catch(e){}
     OFF.p=(i+1)/urls.length;const b=document.querySelector('#top3 .ob div');if(b)b.style.width=OFF.p*100+'%'}
-  OFF.busy=false;S.off={at:Date.now(),ok,stored:st};save();renderTop();toast(ok?`사진${NA?'과 녹음 파일':''} ${ok}개를 미리 받아 뒀어요`:'사진을 받지 못했어요. 연결을 확인해 주세요');
+  OFF.busy=false;const all=st===urls.length;S.off=all?{at:Date.now(),ok,stored:st}:null;await warmFonts();save();renderTop();toast(all?`사진${NA?'과 녹음 파일':''} ${st}개를 미리 받아 뒀어요`:`${urls.length}개 중 ${st}개 저장했어요. 다시 누르면 남은 ${urls.length-st}개만 받아요`);
 }
+async function warmFonts(){try{
+  const css=[...document.querySelectorAll('link[rel="stylesheet"]')].map(l=>fetch(l.href,{mode:'no-cors'}).catch(()=>{}));
+  const woff=performance.getEntriesByType('resource').map(r=>r.name).filter(u=>/\.woff2?(\?|$)|fonts\.gstatic\.com/.test(u)).map(u=>fetch(u,{mode:'cors'}).catch(()=>{}));
+  await Promise.all(css.concat(woff));
+}catch(e){}}
+setTimeout(()=>{if(S.off&&'caches' in window)caches.open(KEY+'-offline').then(c=>c.keys()).then(k=>{if(k.length<W.length+NA){S.off=null;save();renderTop()}}).catch(()=>{})},800);
 function renderMap(){
   const b=$('#mapBtn'),m=$('#fmap');const HF=S.course||S.view==='artist';b.parentNode.style.display=HF?'none':'';if(HF){m.hidden=true;return}b.setAttribute('aria-pressed',!!S.map);b.textContent=S.map?'층 배치도 닫기':'층 배치도 보기';m.hidden=!S.map;if(!S.map)return;
   const M=MAP[S.floor],L=listOf(S.floor);
@@ -527,17 +541,20 @@ function allSet(id){const A=SP[id]||[],L=groups(id).flatMap(g=>g.j),ar=p=>p[3]*p
 function placeLabs(list,A,cw,ch,s){const out=[],placed=[];if(!cw||!ch)return out;
   const lh=24/s/ch*100,gy=5/s/ch*100,m=3/s/cw*100;
   list.forEach(j=>{const p=A[j];if(!p[5])return;const [,cx,cy,w,h]=p,lw=Math.min(100,(p[5].length*13.4+20)/s/cw*100);
-    const Lx=cx-w/2,Rx=cx+w/2,T=cy-h/2,B=cy+h/2,xs=[cx-lw/2,Lx,Rx-lw],ys=[T-gy-lh,B+gy,cy-lh/2];let best=null;
-    out:for(const y of ys){if(y<0||y+lh>100)continue;for(const x0 of xs){const x=Math.min(100-lw,Math.max(0,x0)),b=[x,y,x+lw,y+lh];
-      if(placed.some(q=>!(b[2]+m<q[0]||b[0]>q[2]+m||b[3]<q[1]||b[1]>q[3])))continue;best=b;break out}}
+    const Lx=cx-w/2,Rx=cx+w/2,T=cy-h/2,B=cy+h/2,xs=[cx-lw/2,Lx,Rx-lw],mx=4/s/cw*100;
+    const C=[];[T-gy-lh,B+gy].forEach(y=>xs.forEach(x=>C.push([x,y])));C.push([Lx-mx-lw,cy-lh/2,1],[Rx+mx,cy-lh/2,1]);xs.forEach(x=>C.push([x,cy-lh/2]));if(p[8]==='in')C.unshift([typeof p[9]==='number'?p[9]-lw/2:cx-lw/2,cy-lh/2]);else if(p[8]==='below')C.unshift(...xs.map(x=>[x,B+gy]));
+    const av=A.filter((q,k)=>k!==j&&q[3]*q[4]<w*h).map(q=>[q[1]-q[3]/2,q[2]-q[4]/2,q[1]+q[3]/2,q[2]+q[4]/2]);
+    const hit=(b,L,g)=>L.some(q=>!(b[2]+g<q[0]||b[0]>q[2]+g||b[3]<q[1]||b[1]>q[3]));let best=null;
+    for(const strict of [true,false]){for(const [x0,y,sd] of C){if(y<0||y+lh>100||(sd&&(x0<0||x0+lw>100)))continue;const x=Math.min(100-lw,Math.max(0,x0)),b=[x,y,x+lw,y+lh];
+      if(hit(b,placed,m)||(strict&&hit(b,av,0)))continue;best=b;break}if(best)break}
     if(best){placed.push(best);out.push({j,x:best[0],y:best[1]})}});return out}
 function chipBtns(w){const G=groups(w.id);if(!G.length)return'';
   return `<button class="look all" data-sp="all" aria-pressed="false">전체</button>`+G.map((g,k)=>`<button class="look" data-sp="${k}" aria-pressed="false">${esc(g.lab)}</button>`).join('')}
-const ovSkel=k=>`<defs><filter id="${k}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="0.9"/></filter><mask id="${k}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g class="mk" filter="url(#${k}f)"></g></mask></defs><rect class="dim" width="100" height="100" mask="url(#${k}m)" style="opacity:0"/><g class="shs"></g>`;
+const ovSkel=k=>`<defs><filter id="${k}f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.2"/></filter><mask id="${k}m" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><g class="mk" filter="url(#${k}f)"></g></mask></defs><rect class="dim" width="100" height="100" mask="url(#${k}m)" style="opacity:0"/><g class="shs"></g>`;
 const shp=(p,extra)=>p[6]==='r'?`<rect x="${p[1]-p[3]/2}" y="${p[2]-p[4]/2}" width="${p[3]}" height="${p[4]}" rx="1.2"${extra}/>`:`<ellipse cx="${p[1]}" cy="${p[2]}" rx="${p[3]/2}" ry="${p[4]/2}"${extra}/>`;
 function labHTML(p,isNew){if(!p[5])return'';const [,cx,cy,w,h]=p,top=cy-h/2,bot=cy+h/2;let y,ty,x,tx;
-  if(top>9){y=top;ty='calc(-100% - 5px)'}else if(bot<91){y=bot;ty='5px'}else{y=cy;ty='-50%'}
-  if(cx<20){x=Math.max(1,cx-w/2);tx='0'}else if(cx>80){x=Math.min(99,cx+w/2);tx='-100%'}else{x=cx;tx='-50%'}
+  if(p[8]==='in'){y=cy;ty='-50%'}else if(p[8]==='below'&&bot<91){y=bot;ty='5px'}else if(top>9){y=top;ty='calc(-100% - 5px)'}else if(bot<91){y=bot;ty='5px'}else{y=cy;ty='-50%'}
+  if(typeof p[9]==='number'){x=p[9];tx='-50%'}else if(cx<20){x=Math.max(1,cx-w/2);tx='0'}else if(cx>80){x=Math.min(99,cx+w/2);tx='-100%'}else{x=cx;tx='-50%'}
   return `<span class="lab${isNew?' new':''}" style="left:${x}%;top:${y}%"><b style="transform:translate(${tx},${ty})">${esc(p[5])}</b></span>`}
 const PV={},SIG={};
 function renderOv(sv,lb,list,key,force,cw,ch,sc){if(!sv||!cur)return;const sig=cur.id+':'+list.join()+':'+Math.round((cw||0)*(sc||1));if(!force&&SIG[key]===sig)return;SIG[key]=sig;
@@ -545,7 +562,8 @@ function renderOv(sv,lb,list,key,force,cw,ch,sc){if(!sv||!cur)return;const sig=c
   sv.querySelector('.mk').innerHTML=list.map(j=>shp(A[j],` fill="#000"${pv.includes(j)?'':' class="new"'}`)).join('')+(list.length?gone.map(j=>shp(A[j],' fill="#000" class="out"')).join(''):gone.map(j=>shp(A[j],' fill="#000"')).join(''));
   sv.querySelector('.dim').style.opacity=list.length?1:0;
   sv.querySelector('.shs').innerHTML=list.map(j=>shp(A[j],` class="sh${pv.includes(j)?'':' new'}"`)).join('')+gone.map(j=>shp(A[j],' class="sh out"')).join('');
-  if(lb)lb.innerHTML=placeLabs(list,A,cw,ch,sc||1).map(o=>`<span class="lab${pv.includes(o.j)?'':' new'}" style="left:${o.x}%;top:${o.y}%"><b>${esc(A[o.j][5])}</b></span>`).join('');PV[key]=list.slice()}
+  if(lb){const pl=placeLabs(list,A,cw,ch,sc||1),old=PLB[key]||{};lb.innerHTML=pl.map(o=>`<span class="lab${pv.includes(o.j)?'':' new'}" style="left:${o.x}%;top:${o.y}%"><b>${esc(A[o.j][5])}</b></span>`).join('')+gone.filter(j=>old[j]&&A[j][5]).map(j=>`<span class="lab out" style="left:${old[j].x}%;top:${old[j].y}%"><b>${esc(A[j][5])}</b></span>`).join('');PLB[key]=Object.fromEntries(pl.map(o=>[o.j,o]))}PV[key]=list.slice()}
+const PLB={};
 const C={W:0,H:0,dw:0};
 const PC={W:0,H:0,dw:0,on:false};
 function layoutCam(){const wr=$('#camWrap'),c=$('#cam');if(!wr||!c||!cur)return;const [nw,nh]=DIM[cur.id]||[4,3];
@@ -554,7 +572,7 @@ function layoutCam(){const wr=$('#camWrap'),c=$('#cam');if(!wr||!c||!cur)return;
 function camTo(list,c=$('#cam'),D=C){if(!c||!D.dw)return;const A=SP[cur.id]||[];let s=1,tx=0,ty=0;
   const all=P.showAll;
   if(list.length&&!all){let x0=100,x1=0,y0=100,y1=0;list.forEach(j=>{const p=A[j];x0=Math.min(x0,p[1]-p[3]/2);x1=Math.max(x1,p[1]+p[3]/2);y0=Math.min(y0,p[2]-p[4]/2);y1=Math.max(y1,p[2]+p[4]/2)});
-    const rw=Math.max(1,(x1-x0)/100*D.dw),rh=Math.max(1,(y1-y0)/100*D.H);s=Math.min(.62*D.W/rw,.62*D.H/rh,2.4);
+    const rw=Math.max(1,(x1-x0)/100*D.dw),rh=Math.max(1,(y1-y0)/100*D.H);s=Math.min(.66*D.W/rw,.66*D.H/rh,2.1);
     if(s<1.2)s=1;else{const dx=((x0+x1)/200-.5)*D.dw,dy=((y0+y1)/200-.5)*D.H;tx=-s*dx;ty=-s*dy;
       const mx=Math.max(0,(s*D.dw-D.W)/2),my=Math.max(0,(s*D.H-D.H)/2);tx=Math.min(mx,Math.max(-mx,tx));ty=Math.min(my,Math.max(-my,ty))}}
   c.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;c.style.setProperty('--s',s);return s}
@@ -565,9 +583,16 @@ function fillBand(list){const nw=$('#pbnow'),lf=$('#pbleft');if(!nw||!cur)return
 function curList(){return P.show!=null?P.show:(P.liveI===P.i?(P.live||[]):[])}
 function drawSpots(force){if(!cur)return;const list=curList(),G=groups(cur.id);fillBand(list);if(P.show==null)P.showAll=false;
   document.querySelectorAll('.look').forEach(b=>{const v=b.dataset.sp;b.setAttribute('aria-pressed',v==='all'?!!P.showAll:(!P.showAll&&G[+v]?G[+v].j.some(j=>list.includes(j)):false))});
-  const sc=camTo(list)||1;renderOv($('#ov'),$('#labs'),list,'m',force,C.dw,C.H,sc);
+  const sc=camTo(list)||1;drift(!list.length&&!!P.playing);renderOv($('#ov'),$('#labs'),list,'m',force,C.dw,C.H,sc);
   if(PC.on){const pc=$('#pcam');if(pc){pc.style.transform='';pc.style.setProperty('--s',1)}renderOv($('#pov'),$('#plabs'),list,'p',force,PC.dw,PC.H,1)}
   const zw=$('#zw');if(zw&&$('#zoom').classList.contains('on'))renderOv($('#zov'),$('#zlabs'),list,'z',force,zw.offsetWidth,zw.offsetHeight,Z.s)}
+const DR={on:false,k:0,t:0};
+function drift(on){const d=$('#drift');if(!d)return;if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)on=false;
+  if(on===DR.on)return;DR.on=on;clearTimeout(DR.t);
+  if(!on){d.style.transition='transform 1.8s cubic-bezier(.45,.05,.25,1)';d.style.transform='';return}
+  const step=()=>{if(!DR.on)return;const q=[[1.4,-.9,1.06],[-1.4,.9,1.045],[1.1,1.1,1.06],[-1.1,-1.1,1.045]][DR.k++%4];
+    d.style.transition='transform 18s cubic-bezier(.37,0,.63,1)';d.style.transform=`translate(${q[0]}%,${q[1]}%) scale(${q[2]})`;DR.t=setTimeout(step,18000)};
+  DR.t=setTimeout(step,2400)}
 function clearRT(){(P.rt||[]).forEach(clearTimeout);P.rt=[]}
 function reveal(j){if(!P.pend||!P.pend.includes(j))return;P.pend=P.pend.filter(k=>k!==j);
   const c=P.sp[j].c,s0=P.sp[j].s;P.live=P.first?[]:P.live.filter(k=>k!==j&&P.sp[k].s===s0&&(busy(s0)||Math.abs(P.sp[k].c-c)<2));P.first=false;P.live.push(j);P.age=0;P.holdTo=0;P.revT=aOn()?AU.currentTime:0;drawSpots()}
@@ -585,7 +610,7 @@ function liveStart(i,g,keep){clearRT();P.bnd=false;P.liveI=i;P.pend=[];P.first=f
 function liveAt(ci,g){if(g!==P.gen||!P.pend||!P.pend.length)return;if(!P.bnd){P.bnd=true;clearRT()}
   P.pend.slice().forEach(j=>{if(P.sp[j].c<=ci+1)reveal(j)})}
 function openWork(id){
-  stop();cur=byId[id];const w=cur,ss=sentences(XT(w)),h=S.heard[w.id]||{};P.sp=computeSpots(w);P.live=[];P.liveI=-1;P.fol=-1;P.pend=[];P.age=9;P.show=null;PV.m=[];SIG.m='';PV.p=[];SIG.p='';PC.on=false;PB.y=0;PB.hid=false;PB.man=false;
+  stop();DR.on=false;clearTimeout(DR.t);DR.k=0;cur=byId[id];S.last=id;const w=cur,ss=sentences(XT(w)),h=S.heard[w.id]||{};P.sp=computeSpots(w);P.live=[];P.liveI=-1;P.fol=-1;P.pend=[];P.age=9;P.show=null;PV.m=[];SIG.m='';PV.p=[];SIG.p='';PC.on=false;PB.y=0;PB.hid=false;PB.man=false;
   P.i=h.done?0:Math.min(h.si||0,ss.length-1);P.elapsed=0;
   const list=navList(w),AVs=S.view==='artist',inC=!AVs&&!!(S.course&&COURSES[S.course]&&COURSES[S.course].ids.includes(w.id)),k=list.indexOf(w),nx=list[k+1];
   $('#sheetIn').innerHTML=`
@@ -593,7 +618,7 @@ function openWork(id){
     <button class="pinpill" id="pinpill" hidden>사진 보기</button>
     <button class="pmini" id="pmini" aria-label="재생 바 보기" tabindex="-1"><span class="pmi" id="pmi"></span><span class="pml" id="pml"></span><span class="pmt">재생 바 보기</span><i class="pmb"><b id="pmbar"></b></i></button>
     <div class="stage"><div class="top"><button class="icon" id="close" aria-label="목록으로">←</button><span style="font-size:14px;color:var(--mute)">${AVs?'작가별':inC?COURSES[S.course].name:FLOORS[w.f].name+' 동선'} ${k+1}/${list.length}</span><span style="width:44px"></span></div>
-    <button class="big" id="zoomBtn" aria-label="${esc(w.t)} 사진 크게 보기"><div class="ph fit cw" id="camWrap"><img class="bl" src="${w.id}.webp" alt="" aria-hidden="true" onerror="this.remove()"><div class="cam" id="cam"><img src="${w.id}.webp" alt="${esc(w.t)}" onerror="this.remove()"><svg class="ov" id="ov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ovSkel('m')}</svg><div class="labs" id="labs" aria-hidden="true"></div></div></div><span class="zb">⤢ 크게 보기</span></button><p class="cr">${esc(CR[w.id]||'')}</p>${(SP[w.id]||[]).length?`<div class="looks"><span>주목할 점</span>${chipBtns(w)}</div>`:''}
+    <button class="big" id="zoomBtn" aria-label="${esc(w.t)} 사진 크게 보기"><div class="ph fit cw" id="camWrap"><img class="bl" src="${w.id}.webp" alt="" aria-hidden="true" onerror="this.remove()"><div class="drift" id="drift"><div class="cam" id="cam"><img src="${w.id}.webp" alt="${esc(w.t)}" onerror="this.remove()"><svg class="ov" id="ov" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ovSkel('m')}</svg><div class="labs" id="labs" aria-hidden="true"></div></div></div></div><span class="zb">⤢ 크게 보기</span></button><p class="cr">${esc(CR[w.id]||'')}</p>${(SP[w.id]||[]).length?`<div class="looks"><span>주목할 점</span>${chipBtns(w)}</div>`:''}
     <div class="g-head"><p class="gart">${esc(w.a)}</p><h2>${esc(w.t)}</h2><p class="orig">${esc(w.o)}</p>
       <span class="where">${esc(w.room)} ${w.off?'<i>지금 전시 안 됨</i>':w.v?'':'<i>구역 추정</i>'}</span>${WMV[w.id]?`<div class="mvw"><button class="mvc" data-mv="${WMV[w.id]}" aria-expanded="false" aria-controls="mvd">사조 · ${esc(MV[WMV[w.id]].n)} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="mvd" id="mvd" hidden><ul>${MV[WMV[w.id]].t.map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></div></div>`:''}</div></div>
     <div class="player" id="player"><div class="phd"><p class="pt">${esc(w.t)} · ${esc(w.a)}</p><button class="plist" id="plist" aria-label="작품 목록으로 바로 가기">☰ 목록</button><button class="pauto" id="pauto" aria-pressed="${S.auto?'true':'false'}" aria-label="자동 재생, 끝나면 다음 작품을 이어서 들려 드려요. 누를 때마다 꺼짐, 2초, 10초, 30초, 1분 뒤로 바뀌어요">자동 재생 <b>${adLabel()}</b></button><button class="phide" id="phide" aria-label="재생 바 숨기기">숨기기 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div><div class="row"><button class="play" id="play" aria-label="재생"></button><div class="seek" id="seek" role="slider" tabindex="0" aria-label="해설 위치, 문장 단위로 이동" aria-valuemin="1" aria-valuemax="${ss.length}"><div class="bar"><div id="pbar"></div></div><span class="knob" id="knob"></span></div><button class="speed" id="speed" aria-label="재생 속도 바꾸기"></button></div>
@@ -651,7 +676,7 @@ function play(){
 function stop(){clearTimeout(PB.ah);clearTimeout(P.adv);P.gen++;P.playing=false;clearTimeout(P.timer);clearRT();clearInterval(P.tick);clearInterval(P.at);if(AU)try{AU.pause()}catch(e){}if(canSpeak)try{speechSynthesis.cancel()}catch(e){}}
 function finish(){
   stop();const h=(S.heard[cur.id]||={secs:0});const first=!h.done;
-  h.done=true;h.si=0;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
+  h.done=true;h.si=0;if(S.last===cur.id)S.last=null;if(first){h.order=++S.seq;h.at=Date.now();S.album[cur.id]=S.album[cur.id]||{heart:false,memo:'',voice:0}}
   save();P.i=sentences(XT(cur)).length;drawPlayer();renderGuide();renderLog();renderAlbum();
   if($('#seenBox'))$('#seenBox').innerHTML=seenHtml(cur);renderTop();
   if(first&&!S.auto)toast(`「${cur.t}」을(를) 관람한 작품으로 표시하고 앨범에 담았어요`);
