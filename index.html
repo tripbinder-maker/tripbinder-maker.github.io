@@ -5245,6 +5245,7 @@ html.mo-travel #main .p916b,html.mo-travel #main #tl>li.p916c,html.mo-travel #ma
 .mo-nxfrom .p916i{width:24px}
 </style>
 <style id="d921">.h8-c .d921{position:absolute;left:10px;top:10px;font-style:normal;font-size:calc(12px*var(--fz,1));line-height:1;font-weight:700;color:#33302a;background:rgba(255,255,255,.92);border-radius:99px;padding:6px 9px;white-space:nowrap}</style><style id="p_d930">#moTravel#moTravel#moTravel#moTravel#moTravel .w930{margin:5px 0 1px!important;padding:0!important;font-size:calc(14px*var(--fz,1))!important;line-height:1.45!important;color:#575b4b!important;word-break:keep-all!important}#moTravel#moTravel#moTravel#moTravel#moTravel .w930p button{display:inline-block!important;margin:-9px 0 -9px -6px!important;padding:9px 0 9px 6px!important;border:0!important;background:none!important;color:#46561f!important;font:inherit!important;font-weight:700!important;cursor:pointer!important}#moTravel#moTravel#moTravel#moTravel#moTravel .w930p{word-break:keep-all!important}</style>
+<style id="p_d931">.mo3 small.w931,.mo3b small.w931{white-space:normal!important;overflow:visible!important;-webkit-line-clamp:none!important;word-break:keep-all!important}</style>
 <style id="p_d929">#moTravel#moTravel#moTravel#moTravel#moTravel .n929{display:flex!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:54px!important;margin:0!important;padding:8px 9px 8px 12px!important;border:1px solid #ece4d4!important;border-radius:16px!important;background:#fff!important;box-shadow:none!important;color:#3b362d!important;font:inherit!important;text-align:left!important;cursor:pointer!important}#moTravel#moTravel#moTravel#moTravel#moTravel .n929>svg{flex:none!important;width:26px!important;height:26px!important;fill:#a87f3a!important}#moTravel#moTravel#moTravel#moTravel#moTravel .n929>span{flex:1 1 0!important;min-width:0!important;display:block!important}#moTravel#moTravel#moTravel#moTravel#moTravel .n929 b{display:block!important;font-size:calc(14.5px*var(--fz,1))!important;line-height:1.35!important;font-weight:700!important;color:#3b362d!important}#moTravel#moTravel#moTravel#moTravel#moTravel .n929 small{display:block!important;font-size:calc(12.5px*var(--fz,1))!important;line-height:1.35!important;color:#6b6457!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}#moTravel#moTravel#moTravel#moTravel#moTravel .n929 em{flex:none!important;font-style:normal!important;font-size:calc(13px*var(--fz,1))!important;font-weight:700!important;padding:7px 13px!important;border-radius:11px!important;background:#f1ebdc!important;color:#4a4338!important}</style>
 </head>
 <body>
@@ -6102,7 +6103,7 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* p_d209 숙박 일수: 상세 페이지 "숙박 N박" → 숙소 수정 팝업의 묵는 일 수 칸으로 바로 */
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-n2nights]"); if(!b) return; setTimeout(()=>{ const f=[...document.querySelectorAll("#sheetForm")].pop(); const x=f&&f.querySelector("[name=nights]"); if(!x) return; const ff=x.closest(".ff")||x.parentElement; f.querySelectorAll(".dexp[aria-expanded=false]").forEach(d=>d.click()); ff.scrollIntoView({block:"center"}); ff.classList.add("n2hl"); x.focus(); try{ x.select(); }catch(er){} setTimeout(()=>ff.classList.remove("n2hl"),1800); },350); },true);
 /* p_d209 식당·숙소에 장소를 넣으면 이동 줄도 그곳을 거쳐 가게: 앞 카드의 이동 줄은 식당·숙소로, 식당·숙소 카드에는 다음 장소까지 이동 줄 */
-function rfHas(s){ if(!s||s.off||s.kind==="band"||isPlaceholder(s)) return false; if(s.kind==="meal") return !!(s.q||s.url||(s.picks&&s.picks[0]&&s.picks[0].name)||stopLL(s)); if(s.kind==="stay") return !!((s.name&&s.name!=="이름 없음")||s.q||s.url); if(s.dep||s.arr||s.imm||s.transit) return false; return true; }
+function rfHas(s){ if(!s||s.off||s.w9||s.kind==="band"||isPlaceholder(s)) return false; if(s.kind==="meal") return !!(s.q||s.url||(s.picks&&s.picks[0]&&s.picks[0].name)||stopLL(s)); if(s.kind==="stay") return !!((s.name&&s.name!=="이름 없음")||s.q||s.url); if(s.dep||s.arr||s.imm||s.transit) return false; return true; }
 function qT(v){ v=String(v||"").trim(); if(!/^https?:\/\//i.test(v)) return v; let u=""; try{ u=urlQuery(v); }catch(_){} return u; } window.p750qT=qT;
 function rfQ(s,di,si){ const d=TRIP.days[di]||{}; if(s.kind==="meal"){ const pn=s.picks&&s.picks[0]&&s.picks[0].name; return String(qT(s.q)||(pn?pn+" "+localCity(bcity(d)||d.city||""):"")||mealQuery(di,si)||"").trim(); } if(s.kind==="stay") return String(qT(s.q)||stayQuery(s,di)||"").trim(); return String(qT(s.q)||((s.name||"")+" "+localCity(bcity(d)||d.city||""))).trim(); }
 /* p_d219: 숙소·식당을 거치는 이동 줄은 "다음 장소까지"만 쓰고, 좌표를 알면 시간·거리(지도 링크의 @좌표도 읽음) */
@@ -6635,7 +6636,7 @@ function ensureDepMove(ci){ /* ci: 새 도시 이동 일차의 위치. 그 앞 �
   if(d.stops.some(s=>s.dep)) return;
   d.stops.push({kind:"main",name:depName(m,TRIP.days[ci].city),memo:"",dep:1,badge:"교통편"});
 }
-function nextVis(d,i){ for(let j=i+1;j<d.stops.length;j++) if(!d.stops[j].off&&d.stops[j].kind!=="meal"&&d.stops[j].kind!=="band") return d.stops[j]; return null; }
+function nextVis(d,i){ for(let j=i+1;j<d.stops.length;j++) if(!d.stops[j].off&&d.stops[j].kind!=="meal"&&d.stops[j].kind!=="band"&&!d.stops[j].w9) return d.stops[j]; return null; }
 function legLookup(s,nm){ /* p_d327 */ { const a0=s.mvAuto&&s.mvAuto[nm]; if(a0&&!a0.est&&Array.isArray(a0.opts)&&a0.opts.filter(legOk).length&&(a0.manual||(a0.at||0)>(s.mvsAt||0))&&mvOpts(s).length) return {opts:a0.opts.filter(legOk),h:a0,sel:"sel",kind:"auto"}; }
   const m=mvOpts(s); if(m.length&&(s.mvFor===undefined||s.mvFor===nm)) return {opts:m,h:s,sel:"mvSel",kind:"main"};
   const so=(s.mvsSkip||[]).filter(legOk); if(so.length&&s.mvsSkipFor===nm) return {opts:so,h:s,sel:"mvSelSkip",kind:"skip"};
@@ -6776,7 +6777,7 @@ function p624lp(s,d){
 /* AI 이동편 검색은 출발·도착 카드 모두 구글 지도 주소(링크 또는 검색어)가 있어야 쓸 수 있다 (이름만으로 추측하지 않는다) */
 function legAddr(s){ if(s&&s.imm) return !!immLocalAp(s); return !!(s&&s.kind!=="band"&&(urlQuery(s.url)||String(s.q||"").trim())); }
 function legNoAddr(s,nx){ return [s,nx].filter(x=>x&&!legAddr(x)).map(x=>String(x.name||"이름 없는 카드")); }
-function legPlaceLoose(s,d){ /* 구글 지도 동선 링크용: 정확한 검색어가 없으면 장소 이름 + 도시로 찾는다 (식당은 이름이 확정된 경우만) */
+function legPlaceLoose(s,d){ if(s&&s.w9) return null; /* 구글 지도 동선 링크용: 정확한 검색어가 없으면 장소 이름 + 도시로 찾는다 (식당은 이름이 확정된 경우만) */
   const p=legPlace(s,d); if(p) return p; if(!s||s.kind==="band"||s.kind==="meal"||s.imm) return null; if(s.kind==="stay"&&isPlaceholder(s)) return null;
   const n=String(s.name||"").trim(); if(!n) return null; const c=String((d&&d.city)||"").trim(); return {name:n,q:n+(c&&n.indexOf(c)<0?" "+c:"")}; }
 function legRun(){ legFlag=new Set(); return; /* 이동편 자동 생성은 쓰지 않는다 (구글 지도 길찾기 링크로 대체) */
@@ -7837,13 +7838,13 @@ document.addEventListener("click",e=>{ const h=e.target.closest&&e.target.closes
 document.addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("csum")){ e.preventDefault(); cardToggle(e.target); } });
 function cardToggle(h){ const c=h.closest(".card"); if(!c||c.classList.contains("nodet")) return; const o=!c.classList.contains("open"); c.classList.toggle("open",o); h.setAttribute("aria-expanded",String(o)); const m=c.id.match(/^stop-(\d+)-(\d+)$/); if(m){ state.cOpen=state.cOpen||{}; state.cOpen[m[1]+"-"+m[2]]=o; try{ localStorage.setItem("tripCOpen",JSON.stringify({t:Date.now(),o:state.cOpen})); }catch(e){} } requestAnimationFrame(()=>{ try{ syncGrips(); }catch(e){} }); }
 function routePair(dd,i){ const s=dd.stops[i]; if(!s||s.off||s.kind==="band") return null; const pa=legPlaceLoose(s,dd); if(!pa) return null;
-  for(let j=i+1;j<dd.stops.length;j++){ const t=dd.stops[j]; if(t.off||t.kind==="band") continue; const q=legPlaceLoose(t,dd); if(!q&&t.kind==="meal") continue; if(!q) return null; if(sameLodge(s,t)||pa.q===q.q) return null; return {pa,pb:q,nx:t}; }
+  for(let j=i+1;j<dd.stops.length;j++){ const t=dd.stops[j]; if(t.off||t.kind==="band") continue; const q=legPlaceLoose(t,dd); if(!q&&(t.kind==="meal"||t.w9)) continue; if(!q) return null; if(sameLodge(s,t)||pa.q===q.q) return null; return {pa,pb:q,nx:t}; }
   return null; }
 const MVMODE={walk:"walking",car:"driving",taxi:"driving",metro:"transit",tram:"transit",bus:"transit",cable:"transit",etc:"transit"};
 function mvMapLink(dd,i,mode){ const r=routePair(dd,i); if(!r) return ""; const m=MVMODE[mode]||"transit"; return `<a class="mvpill" href="${routeUrl([r.pa.q,r.pb.q],m)}" target="_blank" rel="noopener" aria-label="${esc(r.nx.name)}까지 구글 지도 길찾기" title="구글 지도에서 길찾기"><img class="navarr" src="${ICX.arrow}" alt="" draggable="false"><span>길찾기</span></a>`; }
 function routeLinksHTML(dd,i,addBtn){ /* 이동편은 구글 지도에서 직접 고른다: 앞 장소 → 다음 장소 길찾기 링크 (식당도 위치가 있으면 포함) */
   const s=dd.stops[i]; if(!s||s.off||s.kind==="band") return ""; const pa=legPlaceLoose(s,dd); if(!pa) return "";
-  let nx=null, pb=null; for(let j=i+1;j<dd.stops.length;j++){ const t=dd.stops[j]; if(t.off||t.kind==="band") continue; const q=legPlaceLoose(t,dd); if(!q&&t.kind==="meal") continue; if(!q) return ""; nx=t; pb=q; break; }
+  let nx=null, pb=null; for(let j=i+1;j<dd.stops.length;j++){ const t=dd.stops[j]; if(t.off||t.kind==="band") continue; const q=legPlaceLoose(t,dd); if(!q&&(t.kind==="meal"||t.w9)) continue; if(!q) return ""; nx=t; pb=q; break; }
   if(!nx||sameLodge(s,nx)||pa.q===pb.q) return "";
   const L=(m,ic,t)=>`<a href="${routeUrl([pa.q,pb.q],m)}" target="_blank" rel="noopener" aria-label="${t} 길찾기 (구글 지도)" title="${t} 길찾기 (구글 지도)">${ic}<span>${t}</span></a>`;
   const di0=TRIP.days.indexOf(dd), md=({walking:"walking",driving:"driving",transit:"transit"})[dd.routeMode]||"transit";
@@ -9668,7 +9669,7 @@ function askStayLane(d,t,N,done){ /* 숙박이 갈림길을 지나면 어느 안
   const i=TRIP.days.indexOf(d); if(i<0) return done&&done(); const st=pathSteps(i,N), lanes={}; st.forEach(a=>a.forEach(di=>{ const x=TRIP.days[di]; if(x&&x.alt&&x.alt.g!==undefined){ lanes[x.alt.g]=lanes[x.alt.g]||{}; lanes[x.alt.g][x.alt.n]=x.alt.name||""; } }));
   const g=Object.keys(lanes).find(k=>Object.keys(lanes[k]).length>1); if(g===undefined) return done&&done();
   const ns=Object.keys(lanes[g]).map(Number).sort((a,b)=>a-b);
-  setTimeout(()=>openChoice("어느 안에 추가할까요?","이 숙소가 지나는 날짜에 갈림길이 있어요",[{emo:IC_FORK,label:"모든 안에 추가",sub:"모든 안이 같은 숙소에 묵어요",k:"all",primary:true}].concat(ns.map(n=>({emo:"📍",label:n+"안"+(lanes[g][n]?" · "+lanes[g][n]:"")+"에만 추가",sub:"다른 안에는 이 숙소를 놓지 않아요",k:"l"+n}))),o=>{
+  setTimeout(()=>openChoice("어느 안에 추가할까요?","이 숙소에 묵는 날이 1안과 2안으로 나뉘어 있어요",[{emo:IC_FORK,label:"모든 안에 추가",sub:"모든 안이 같은 숙소에 묵어요",k:"all",primary:true}].concat(ns.map(n=>({emo:"📍",label:n+"안"+(lanes[g][n]?" · "+lanes[g][n]:"")+"에만 추가",sub:"다른 안에는 이 숙소를 놓지 않아요",k:"l"+n}))),o=>{
     if(o.k!=="all"){ stayLane=+o.k.slice(1); try{ buildGroup(d,t,N); } finally{ stayLane=null; } }
     changed(); setStatus(o.k==="all"?"모든 안에 숙소를 추가했어요":o.k.slice(1)+"안에만 숙소를 추가했어요"); }),0);
 }
@@ -10366,7 +10367,7 @@ function branchAdd(di){
   let last=ge; if(has) TRIP.days.forEach((x,i)=>{ if(x.alt&&x.alt.g===g&&i>last) last=i; });
   const nxt=has?Math.max(...TRIP.days.filter(x=>x.alt&&x.alt.g===g).map(x=>x.alt.n))+1:2;
   const inp=(id,lab,v)=>`<label class="fld" style="display:block;font-weight:700;font-size:calc(13px*var(--fz,1));margin:10px 0 0"><span style="display:block;margin-bottom:5px">${lab}</span><input id="${id}" type="text" value="${esc(v)}" maxlength="30" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit"></label>`;
-  askDlg({title:has?"안 추가":"안 나누기",sub:has?nxt+"안을 만들어요. 같은 날 갈라지는 다른 계획이에요.":(base.tab||"")+"에서 계획이 두 갈래로 나뉘어요. 먼저 두 안의 이름을 적어 주세요.",
+  askDlg({title:has?"다른 계획 하나 더 만들기":"두 가지 계획으로 나누기",sub:has?"같은 날에 해 볼 "+nxt+"안을 만들어요. 이름을 적어 주세요.":(base.tab||"이날")+"에 할 일을 1안과 2안으로 만들어 두고 비교해 볼 수 있어요. 두 계획의 이름을 적어 주세요.",
     html:(has?"":inp("brA","1안 이름 (지금 계획)","예: 렌터카 1박 2일"))+inp("brB",nxt+"안 이름","예: 당일치기")+`<label class="fld" style="display:block;font-weight:700;font-size:calc(13px*var(--fz,1));margin:12px 0 0"><span style="display:block;margin-bottom:5px">${nxt}안의 숙소</span><select id="brS" style="width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit"><option value="same">같은 숙소에 묵어요 (기존 숙소 이어서)</option><option value="other">다른 숙박시설로 이동해요 (새 숙소 카드)</option><option value="none">숙박 없음 (당일치기)</option></select></label>`,okLabel:"만들기",
     onOk:bg=>{ const nB=(bg.querySelector("#brB").value||"").trim(); const nA=has?"":(bg.querySelector("#brA").value||"").trim();
       if(!has){ for(let k=gs;k<=ge;k++) TRIP.days[k].alt={g,n:1,name:nA}; }
@@ -10745,7 +10746,7 @@ function openPlanFlow(di,city,defDays){
         body=cs.length?`<p class="dlgsub">${spanLbl(Math.max(1,f.days||1))} 추천 일정이에요.</p><div class="plcards" role="list">${cs.map(recCardHtml).join("")}</div><div class="plrdet">${recDetail(cc)}</div>`:`<p class="dlgsub">${owner?spanLbl(Math.max(1,f.days||1))+" 추천 일정이 아직 없어요. 이 도시에 "+Math.max(1,f.days||1)+"일 일정을 짜 두면 아래에서 추천 일정으로 저장할 수 있어요.":spanLbl(Math.max(1,f.days||1))+" 추천 일정은 아직 없어요. 다른 탭에서 추천 장소를 담거나 AI로 만들 수 있어요."}</p>`;
         body+=cbHtml();
         const rn=blk?(f.recN>0&&f.recN<=maxN?f.recN:maxN):0;
-        if(blk) body+=`<details class="plsave"${f.saveOpen?" open":""}><summary>이 도시에 짜 둔 일정을 추천 일정으로 저장</summary><div class="plsec"><label class="fld"><span>이 도시에 만들어 둔 일정을 추천 일정으로 저장 · 1일차부터 몇 일차까지</span><select data-pf="recN">${Array.from({length:maxN},(_,i)=>i).map((_,i)=>`<option value="${i+1}"${rn===i+1?" selected":""}>${i+1}일차까지 (${i<1?"당일":i+"박 "+(i+1)+"일"})</option>`).join("")}</select></label>${multi?`<label class="fld"><span>갈림길(1안·2안)이 있어요 · 어떻게 저장할까요?</span><select data-pf="recV"><option value="all"${(!f.recV||f.recV==="all")?" selected":""}>안별로 따로 저장 (${vars.map(v=>v.n+"안").join(" · ")})</option>${vars.map(v=>`<option value="${v.n}"${String(f.recV)===String(v.n)?" selected":""}>${v.n}안만 저장${v.name?" ("+esc(v.name)+")":""}</option>`).join("")}</select></label>`:""}<label class="fld"><span>테마 이름 (선택) · 같은 박수라도 테마별로 여러 개 저장할 수 있어요</span><input type="text" data-pf="theme" value="${esc(f.theme||"")}" placeholder="예: 가우디 건축, 미식, 가족 여행" maxlength="30"></label></div><button type="button" class="dlgb primary" data-pa="saverec">${rn}일 일정을 ${multi&&(!f.recV||f.recV==="all")?"안별로 "+vars.length+"개 ":""}추천 일정으로 저장</button></details>`;
+        if(blk) body+=`<details class="plsave"${f.saveOpen?" open":""}><summary>이 도시에 짜 둔 일정을 추천 일정으로 저장</summary><div class="plsec"><label class="fld"><span>이 도시에 만들어 둔 일정을 추천 일정으로 저장 · 1일차부터 몇 일차까지</span><select data-pf="recN">${Array.from({length:maxN},(_,i)=>i).map((_,i)=>`<option value="${i+1}"${rn===i+1?" selected":""}>${i+1}일차까지 (${i<1?"당일":i+"박 "+(i+1)+"일"})</option>`).join("")}</select></label>${multi?`<label class="fld"><span>1안과 2안으로 나눈 날이 있어요. 어떻게 저장할까요?</span><select data-pf="recV"><option value="all"${(!f.recV||f.recV==="all")?" selected":""}>안별로 따로 저장 (${vars.map(v=>v.n+"안").join(" · ")})</option>${vars.map(v=>`<option value="${v.n}"${String(f.recV)===String(v.n)?" selected":""}>${v.n}안만 저장${v.name?" ("+esc(v.name)+")":""}</option>`).join("")}</select></label>`:""}<label class="fld"><span>테마 이름 (선택) · 같은 박수라도 테마별로 여러 개 저장할 수 있어요</span><input type="text" data-pf="theme" value="${esc(f.theme||"")}" placeholder="예: 가우디 건축, 미식, 가족 여행" maxlength="30"></label></div><button type="button" class="dlgb primary" data-pa="saverec">${rn}일 일정을 ${multi&&(!f.recV||f.recV==="all")?"안별로 "+vars.length+"개 ":""}추천 일정으로 저장</button></details>`;
         btns=(cc?`<button type="button" class="dlgb primary" data-pa="recview">${spanLbl(f.rk)} 일정 보기</button>`:"")+cancel; }
       else if(mode==="pick"){ const nsel=f.sel.filter(i=>i<pool.length).length; head2=tabs; if(pool.length) mapH=plMapHTML();
         body=`<p class="dlgsub">${esc(f.city)}의 추천 장소예요. 가고 싶은 곳을 눌러 담으면 일차별로 나눠 드려요.</p><div class="pksrow"><input type="text" class="pksearch" data-pf="newpick" value="${esc(f.newpick||"")}" placeholder="직접 장소 추가 (예: 사그라다 파밀리아)" maxlength="40" aria-label="직접 장소 추가"><button type="button" class="pknew" data-pa="addpick">${SVG_PLUS}추가</button></div>`
@@ -11179,7 +11180,7 @@ function onEdit(btn){
   if(a==="move-edit") return editCityMove(d,false);
   editKey=null;
   if(a==="day-del") return confirmDayDel(d);
-  if(a==="day-menu"){ const dd=TRIP.days[d], items=[{emo:"＋",label:"일차 추가",k:"day-add",g:"list"},{emo:IC_EDIT,label:"일차 수정",k:"day-edit",g:"list"},{emo:IC_FORK,label:"안 나누기 (갈림길)",k:"branch-add",g:"list"}];
+  if(a==="day-menu"){ const dd=TRIP.days[d], items=[{emo:"＋",label:"일차 추가",k:"day-add",g:"list"},{emo:IC_EDIT,label:"일차 수정",k:"day-edit",g:"list"},{emo:IC_FORK,label:dd&&dd.alt&&dd.alt.g?"다른 계획 하나 더 만들기":"두 가지 계획으로 나누기",k:"branch-add",g:"list"}];
     if(dd&&dd.alt) items.push({emo:IC_TRASH,label:"이 안 삭제",k:"branch-del",danger:1,g:"danger"}); else if(dd&&TRIP.days.length>1) items.push({emo:IC_TRASH,label:"이 일차 삭제",k:"day-del",danger:1,g:"danger"});
     return openChoice("일정 편집","",items,o=>onEdit({dataset:{e:o.k,d:String(d)}})); }
   if(a==="day-opt") return optimizeDay(d);
@@ -12499,7 +12500,7 @@ if(typeof spgRender==="function"){ const _spT2=spgRender; spgRender=function(){ 
 /* p_d244 자유 일정 카드: 점선 테두리, 지도·사진 없이 */
 function freeDefPrune(){ try{ (TRIP.days||[]).forEach(d=>{ const st=d.stops||[]; if(!st.some(x=>x&&x.freeDef)) return; const real=st.some(x=>x&&!x.freeDef&&!x.free&&!x.off&&x.kind!=="meal"&&x.kind!=="stay"&&x.kind!=="band"&&!x.imm&&!x.transit&&!x.dep&&!x.arr&&String(x.name||"").trim()); if(real) d.stops=st.filter(x=>!(x&&x.freeDef)); }); }catch(e){} }
 { const _ch=changed; changed=function(){ freeDefPrune(); return _ch.apply(this,arguments); }; }
-function n2FreeCards(root){ (root||document).querySelectorAll("li.stop[data-dd][data-si]").forEach(li=>{ const d=TRIP.days[+li.dataset.dd], s=d&&d.stops[+li.dataset.si]; if(!s||!(s.free||s.name==="자유 일정")) return; li.classList.add("n2free"); const cs=li.querySelector(".csum"); if(!cs||cs.querySelector(".n2fr")) return; const du=String(s.dur||"").replace(/^약\s*/,""); cs.innerHTML=`<div class="n2fr"><span class="n2fri">☕</span><div class="n2frt"><b>${esc(s.name||"자유 일정")}</b><small>${du?esc(du)+" · ":""}가고 싶은 곳을 담아 보세요</small></div></div>`; }); }
+function n2FreeCards(root){ (root||document).querySelectorAll("li.stop[data-dd][data-si]").forEach(li=>{ const d=TRIP.days[+li.dataset.dd], s=d&&d.stops[+li.dataset.si]; if(!s||!(s.free||s.name==="자유 일정")) return; li.classList.add("n2free"); const cs=li.querySelector(".csum"); if(!cs||cs.querySelector(".n2fr")) return; const du=String(s.dur||"").replace(/^약\s*/,""); cs.innerHTML=`<div class="n2fr"><span class="n2fri">☕</span><div class="n2frt"><b>${esc(s.name||"자유 일정")}</b><small>${du?esc(du)+" · ":""}${s.w9?esc(s.memo||""):"가고 싶은 곳을 담아 보세요"}</small></div></div>`; }); }
 N2_AFTER.push(function freeCards(){ n2FreeCards(document.getElementById("main")); });
 /* p_d246 이동 줄 글: 자동차 아이콘이 있으니 "자동차 " 글자는 뺌 */
 N2_AFTER.push(function mvNoCar(){ document.querySelectorAll("#main li.stop.n2 .csum>.nmv>.nmt").forEach(t=>{ const n=t.lastChild; if(n&&n.nodeType===3&&/^\s*자동차\s+/.test(n.textContent)) n.textContent=n.textContent.replace(/^\s*자동차\s+/,""); }); });
@@ -12727,7 +12728,7 @@ function n2Relocate(pool,mids,put){ if(!pool.length||!mids.length) return 0; let
   const stp=d=>daySteps(d,1).visit, /* p_d353 */ hasFar=d=>d.stops.some(n2IsFarStop);
   const order=pool.slice().sort((a,b)=>(n2IsMust(b)?1:0)-(n2IsMust(a)?1:0));
   order.forEach(x=>{ const must=n2IsMust(x), far=n2IsFarStop(x);
-    const cand=mids.filter(d=>!d.stops.some(y=>y&&y.name===x.name)).filter(d=>far?(!hasFar(d)&&nm(d)<=2):((must&&!(window.__n2Light&&window.__n2Light.has(x)))||nm(d)<=(hasFar(d)?2:(must?5:4)))).sort((a,b)=>((hasFar(a)?1:0)-(hasFar(b)?1:0))||(rlNear(a,x)-rlNear(b,x))||(nm(a)-nm(b))||(stp(a)-stp(b))); /* p_d294 근교 날은 가득 찬 날로 보고 뒤로, p_d314 가까운 날 먼저 */
+    const cand=mids.filter(d=>!d.stops.some(y=>y&&y.name===x.name)).filter(d=>far?(!hasFar(d)&&nm(d)<=(window.__w931?0:2)):((must&&!(window.__n2Light&&window.__n2Light.has(x)))||nm(d)<=(hasFar(d)?2:(must?5:4)))).sort((a,b)=>((hasFar(a)?1:0)-(hasFar(b)?1:0))||(rlNear(a,x)-rlNear(b,x))||(nm(a)-nm(b))||(stp(a)-stp(b))); /* p_d294 근교 날은 가득 찬 날로 보고 뒤로, p_d314 가까운 날 먼저 */
     const d=cand[0]; if(!d) return; const before=d.stops.length; put(d,[x]); const ns=d.stops.splice(before);
     let at=d.stops.length; if(x.kind!=="sunset"){ while(at>0){ const y=d.stops[at-1]; if(y&&(y.kind==="sunset"||(y.kind==="meal"&&/저녁/.test(y.name||""))||y.imm)) at--; else break; } }
     at=rlBest(d,x,at); d.stops.splice(at,0,...ns); added+=ns.length; });
@@ -14771,7 +14772,7 @@ function st836(di,s){ const dt=String((TRIP.days[di]||{}).date||""), td=day836()
   if(v.a) return "here"; if(dt&&dt<td) return "here"; if(v.n) return v.g>v.n?"set":"go";
   if(dt===td){ const a=min836(s.at); if(a>=0&&nowm836()>=a) return "auto"; }
   if(v.g) return Date.now()-v.g>36e5?"auto":"set"; return "go"; }
-function prev836(di,cur){ const st=TRIP.days[di].stops; for(let j=cur.i-1;j>=0;j--){ const x=st[j]; if(x&&!x.off&&!x.skipped&&!x.transit&&!x.dep&&!x.arr&&!x.imm&&x.kind!=="band"&&String(x.name||"").trim()) return {s:x,i:j}; } return null; }
+function prev836(di,cur){ const st=TRIP.days[di].stops; for(let j=cur.i-1;j>=0;j--){ const x=st[j]; if(x&&!x.off&&!x.skipped&&!x.transit&&!x.dep&&!x.arr&&!x.imm&&!x.w9&&x.kind!=="band"&&String(x.name||"").trim()) return {s:x,i:j}; } return null; }
 function leg836(di,a,b){ try{ const h=typeof moNxFrom==="function"?moNxFrom(di,a,b):""; const m=/<b>([^<]*)<\/b>/.exec(h); return m?m[1].replace(/약\s*/g,"").trim():""; }catch(_){ return ""; } }
 function legMin836(x){ const h=/(\d+)\s*시간/.exec(x), m=/(\d+)\s*분/.exec(x); return (h?+h[1]*60:0)+(m?+m[1]:0); }
 function when836(di,s,lg){ const a=min836(s.at); if(a<0) return ""; let o=hm836(a)+" 시작"; const n=legMin836(lg||""); if(!n) return o; const dp=Math.floor((a-n)/5)*5, dt=String((TRIP.days[di]||{}).date||""), td=day836(); if(dp<0||(dt&&dt<td)) return o;
@@ -14782,11 +14783,11 @@ function info836(di,s,z){ const c=[], d=TRIP.days[di]; try{ const r=typeof ncRsv
     else if(y&&y.ex&&y.r){ const df=y.nm?sum(y.r)-sum(y.nm):0; c.push(`<b>${+d.date.slice(5,7)}/${+d.date.slice(8,10)} ${E(n2Rng(y.r))}</b>${df?`<i class="ex">${df<0?"단축 운영":"연장 운영"}</i>`:""}`); } else if(h) c.push(`<b>${E(h)}</b>`); }catch(_){}
   const p=String(s.price||"").split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,2).join(" · "); return (c.length?`<span class="l1">${c.join("")}</span>`:"")+(p?`<span class="l2">${E(p)}</span>`:""); }
 const PIN836=`<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.6-6-6.6-11A6.6 6.6 0 0 1 12 3.4 6.6 6.6 0 0 1 18.6 10c0 5-6.6 11-6.6 11z" fill="#c9d6a4" stroke="#6f8a3c" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" fill="#fff" stroke="#6f8a3c" stroke-width="1.3"/></svg>`;
-const did836=done=>{ const v=done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!tbEmpty(x.s)); return v.length?`<button type="button" class="n36-did" data-n36r>${IC.check}<span>오늘 다녀온 곳 <b>${v.length}곳</b> · ${E(v.map(x=>SNS(x.s)).join(", "))}</span></button>`:""; };
+const did836=done=>{ const v=done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!x.s.w9&&!tbEmpty(x.s)); return v.length?`<button type="button" class="n36-did" data-n36r>${IC.check}<span>오늘 다녀온 곳 <b>${v.length}곳</b> · ${E(v.map(x=>SNS(x.s)).join(", "))}</span></button>`:""; };
 const ed836=k=>`<button type="button" class="mo-ed" data-moed="${k}" aria-label="카드 관리"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8" fill="#7b7e70"/><circle cx="12" cy="12" r="1.8" fill="#7b7e70"/><circle cx="12" cy="18.5" r="1.8" fill="#7b7e70"/></svg></button>`;
 /* p_d891 여행 중 화면 새 모습 */
 const HP91='guides/audio/sagrada/img/';
-function cat91(s){ const n=String((s&&s.name)||""); if(s.kind==="stay") return 3; if(/베이커리|빵집|제과/.test(n)) return 2; if(/카페|커피|찻집/.test(n)) return 1; if(s.kind==="meal") return 0; if(isMv(s)) return 8; if(/시장|마켓|메르카/.test(n)) return 6; if(s.kind==="sunset"||/전망|언덕|노을|야경|뷰포인트/.test(n)) return 7; if(/공원|정원|가든|숲|호수/.test(n)) return 4; return 5; }
+function cat91(s){ if(s&&s.w9) return {rest:3,kid:4,fam:1,own:6,"try":1}[s.w9]; const n=String((s&&s.name)||""); if(s.kind==="stay") return 3; if(/베이커리|빵집|제과/.test(n)) return 2; if(/카페|커피|찻집/.test(n)) return 1; if(s.kind==="meal") return 0; if(isMv(s)) return 8; if(/시장|마켓|메르카/.test(n)) return 6; if(s.kind==="sunset"||/전망|언덕|노을|야경|뷰포인트/.test(n)) return 7; if(/공원|정원|가든|숲|호수/.test(n)) return 4; return 5; }
 const LMK91=u=>{ if(!LMK91.s){ LMK91.s=new Set(); const add=o=>{ if(typeof o==="string") LMK91.s.add(o); else if(o&&typeof o==="object") Object.values(o).forEach(add); }; [()=>CLAYP,()=>CLAYL,()=>CLAYK,()=>CLAYM,()=>CLAY].forEach(f=>{ try{ add(f()); }catch(_){} }); } return LMK91.s.has(u); };
 /* 내 사진 → 큰 사진이 있는 곳 → 카드 사진(작아서 또렷하게 따로) → 종류별 사진 */
 function pic91(di,i,s){ const own=typeof n2Own==="function"?n2Own(s):[]; if(own[0]) return {u:own[0]}; const g=window.tbAudioGuideFor&&tbAudioGuideFor(s.name); if(g&&g.big) return {u:g.big,top:1};
@@ -14802,16 +14803,17 @@ function tk929(di,s,k){ let r=null, h=false; try{ r=ncRsv(s); }catch(_){} try{ h
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-n929]"); if(!b) return; e.preventDefault(); e.stopPropagation(); const v=b.dataset.n929.split("-"), s=TRIP.days[+v[0]].stops[+v[1]]; (p608Has(+v[0],s)&&window.p583view?p583view:p608Edit)(+v[0],+v[1]); },true);
 function now836(di,pl,cur){ const s=cur.s, k=di+"-"+cur.i, stay=s.kind==="stay", emp=tbEmpty(s), S=st836(di,s), here=!stay&&(S==="here"||S==="auto"), pv=prev836(di,cur), lg=here||emp||!pv?"":leg836(di,pv.i,cur.i), cx=farCtx(di,cur.i);
   let must=false; try{ must=!!(ncRsv(s)||{}).must; }catch(_){}
-  const lab=stay?"오늘 숙소":here?"지금 여기":"다음 장소", du=s.dur?"머무는 시간 "+String(s.dur).replace(/^약\s*/,""):"";
+  const lab=stay?"오늘 숙소":s.w9?"다음 일정":here?"지금 여기":"다음 장소", du=s.dur?"머무는 시간 "+String(s.dur).replace(/^약\s*/,""):"";
   const sub=emp?tbHint(s):(here?[du,must&&S==="here"?"예약 시간에 맞춰 입장":""].filter(Boolean).join(" · "):when836(di,s,lg)||(stay?"":du)), sb=emp?sub:sub?`<small>${E(sub)}</small>`:"";
   const pm=Object.assign({},pMemo(di,s)); { const x=String(pm.t||"").lastIndexOf("[예약 확인서]"); if(x>=0) pm.t=pm.t.slice(0,x).trim(); } /* 확인서는 제 칸에만 */ const memo=!pm.t&&!pm.it.length?"":`<button type="button" class="mo-pmemo" data-mom="${k}"><em>계획 메모</em>${pm.t?`<span>${E(pm.t)}</span>`:""}${pm.it.length?`<span class="ck">${pm.it.map(a=>`<i class="${a.x?"on":""}">${a.x?"✓ ":"○ "}${E(a.t)}</i>`).join("")}</span>`:""}</button>`;
   const did=c=>`<button type="button" class="${c} mo-done" data-mor="${k}">${c==="n36-big"?IC.check:""}${stay?"도착했어요":"다녀왔어요"}</button>`, arr=c=>stay?did(c):`<button type="button" class="${c}" data-n36a="${k}">${c==="n36-big"?IC.check:""}도착했어요</button>`;
   let ft="", xt="";
-  if(emp) ft=`<div class="n91go"><button type="button" class="n36-big" data-moed="${k}" data-ea="stop-edit">${stay?"숙소 정하기":"식당 정하기"}</button>${did("n91s")}</div>`;
+  if(s.w9) ft=`<button type="button" class="n36-big mo-done" data-mor="${k}">${IC.check}${s.w9==="own"?"다시 만났어요":s.w9==="try"?"다녀왔어요":"다 쉬었어요"}</button>`;
+  else if(emp) ft=`<div class="n91go"><button type="button" class="n36-big" data-moed="${k}" data-ea="stop-edit">${stay?"숙소 정하기":"식당 정하기"}</button>${did("n91s")}</div>`;
   else if(here) ft=did("n36-big")+`<div class="mo-acts"><button type="button" data-moph="${k}">${IC.cam}사진</button><button type="button" data-mom="${k}">${IC.memo}메모</button><button type="button" data-moe="${k}">${IC.coin.replace(/22/g,"18")}경비</button></div>${S==="auto"?`<span class="n36-l"><button type="button" class="n36-sm" data-n36n="${k}">아직 이동 중이에요</button></span>`:""}`;
   else if(cx&&(cx.m==="tour"||!/^(car|transit|day)$/.test(cx.m||""))){ xt=nxGo(di,cur,pv).replace(/class="mo-go"/g,'class="n36-out"'); ft=arr("n36-big"); }
   else { const u=cx?dirU(cx.dst,cx.m==="car"?"driving":"transit"):window.P916&&P916.by(di,cur.i)?dirU(s.q||s.name,"driving"):dirQ(s), w=(cx?(cx.m==="car"?"자동차 ":"대중교통 "):"")+"길찾기", m=lg.replace(/\s*·.*$/,"")||(cx?(cx.m==="car"?"자동차":"대중교통"):""), a=c=>`<a class="${c}" data-n36g="${k}" href="${E(u)}" target="_blank" rel="noopener" aria-label="${E(w+(lg?", "+lg:""))}">${c==="n36-big"?IC.nav:""}<span>길찾기</span>${m&&c==="n36-big"?`<small>${E(m)}</small>`:""}</a>`; ft=`<div class="n91go${S==="set"?" set":""}">${S==="set"?arr("n36-big")+a("n91s"):a("n36-big")+arr("n91s")}</div>`; }
-  const inf=emp||stay?"":info836(di,s,1), tk=emp||stay?"":tk929(di,s,k);
+  const inf=emp||stay?"":s.w9?E(s.memo||""):info836(di,s,1), tk=emp||stay||s.w9?"":tk929(di,s,k);
   return `<div class="mo-now n36 n91 ${N36}" data-n36s="${S}">${hero91(pic91(di,cur.i,s),`${lab} · ${pl.indexOf(cur)+1} / ${pl.length}`,E(SNS(s)),sb,k,menu91(k,{info:!emp&&!stay}))}
     <div class="n91b">${inf?`<div class="n36-i">${inf}</div>`:""}${tk}${memo}${emp||stay?"":aud91(s)}${xt}<div class="n36-f">${ft}</div></div></div>`; }
 /* 기차·대중교통 이동 카드도 같은 모습으로. 비행기·투어·렌터카는 맞는 사진이 없어 아이콘 그대로 */
@@ -14827,7 +14829,7 @@ function mv836(box,di,cur){ const c=box.querySelector(".mo-now.mo-mvnow"); if(!c
   { const sk=c.querySelector(".mo-row [data-p717skip]"); if(sk){ sk.className="n36-sm"; l.appendChild(sk); } }
   dn.className="mo-done "+(go?"n36-sm":"n36-big"); if(go){ const g=dn.querySelector("svg,img"); g&&g.remove(); } f.appendChild(go?a:dn); if(a) l.prepend(go?dn:a); if(l.children.length) f.appendChild(l); c.appendChild(f); if(ac&&!ac.children.length) ac.remove(); }
 /* 오늘 마무리 */
-function end836(di,done){ const d=TRIP.days[di]; let st="—"; try{ st=d.realSteps?Number(d.realSteps).toLocaleString("ko-KR"):daySteps(di).tot.toLocaleString("ko-KR"); }catch(_){} const vs=done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!tbEmpty(x.s)), no=vs.filter(x=>!recSum(x.s));
+function end836(di,done){ const d=TRIP.days[di]; let st="—"; try{ st=d.realSteps?Number(d.realSteps).toLocaleString("ko-KR"):daySteps(di).tot.toLocaleString("ko-KR"); }catch(_){} const vs=done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!x.s.w9&&!tbEmpty(x.s)), no=vs.filter(x=>!recSum(x.s));
   return `<div class="n36-sum"><span><em>다녀온 곳</em><b>${vs.length}곳</b></span><span><em>${d.realSteps?"실제 걸음":"예상 걸음"}</em><b>${E(st)}보</b></span><span><em>경비</em><b>${E(expDay(di))}</b></span></div>${no.length?`<button type="button" class="n36-left" data-mor="${di}-${no[0].i}"><span>기록을 남기지 않은 곳이 <b>${no.length}곳</b> 있어요</span><i aria-hidden="true"></i></button>`:""}`; }
 const sig836=()=>{ try{ const di=Math.min(Math.max(0,state.day|0),TRIP.days.length-1), st=TRIP.days[di].stops, i=st.findIndex((x,j)=>tbOk(st,j)&&!x.visited&&!x.skipped); if(i<0) return ""; const s=st[i], p=prev836(di,{i,s}); return [di,i,st836(di,s),when836(di,s,p?leg836(di,p.i,i):"")].join("|"); }catch(_){ return ""; } };
 let sg836=""; function tick836(){ if(document.hidden||MO.mode()!=="travel"||!document.getElementById("moTravel")) return; const x=sig836(); if(x!==sg836) apply(); }
@@ -14847,7 +14849,7 @@ const N36="plain";
  [["오늘 꼭 가고 싶은 곳을 한 사람씩 말해 보세요.","오늘은 다 같이 나온 사진을 한 장 남겨 보세요.","지친 사람이 있으면 한 곳은 빼도 괜찮아요."],["오늘 어디가 제일 좋았는지 한 사람씩 물어볼까요?","오늘 가족이 제일 많이 웃은 곳은 어디였나요?","오늘 같이 먹은 것 중에 뭐가 제일 맛있었나요?"]]];
 const who930=()=>{ const w=window.p930Who?p930Who():null; return w==null||!W930[w]?null:w; };
 function am930(di,cur,done){ const w=who930(), d=TRIP.days[di]; if(w==null||!cur||done.length||!di||di>=TRIP.days.length-1||d.stops.some(x=>x.imm)||(d.date&&String(d.date)!==day836())||/^(here|auto)$/.test(st836(di,cur.s))) return ""; const x=window.p930Am&&p930Am(w,d,di)||W930[w][0][(di-1)%3]; return `<p class="w930">${E(x)}</p>`; }
-function pm930(di,done){ const w=who930(), old="<small>아래에서 오늘의 기록을 다시 볼 수 있어요</small>"; if(w==null) return old; const ex=w===2&&expDay(di)==="—"; if(!ex&&!done.some(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!tbEmpty(x.s)&&!recSum(x.s))) return old;
+function pm930(di,done){ const w=who930(), old="<small>아래에서 오늘의 기록을 다시 볼 수 있어요</small>"; if(w==null) return old; const ex=w===2&&expDay(di)==="—"; if(!ex&&!done.some(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!x.s.w9&&!tbEmpty(x.s)&&!recSum(x.s))) return old;
   return `<small class="w930p">${E(ex?"오늘 쓴 돈을 적어 볼까요? 정산하기 편해요.":W930[w][1][di%3])} <button type="button" ${ex?"data-moxadd":"data-w930"}="${di}">${ex?"입력하기":"기록하기"} ›</button></small>`; }
 document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-w930]"); if(!b) return; e.preventDefault(); e.stopPropagation(); if(window.p555openHL) p555openHL(+b.dataset.w930); },true);
 function renderTravel(){
@@ -14881,7 +14883,7 @@ function renderTravel(){
   if(false) h+=`<button type="button" class="mo-nsrow" data-nsoon="arrive"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg><span>장소를 떠날 때 자동으로 기록 열기</span><i>앱에서 제공 예정</i><b class="tg" aria-hidden="true"></b></button>`; /* p_d351 네이티브 자리 */
   if(done.length){ const all=done.map(x=>x.s); const ph=all.reduce((a,s)=>a+(typeof n2Own==="function"?n2Own(s).length:0),0), rv=all.filter(s=>s.review).length, rs=all.filter(s=>s.rating).map(s=>+s.rating); const av=rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):"";
     const cnt={}; all.forEach(s=>(s.mood||[]).forEach(m=>cnt[m]=(cnt[m]||0)+1)); const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-    h+=`<div class="mo-sec"><b>오늘의 기록</b><span>${(v=>`다녀온 곳 ${v.length} · 남긴 기록 ${done.filter(x=>recSum(x.s)).length}`)(done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!tbEmpty(x.s)))}</span></div><div class="mo-recs">`+done.slice().reverse().map(x=>{ const s=x.s, th=thumbOf(di,x.i,s); return `<button type="button" class="mo-rec" data-mor="${di}-${x.i}"><span class="ck">${IC.check}</span><span class="mo-th xs">${th?`<img src="${E(th)}" alt="">`:""}</span><span class="mo-nm"><b>${E(SNS(s))}</b>${recSum(s)||`<small>기록을 남기려면 눌러 주세요</small>`}</span></button>`; }).join("")+`</div>
+    h+=`<div class="mo-sec"><b>오늘의 기록</b><span>${(v=>`다녀온 곳 ${v.length} · 남긴 기록 ${done.filter(x=>recSum(x.s)).length}`)(done.filter(x=>x.s.kind!=="stay"&&!isMv(x.s)&&!x.s.w9&&!tbEmpty(x.s)))}</span></div><div class="mo-recs">`+done.filter(x=>!x.s.w9).reverse().map(x=>{ const s=x.s, th=thumbOf(di,x.i,s); return `<button type="button" class="mo-rec" data-mor="${di}-${x.i}"><span class="ck">${IC.check}</span><span class="mo-th xs">${th?`<img src="${E(th)}" alt="">`:""}</span><span class="mo-nm"><b>${E(SNS(s))}</b>${recSum(s)||`<small>기록을 남기려면 눌러 주세요</small>`}</span></button>`; }).join("")+`</div>
     <div class="mo-chips"><span>사진 ${ph}</span><span>후기 ${rv}</span>${av?`<span><em>★</em> 평균 ${av}</span>`:""}${top?`<span><i style="background:${(STK.find(t=>t[0]===top)||STK[1])[1]}"></i>오늘의 기분 ${E(top)}</span>`:""}</div>`; }
   if(rest.length){ const tm=durSum(rest.map(x=>x.s).filter(s=>s&&s.kind!=="stay"&&!isMv(s))); h+=`<div class="mo-sec"><b>오늘 남은 일정</b><span>${rest.length}곳${tm?" · 머무는 시간 약 "+E(tm):""}${window.P916?P916.left(di,rest.map(x=>x.i)):""}</span></div><div class="mo-rest mo-rest2">`+rest.map(x=>restRow(di,x,pl.indexOf(x)+1)).join("")+`</div>`; }
   /* 도시 이동하는 날: 다음 도시 일정도 함께 */
@@ -14933,7 +14935,7 @@ function goDay(k){ if(typeof TRIP==='undefined'||!TRIP.days[k]) return; try{ sta
 function kk(k){ const [d,i]=String(k).split("-").map(Number); return [d,i]; }
 function onTravelClick(e){
   let b; if(click836(e)) return;
-  if(b=e.target.closest("[data-mor]")){ const [d,i]=kk(b.dataset.mor); const s=TRIP.days[d]&&TRIP.days[d].stops[i]; if(isMv(s)){ if(!s.visited){ s.visited=1; s.visitedAt=Date.now(); if(typeof changed==="function") changed(); const D=TRIP.days[d]; const allDone=D.stops.every(x=>!placeOk(x)||x.visited); if(allDone&&s.dep&&TRIP.days[d+1]){ goDay(d+1); return; } apply(); } return; } recOpen(d,i); return; }
+  if(b=e.target.closest("[data-mor]")){ const [d,i]=kk(b.dataset.mor); const s=TRIP.days[d]&&TRIP.days[d].stops[i]; if(isMv(s)||s&&s.w9){ if(!s.visited){ s.visited=1; s.visitedAt=Date.now(); if(typeof changed==="function") changed(); const D=TRIP.days[d]; const allDone=D.stops.every(x=>!placeOk(x)||x.visited); if(allDone&&s.dep&&TRIP.days[d+1]){ goDay(d+1); return; } apply(); } return; } recOpen(d,i); return; }
   if(b=e.target.closest("[data-mort]")){ realStepsForm(+b.dataset.mort); return; }
   if(b=e.target.closest("[data-mosync]")){ syncInfo(+b.dataset.mosync); return; }
   if(b=e.target.closest("[data-moxadd]")){ e.preventDefault(); if(typeof exForm==="function") exForm("",{day:+b.dataset.moxadd}); return; }
@@ -15010,7 +15012,7 @@ const ALBST=[["mag","매거진"],["diary","다이어리"]];
 function albPhoto(s){ try{ const o=typeof n2Own==="function"?n2Own(s):[]; if(o.length) return o; }catch(e){} return []; }
 function albPrev(s){ try{ const l=typeof thumbList==="function"?thumbList(s):[]; return (l&&l[0])||s.photo||""; }catch(e){ return s.photo||""; } }
 function albData(){ const t=TRIP; const days=[]; let vis=0, ph=0, rv=0; const rs=[], cnt={}; let steps=0;
-  t.days.forEach((d,di)=>{ const rows=d.stops.map((s,i)=>({s,i})).filter(x=>placeOk(x.s)&&!isMv(x.s)); const done=rows.filter(x=>x.s.visited);
+  t.days.forEach((d,di)=>{ const rows=d.stops.map((s,i)=>({s,i})).filter(x=>placeOk(x.s)&&!isMv(x.s)&&!x.s.w9); const done=rows.filter(x=>x.s.visited);
     d.stops.forEach(s=>{ if(s&&!s.off&&s.visited){ ph+=((typeof n2Own==="function"&&n2Own(s))||[]).length; if(s.review) rv++; } }); done.forEach(x=>{ vis++; if(x.s.rating) rs.push(+x.s.rating); (x.s.mood||[]).forEach(m=>cnt[m]=(cnt[m]||0)+1); }); if(+d.realSteps) steps+=+d.realSteps; if(!rows.length) return;
     days.push({di,d,rows,done}); });
   const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]||""; return {days,vis,ph,rv,avg:rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):"",top,steps,live:vis>0||ph>0||rv>0}; }
@@ -15180,8 +15182,8 @@ function cards(){
     const gmA=card.querySelector(".n2qa a[href*='google.com/maps']");
     const dots=`<button type="button" class="mo3d" data-e="stop-menu" data-d="${di}" data-s="${si}" aria-label="카드 관리">${ICM.dots}</button>`;
     const timeB=`<button type="button" class="mo3tm${empty?" empty":""}" data-e="stop-time" data-d="${di}" data-s="${si}" aria-label="시작 시간">${E(empty?"--:--":tm)}</button>`;
-    if(s.free||String(s.name||"").trim()==="자유 일정"){ const df=!!s.freeDef, p9=p879HTML(di,si); box.classList.add("free"); if(p9) box.classList.add("p879b");
-      box.innerHTML=`<span class="mo3nb">${timeB}<span class="mo3n">${E(n)}</span></span><span class="mo3fr" aria-hidden="true">${ICF}</span><span class="mo3b" data-openstop="${di}-${si}" role="button" tabindex="0"><b>${E(SN(s.name)||"자유 일정")}</b><small>${p9?"가까운 곳부터 골라 봤어요":"가고 싶은 곳을 담아 보세요"}</small></span><button type="button" class="mo3pa" data-mo3padd="${di}-${si}">${p9?"직접 찾기":"장소 추가"}</button>${dots}`+p9;
+    if(s.free||String(s.name||"").trim()==="자유 일정"){ const df=!!s.freeDef, p9=s.w9?"":p879HTML(di,si); box.classList.add("free"); if(p9) box.classList.add("p879b");
+      box.innerHTML=`<span class="mo3nb">${timeB}<span class="mo3n">${E(n)}</span></span><span class="mo3fr" aria-hidden="true">${ICF}</span><span class="mo3b" data-openstop="${di}-${si}" role="button" tabindex="0"><b>${E(SN(s.name)||"자유 일정")}</b><small${s.w9?' class="w931"':""}>${s.w9?E(s.memo||""):p9?"가까운 곳부터 골라 봤어요":"가고 싶은 곳을 담아 보세요"}</small></span>${/^(rest|kid|fam)$/.test(s.w9||"")?"":`<button type="button" class="mo3pa" data-mo3padd="${di}-${si}">${p9?"직접 찾기":"장소 추가"}</button>`}${dots}`+p9;
     } else if(slim){
       const nm=(s.name||"").trim(); const mc=MEALC[nm]||(s.kind==="stay"?["숙","#a8957a"]:s.kind==="meal"?[nm.slice(0,1)||"식","#cf9872"]:[n,"#8e9a6b"]);
       const inB=card.querySelector(".ninw .nin"); const lab=inB?inB.textContent.trim():""; const ck=s.kind==="meal"&&CK95[s.ck]||null;
@@ -15524,7 +15526,11 @@ document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closes
 /* p_d351 숙소 도시 밖 장소를 새로 담으면 한 번 묻기: 당일치기 / 그곳에서 1박(도시 이동 추가) */
 let DTSEEN=null, DTTRIP=null; ["boardBuild","loadTrip","openTrip","importTrip","applyPlan"].forEach(f=>{ try{ const o=window[f]; if(typeof o==="function"&&!o.__dt){ const w=function(){ window.__dtReset=1; const r=o.apply(this,arguments); window.__dtReset=1; return r; }; w.__dt=1; window[f]=w; } }catch(_){} });
 /* p_d419 근교 마지막 장소 이동 줄 → 돌아오는 길 띠 아래(코멘트 d3fcebd3) */
-function dtLegOut(){ document.querySelectorAll("#main #tl > li.stop.dt").forEach(li=>{ if(li.closest("#splitPane")||!li.querySelector(":scope > .mo3c.mo3far.ret")) return; let p=li.previousElementSibling; while(p&&!(p.matches("li.stop")&&p.querySelector(":scope > .mo3leg"))){ if(!p.matches("li.stop.dt")) return; p=p.previousElementSibling; } if(!p||!p.matches("li.dt")) return; const lg=p.querySelector(":scope > .mo3leg"); if(!lg) return; const nx=li.nextElementSibling; const tg=nx&&nx.matches("li.stop")&&!nx.matches(".dt")?nx:null; (tg||li).querySelectorAll(":scope > .mo3leg.dtout").forEach(x=>x.remove()); lg.classList.add("dtout"); if(tg){ tg.prepend(lg); tg.classList.add("dtlegin"); } else { li.appendChild(lg); li.classList.add("dtlegout"); } p.querySelectorAll(":scope > .mo3c").forEach(b=>b.classList.remove("hasleg")); }); }
+function dtLegOut(){ /*p_d934 근교 사이를 잇는 띠: 앞 장소의 이동 줄을 띠 바로 아래로*/
+  document.querySelectorAll("#main #tl > li.stop.dt").forEach(li=>{ const far=li.querySelector(":scope > .mo3c.mo3far:not(.ret)"); if(!far||li.closest("#splitPane")||li.matches(".dtA")) return; let p=li.previousElementSibling; while(p&&!(p.matches("li.stop")&&p.querySelector(":scope > .mo3leg"))){ if(!p.matches("li.stop.dt")||p.querySelector(":scope > .mo3c.mo3far")) return; p=p.previousElementSibling; }
+    if(!p||!p.matches("li.dt")||p.querySelector(":scope > .mo3c.mo3far")) return; const lg=p.querySelector(":scope > .mo3leg"); lg.classList.add("dtout","dtmid"); li.appendChild(lg); li.classList.add("dtlegout"); p.querySelectorAll(":scope > .mo3c").forEach(b=>b.classList.remove("hasleg"));
+    if(/km/.test(lg.textContent)){ const w=document.createTreeWalker(far,4); let n; while(n=w.nextNode()) if(/ · 약 [\d.,]+km\s*$/.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/ · 약 [\d.,]+km\s*$/,""); } });
+  document.querySelectorAll("#main #tl > li.stop.dt").forEach(li=>{ if(li.closest("#splitPane")||!li.querySelector(":scope > .mo3c.mo3far.ret")) return; let p=li.previousElementSibling; while(p&&!(p.matches("li.stop")&&p.querySelector(":scope > .mo3leg"))){ if(!p.matches("li.stop.dt")) return; p=p.previousElementSibling; } if(!p||!p.matches("li.dt")) return; const lg=p.querySelector(":scope > .mo3leg"); if(!lg||lg.matches(".dtmid")) return; const nx=li.nextElementSibling; const tg=nx&&nx.matches("li.stop")&&!nx.matches(".dt")?nx:null; (tg||li).querySelectorAll(":scope > .mo3leg.dtout").forEach(x=>x.remove()); lg.classList.add("dtout"); if(tg){ tg.prepend(lg); tg.classList.add("dtlegin"); } else { li.appendChild(lg); li.classList.add("dtlegout"); } p.querySelectorAll(":scope > .mo3c").forEach(b=>b.classList.remove("hasleg")); }); }
 /* p_d419 근교 가는 길이 처음 생기면 한 번 안내(코멘트 c6e2c23c) */
 let FWSEEN=null, FWTRIP=null;
 function fwAsk(){ if(!window.__tpLoaded) return; const t=T(); if(!t||!t.days) return; const bands=[]; const K=x=>String(x.name||"").trim(); t.days.forEach((d,di)=>(d.stops||[]).forEach(x=>{ if(x&&x.autoFar&&x.transit) bands.push(x); }));
@@ -15572,11 +15578,11 @@ function ridesSync(){ const t=T(); if(!t) return; const D=t.days;
 window.ridesSync=ridesSync;
 try{ if(typeof renumberTabs==="function"&&!renumberTabs.__rs){ const _rn=renumberTabs; renumberTabs=function(){ try{ ridesSync(); }catch(_){} return _rn.apply(this,arguments); }; renumberTabs.__rs=1; } }catch(_){}
 function rideOf(di){ try{ ridesSync(); }catch(_){} const t=T(); if(!t||!Array.isArray(t.rides)||!(di>=0)) return null; return t.rides.find(r=>r&&di>=r.a&&di<=r.b)||null; }
-function immLeg(t,di,si){ const d=t.days[di], s=d.stops[si]; let nx=null; for(let k=si+1;k<d.stops.length;k++){ const x=d.stops[k]; if(!x||x.off||x.kind==="band"||x.imm) continue; if(x.kind==="meal"&&!String(x.rname||x.q||"").trim()) continue; if(!String(x.q||x.name||"").trim()) continue; nx=x; break; } if(!nx) return null;
+function immLeg(t,di,si){ const d=t.days[di], s=d.stops[si]; let nx=null; for(let k=si+1;k<d.stops.length;k++){ const x=d.stops[k]; if(!x||x.off||x.kind==="band"||x.imm) continue; if(x.kind==="meal"&&!String(x.rname||x.q||"").trim()) continue; if(!String(x.q||x.name||"").trim()){ if(x.kind!=="stay") continue; nx={kind:"stay",name:"숙소",no934:1}; break; } nx=x; break; } if(!nx) return null;
   const ap=String(s.iAp2||"").trim()||String(s.q||"").trim()||String((s.imm==="in"?s.iAp:"")||"").trim(), r=rideOf(di), car=!!(r&&r.k==="car"&&!(r.a===di&&r.io0===0)), tour=!!(r&&r.k==="tour"); const from=(car&&r.a===di&&String(r.p0||"").trim())||ap;
   let km=0; try{ const a=goLL(s), b=goLL(nx); if(a&&b){ const R=6371, q=Math.PI/180, dLa=(b[0]-a[0])*q, dLo=(b[1]-a[1])*q, h=Math.sin(dLa/2)**2+Math.cos(a[0]*q)*Math.cos(b[0]*q)*Math.sin(dLo/2)**2; km=2*R*Math.asin(Math.sqrt(h))*1.3; } }catch(_){}
   const mi=km&&car?Math.round(km<15?km/30*60:km/70*60+10):0, tt=mi?(mi>=60?Math.floor(mi/60)+"시간"+(mi%60?" "+(mi%60)+"분":""):mi+"분"):"";
-  const gh=from?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(from)+"&destination="+encodeURIComponent(String(qT(nx.q)||nx.name))+"&travelmode="+(car?"driving":"transit"):"";
+  const gh=from&&!nx.no934?"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(from)+"&destination="+encodeURIComponent(String(qT(nx.q)||nx.name))+"&travelmode="+(car?"driving":"transit"):"";
   const leg=document.createElement("div"); leg.className="mo3leg mo3imleg"+(car?" mo3car":tour?" mo3tour":"");
   let mvm=""; try{ const m0=s.mvAuto&&s.mvAuto[nx.name]; if(m0&&m0.manual&&m0.opts&&m0.opts[0]) mvm=String(m0.opts[0].sum||""); }catch(_){}
   const lab=mvm?("공항에서 "+mvm):car?(tt?"렌터카 약 "+tt+" · "+Math.round(km)+"km":"공항에서 렌터카로 "+SN(nx.name)+"까지"):tour?"투어로 이동해요":"공항에서 "+SN(nx.name)+"까지";
@@ -18163,7 +18169,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
   const SN=s=>typeof shortName==="function"?shortName(s||""):(s||"");
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const isMv=s=>!!(s&&(s.dep||s.arr||s.transit||s.imm||s.kind==="transit"||s.kind==="imm"||s.badge==="교통편"||s.badge==="출국"||s.badge==="귀국"));
-  const placeOk=s=>s&&!s.off&&s.kind!=="stay"&&s.kind!=="transit"&&s.kind!=="imm"&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페)$/.test((s.name||"").trim());
+  const placeOk=s=>s&&!s.off&&!s.w9&&s.kind!=="stay"&&s.kind!=="transit"&&s.kind!=="imm"&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페)$/.test((s.name||"").trim());
   const own=s=>{ try{ return typeof n2Own==="function"?n2Own(s):[]; }catch(e){ return []; } };
   const prev=s=>{ try{ const l=typeof thumbList==="function"?thumbList(s):[]; return (l&&l[0])||s.photo||""; }catch(e){ return s.photo||""; } };
   const ST=[["film","필름"],["mag","매거진"],["diary","다이어리"]];
@@ -18412,7 +18418,7 @@ new MutationObserver(()=>document.querySelectorAll(".tb-numtip").forEach(x=>x.re
   const SN=s=>typeof shortName==="function"?shortName(s||""):(s||"");
   const LS=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } };
   const isMv=s=>!!(s&&(s.dep||s.arr||s.transit||s.imm||s.kind==="transit"||s.kind==="imm"||s.badge==="교통편"||s.badge==="출국"||s.badge==="귀국"));
-  const placeOk=s=>s&&!s.off&&s.kind!=="stay"&&s.kind!=="transit"&&s.kind!=="imm"&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페)$/.test((s.name||"").trim());
+  const placeOk=s=>s&&!s.off&&!s.w9&&s.kind!=="stay"&&s.kind!=="transit"&&s.kind!=="imm"&&(s.name||"").trim()&&!/^(점심|저녁|아침|카페)$/.test((s.name||"").trim());
   const own=s=>{ try{ return typeof n2Own==="function"?n2Own(s):[]; }catch(e){ return []; } };
   const prev=s=>{ try{ const l=typeof thumbList==="function"?thumbList(s):[]; return (l&&l[0])||s.photo||""; }catch(e){ return s.photo||""; } };
   const ST=[["mag","매거진"],["diary","다이어리"]];
@@ -20609,7 +20615,7 @@ window.P864=(function(){
  function tw(t){ var w=0; for(var i=0;i<t.length;i++) w+=t.charCodeAt(i)>255?10.8:6.2; return w; }
  var esc2=function(x){ return String(x==null?"":x).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); };
  /* 일정 목록의 이동 줄을 그대로 읽음: 번호 p 다음 이동편 */
- function legOf(di,i){ var c=document.getElementById("stop-"+di+"-"+i), li=c&&c.closest("li"); if(!li) return null; var l=li.querySelector(":scope>.mo3leg:not(.dtout)"); if(!l){ var n=li.nextElementSibling; while(n&&n.matches("li.stop.dt")) n=n.nextElementSibling; if(li.matches(".dt")&&n) l=n.querySelector(":scope>.mo3leg.dtout"); } return l&&getComputedStyle(l).display!=="none"?l:null; }
+ function legOf(di,i){ var c=document.getElementById("stop-"+di+"-"+i), li=c&&c.closest("li"); if(!li) return null; var l=li.querySelector(":scope>.mo3leg:not(.dtout)"); if(!l){ for(var z=li.nextElementSibling;z&&z.matches("li.stop.dt");z=z.nextElementSibling){ if((l=z.querySelector(":scope>.mo3leg.dtmid"))) break; if(!z.matches(".nt-meal")) break; } } if(!l){ var n=li.nextElementSibling; while(n&&n.matches("li.stop.dt")) n=n.nextElementSibling; if(li.matches(".dt")&&n) l=n.querySelector(":scope>.mo3leg.dtout"); } return l&&getComputedStyle(l).display!=="none"?l:null; }
  function legTx(l){ if(!l) return ""; var x=l.querySelector(".l"); if(!x) return ""; x=x.cloneNode(true); x.querySelectorAll(".mo3to,small,em").forEach(function(e){ e.remove(); }); var t=x.textContent.replace(/\s+/g," ").trim(); if(/투어/.test(t)) return "투어"; var m=/(도보|대중교통|지하철|버스|트램|기차|택시|자동차|렌터카|케이블카|페리|배)?\s*(?:약\s*)?((?:\d+시간)?\s?(?:\d+분)?)/.exec(t); return m&&m[2].trim()?((m[1]?m[1]+" ":"")+m[2].trim()):""; }
  function legs(o){ return o.P.map(function(p,j){ return j<o.P.length-1?(p.t||(p.i<0?"":legTx(legOf(o.di,p.i)))):""; }); }
  /* p_d916 차로 가는 구간은 도로 모양의 파란 선 */
@@ -23296,7 +23302,7 @@ window.p753soon=soon;
 function md(d){ return (d.getMonth()+1)+"월 "+d.getDate()+"일"; }
 function key(){ try{ return String(TRIP.id||TRIP.title||((TRIP.days[0]||{}).date)||""); }catch(_){ return ""; } }
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(_){ return null; } }
-function mains(d){ return ((d&&d.stops)||[]).filter(function(s){ return s&&s.kind==="main"&&s.name&&!s.off; }); }
+function mains(d){ return ((d&&d.stops)||[]).filter(function(s){ return s&&s.kind==="main"&&s.name&&!s.off&&!s.w9; }); }
 function photos(H){ var u=[]; try{ H.D.forEach(function(d){ mains(d).forEach(function(s){ var x=""; try{ x=(thumbList(s)[0])||""; }catch(_){} if(x&&!/^[ct]:/.test(x)&&u.indexOf(x)<0) u.push(x); }); }); }catch(_){} return u; }
 function nPlaces(H){ var n=0; H.D.forEach(function(d){ n+=mains(d).length; }); return n; }
 function strip(P,total){ if(!P.length) return ""; var k=Math.min(5,P.length), more=Math.max(0,total-k);
@@ -24564,8 +24570,8 @@ NT.nameOf=function(co){ var c=NT.uniq(co.map(function(x){ return x[0]; })); retu
 NT.coTxt=function(co){ return co.map(function(x){ return x[0]+(x[1]?" "+x[1]+"박":""); }).join(", "); };
 NT.lib=function(co,f){ var N=[]; (co||[]).forEach(function(x){ N.push(NT.cty(x[0])); }); if(f) f.cs.forEach(function(p){ N.push(p.c); }); return NT.uniq(N.filter(Boolean)); };
 NT.isP=function(s){ return s&&s.name&&s.kind!=="meal"&&s.kind!=="stay"&&s.kind!=="band"&&!s.transit&&!s.free; };
-NT.ease=function(pl){ /* 많이 걷지 않는 일정: 하루 네 곳 넘는 날은 꼭 볼 곳이 아닌 데부터 뺌 */ var c=JSON.parse(JSON.stringify(pl)); c.days.forEach(function(d){ var P=(d.stops||[]).filter(NT.isP); if(P.length<5) return; var X=P.filter(function(s){ try{ return !n2IsMust(s)&&!n2IsFarStop(s); }catch(_){ return true; } }).sort(function(a,b){ return (parseInt(b.steps,10)||0)-(parseInt(a.steps,10)||0); }).slice(0,P.length-4); if(!X.length) return; d.stops=d.stops.filter(function(s){ return X.indexOf(s)<0; }); try{ d.title=n2TitleTrim2(d.title,X,d.stops)||d.title; }catch(_){} }); return c; };
-NT.legs=function(j){ return j.co.map(function(x){ var p=j.blank?null:NT.plan(x[2])||NT.best(x[0],x[1],j); if(p&&NT.easy(j)) p=NT.ease(p); return {city:x[0],n:x[1],plan:p||null}; }); };
+NT.ease=function(pl){ /* 많이 걷지 않는 일정: 하루 네 곳 넘는 날은 꼭 볼 곳이 아닌 데부터 뺌 */ var c=JSON.parse(JSON.stringify(pl)); c.days.forEach(function(d){ var P=(d.stops||[]).filter(NT.isP); if(P.length<5) return; var X=P.filter(function(s){ try{ return !n2IsMust(s)&&!n2IsFarStop(s)&&!(NT.top931&&NT.top931(s,d.city||pl.city)); }catch(_){ return true; } }).sort(function(a,b){ return (parseInt(b.steps,10)||0)-(parseInt(a.steps,10)||0); }).slice(0,P.length-4); if(!X.length) return; d.stops=d.stops.filter(function(s){ return X.indexOf(s)<0; }); try{ d.title=n2TitleTrim2(d.title,X,d.stops)||d.title; }catch(_){} }); return c; };
+NT.legs=function(j){ return j.co.map(function(x,i){ var p=j.blank?null:NT.plan(x[2])||NT.best(x[0],x[1],j); if(p&&NT.easy(j)&&!(NT.has931&&NT.has931(j))) p=NT.ease(p); if(p&&j.who&&NT.fit931) p=NT.fit931(p,j,i); return {city:x[0],n:x[1],plan:p||null}; }); };
 NT.days=function(j){ /* 확인 카드에 보일 날들 */ var O=[], L=NT.legs(j), N=j.co.reduce(function(a,x){ return a+x[1]; },0), k=0; L.forEach(function(l,i){ var last=i===L.length-1, pn=l.plan?l.plan.days.length-1:0; for(var d=0;d<l.n+(last?1:0);d++,k++){ var pj=l.plan?(pn<l.n?(d<pn?d:d===l.n?pn:-1):d):-1, D=pj>=0?l.plan.days[pj]:null, s=D?(D.stops||[]).filter(NT.isP):[], t=D?String(D.title||"").replace(/^\[[^\]]*\]\s*/,""):"", go=i>0&&!d; if(D&&N>=3&&(!k||k===N)){ var h=s.filter(function(z){ try{ return !n2IsFarStop(z)&&z.kind!=="sunset"; }catch(_){ return true; } }).slice(0,2); if(h.length<s.length){ s=h; t=h.map(function(z){ return WR.cut(z.name); }).join(", "); } } if(!t||(go&&t.length>18)) t=s.slice(0,2).map(function(z){ return WR.cut(z.name); }).join(", "); O.push({i:k,d:j.from?addDaysIso(j.from,k):"",c:l.city,t:(go?NT.ro(l.city)+" 이동"+(t?", ":""):"")+(t||(go?"":!j.blank&&!l.plan&&NT.top(l.city)?l.city+" 둘러보기":"자유 일정")),f:!j.blank&&!l.plan&&NT.top(l.city)?1:0,s:s.slice(0,6).map(function(z){ return WR.cut(z.name); })}); } }); return O; };
 NT.cover=function(city,ctry){ ctry=ctry||NT.cty(city); var A=[], x=libInfo(ctry)||{}; try{ if(city) A=libPlans().filter(function(p){ return p.cover&&p.country===ctry&&(p.city===city||cityMatches(p.city,cityKey(city))); }); }catch(_){} var p=A.filter(function(z){ return z.days.length===4; })[0]||A[0]; return p?p.cover:x.cover||""; };
 /* 실제 도시 사진: c번호 = 지구본 사진(img/city), h번호 = 큰 사진(img/hero). 앱은 묶음 파일을 필요한 줄까지만 읽음 */
@@ -24592,7 +24598,7 @@ NT.next=async function(L,S,ack){ var f=S.f, a=function(t,pq){ L.push({r:"a",pq:p
   if(f.fx){ a(f.fx.t); L[L.length-1].S=S; return; }
   if(S.step===0) a(f.later?"이제 여행지를 찾아볼까요?"+(chLimit()?"":"\n원하는 분위기를 적으시면 어울리는 곳을 추천해 드려요."):"어디로 떠나 볼까요?\n나라나 도시 이름을 적어 주세요.","ctry");
   if(S.step===1) a(f.n!=null?"언제 떠나세요? 현지에 도착하는 날을 골라 주세요.":"언제 떠나세요? 현지에 도착하는 날과 여행 마지막 날을 골라 주세요.","when");
-  if(S.step===2) a(f.who?"하루 일정은 어떻게 채울까요?":"누구와 가세요?",f.who?"pace":"who");
+  if(S.step===2) a(f.who?NT.pq931&&NT.pq931(f)||"하루 일정은 어떻게 채울까요?":"누구와 가세요?",f.who?"pace":"who");
   if(S.step>2){ try{ await libEnsure(NT.lib(f.co,f)); }catch(_){} }
   if(S.step===3){ var C=NT.courses(f); if(C.length===1&&C[0].length===1&&f.cs.length===1&&f.cs[0].x){ f.co=C[0]; S.step=4; } else if(C.length){ a(nm+" "+NT.nd(f.n)+" 추천 코스예요. 마음에 드는 코스를 골라 주세요."); card("car",C); } else { S.ed=1; a(f.n<1?"당일치기로 다녀올 도시를 정해 주세요.":nm+" "+NT.nd(f.n)+"에 맞는 추천 코스는 아직 없어요. 도시와 박수를 정해 보세요."); } }
   if(S.step===4){ f.co.forEach(function(x){ if(!x[2]){ var p=NT.best(x[0],x[1],f); x[2]=p?p.id:""; } }); a("이 일정으로 만들까요?"+(chReal()?"\n지금 여행은 내 여행에 보관돼요.":"")); card("plan",{co:f.co,n:f.n,from:f.from||"",who:f.who||"",pace:f.pace||"",blank:f.blank||0}); }
@@ -24705,14 +24711,14 @@ NT.take=function(bx,q){ if(bx.__sh!=null) NT.flush(bx); var L=NT.base(bx), S=NT.
   if(!ask&&S.step===3&&S.ed&&n.cs.length&&n.n==null&&!n.from&&!n.who){ n.cs.forEach(function(p){ if(p.x) NT.edAdd(bx,p.x); }); if(n.cs.some(function(p){ return p.x; })) return true; }
   if(!ask&&q.length<14&&/^(?:안녕|하이|헬로|반가|ㅎㅇ|hi\b|hello)/i.test(q)&&!n.any){ NT.ask(bx,q,S.step?"반가워요. 이어서 골라 주세요.":"반가워요. 어디로 떠나고 싶으세요?",function(){}); return true; }
   if(!ask&&n.any&&!n.cs.length&&!S.f.cs.length){ var gx=NT.guess(q); if(gx) n.cs=[{c:"",x:gx}]; }
-  if(!ask&&n.any){ NT.go(bx,q,function(s){ NT.merge(s.f,n); },NT.know(n)||"알겠어요."); return true; }
+  if(!ask&&n.any){ NT.go(bx,q,function(s){ NT.merge(s.f,n); },n.who&&S.step===2&&!n.cs.length&&NT.ack931&&NT.ack931(S.f,n.who)||NT.know(n)||"알겠어요."); return true; }
   /* 물음이나 부탁은 AI가 답함. 분명히 적은 것만 챙겨 둠 */ var one=n.cs.length&&NT.uniq(n.cs.map(function(p){ return p.c; })).length===1&&!/어디|중에|보다|vs|비교|나라/i.test(q); NT.merge(S.f,Object.assign({},n,{pr:[],cs:one&&S.step===0&&!n.pr.length?n.cs:[]},n.pr.length?{n:null}:{},S.f.n!=null||S.f.cs.length&&NT.cityN(NT.norm(q)).A.length?{n:null}:{},S.f.from?{from:""}:{})); if(n.pr.length){ if(!AS.optQ(q)) S.f.pr=n.pr; } else if(!S.f.co) AS.syncS(S,AS.curP(L)); return NT.ai(bx,L,S,q,first); };
 NT.ai=function(bx,L,S,q,first){ if(first){ if(/처음|첫 유럽|첫 여행|첫 유럽여행/.test(q)) chPrefSave({first:"처음이에요"}); else chPrefSave({}); } S.step=NT.step(S.f); S.q=1; delete S.ed; L.push({r:"u",t:q,S:S}); chSave(L); bx.__v=null; chRender(bx,L); NT.foot(bx,1); chRun(bx,q,true).then(function(){ NT.foot(bx); },function(x){ console.warn("p_ask7 ai",x); NT.foot(bx); }); return true; };
 NT.pick=function(bx,p){ NT.go(bx,NT.lab(p),function(S){ NT.merge(S.f,{cs:[{c:p.c,x:p.x}]}); }); };
 NT.hint=function(L){ /* 방금 답에 나온 나라를 바로 고를 수 있게 */ var m=L[L.length-1]; if(!m||m.r!=="a"||m.pq||m.lim||AS.curP(L)) return []; var P=NT.places(String(m.t||"").replace(/\*\*/g," ")), C=[], u=L.filter(function(z){ return z.r==="u"; }).pop(); if(u&&!P.length) P=NT.places(u.t); P.forEach(function(p){ if(p.c&&C.indexOf(p.c)<0) C.push(p.c); }); return C.length>4?C.slice(0,4):C; };
 
 /* ---- 여행 만들기 ---- */
-NT.build=async function(j){ try{ await libEnsure(NT.lib(j.co)); }catch(_){} try{ var L=NT.legs(j); try{ L.forEach(function(l){ l.c=NT.cty(l.city); }); if(typeof wzDedupLegs==="function"&&!j.blank) L=wzDedupLegs(L); }catch(_){} boardBuild(L.map(function(l){ return {city:l.city,n:l.n,plan:l.plan}; }),j.from||""); TRIP.ioCity={i:"",o:""}; if(j.co.length>1||(libInfo(NT.cty(j.co[0][0]))||{regs:[]}).regs.length>1&&j.co[0][1]>1) TRIP.ioTbd=1; else delete TRIP.ioTbd; if(j.who) TRIP.tw=String([].concat(j.who)[0]).slice(0,20); if(!TRIP.pax){ if(j.who==="혼자") TRIP.pax=1; else if(j.who==="연인·배우자"||j.who==="신혼여행") TRIP.pax=2; } }catch(err){ console.warn("p_ask7 build",err); return false; }
+NT.build=async function(j){ try{ await libEnsure(NT.lib(j.co)); }catch(_){} try{ var L=NT.legs(j); try{ L.forEach(function(l){ l.c=NT.cty(l.city); }); if(typeof wzDedupLegs==="function"&&!j.blank) L=wzDedupLegs(L); }catch(_){} window.__w931=NT.has931&&NT.has931(j)?1:0; try{ boardBuild(L.map(function(l){ return {city:l.city,n:l.n,plan:l.plan}; }),j.from||""); }finally{ window.__w931=0; } TRIP.ioCity={i:"",o:""}; if(j.co.length>1||(libInfo(NT.cty(j.co[0][0]))||{regs:[]}).regs.length>1&&j.co[0][1]>1) TRIP.ioTbd=1; else delete TRIP.ioTbd; if(j.who) TRIP.tw=String([].concat(j.who)[0]).slice(0,20); if(!TRIP.pax){ if(j.who==="혼자") TRIP.pax=1; else if(j.who==="연인·배우자"||j.who==="신혼여행") TRIP.pax=2; } if(j.who&&NT.run931) try{ NT.run931(j); }catch(x){ console.warn("p_d931",x); } }catch(err){ console.warn("p_ask7 build",err); return false; }
   try{ var sc=document.getElementById("startscr"); if(sc) sc.remove(); delete TRIP.start; localStorage.removeItem("tbWzDraft"); changed(); }catch(_){} return true; };
 NT.make=async function(bx,b){ if(CH.busy) return; if(bx.__sh!=null) NT.flush(bx); var L=NT.base(bx), S=NT.st(L), f=S.f; if(!f.co||S.made) return; var j={nt:1,co:f.co,n:f.n,from:f.from||"",who:f.who||"",pace:f.pace||"",blank:f.blank||0,io:f.io||null,dy:f.dy||null,rm:f.rm||null,car:f.car||null}; L.push({r:"u",t:"이 일정으로 만들어 주세요",S:S}); chSave(L);
   if(chReal()){ try{ sessionStorage.setItem("p755start",JSON.stringify(j)); }catch(_){} chClose(); if(typeof tbNew==="function") tbNew(); return; }
@@ -24750,7 +24756,7 @@ NT.pills=function(S,L,V){ var f=S.f, b=function(t,k,v,c){ return '<button type="
   var pr=S.q&&f.pr?b(NT.coTxt(f.pr)+"으로 만들기","pr","","key"):""; if(S.step===0){ var h=S.q?NT.hint(L):[]; return pr+(one&&ch811()?'<button type="button" class="nt-q dim" data-c="res811">이전 대화 이어하기</button>':"")+(one?'<button type="button" class="nt-q dim" data-cm="gen">궁금한 것 물어보기</button>'+b("짜 둔 일정 붙여넣기","paste"):"")+h.map(function(c){ return b(c,"c",c+"|"); }).join("")+(S.more?b("여행지는 이대로 할게요","enough"):f.later?"":b("아직 못 정했어요","later")); }
   if(S.q) return b("이어서 여행 만들기","cont","",pr?"":"key")+pr;
   if(S.step===1) return more?b("다른 나라도 함께 가요","more"):"";
-  if(S.step===2) return f.who?NT.PACE.map(function(x){ return b(x,"p",x); }).join(""):NT.WHO.map(function(x){ return b(x,"w",x); }).join("")+b("건너뛰기","wskip","","dim");
+  if(S.step===2) return f.who?NT.PACE.map(function(x,i){ return b(NT.pl931?NT.pl931(f,i):x,"p",x); }).join(""):NT.WHO.map(function(x){ return b(x,"w",x); }).join("")+b("건너뛰기","wskip","","dim");
   if(S.step===3) return V.co?"":b("도시와 박수 바꾸기","ed")+(chLimit()?"":b("다른 코스 부탁하기","ai"));
   return b("코스 다시 고르기","back")+b(f.blank?"추천 장소로 채우기":"장소는 직접 넣기","blank")+b("이 일정으로 여행 만들기","make","","key"); };
 NT.pane=function(S,V){ if(S.made||S.w5||S.f.fx||(S.q&&V.hp)) return ""; var f=S.f, nd=NT.nd;
@@ -24787,8 +24793,8 @@ NT.ACT={
  only:function(bx){ bx.__v.only=bx.__v.only?0:1; NT.foot(bx); },
  nn:function(bx,v){ var V=bx.__v; V.nn=Math.min(NT.MAX,Math.max(0,V.nn+ +v)); NT.foot(bx); },
  nset:function(bx){ var n=bx.__v.nn; NT.go(bx,NT.nd(n)+", 날짜는 나중에 정할게요",function(S){ if(S.f.n!==n) delete S.f.co; S.f.n=n; S.f.nodate=1; delete S.f.from; },"알겠어요. 날짜는 만든 뒤 일정에서 넣을 수 있어요."); },
- w:function(bx,v){ NT.go(bx,v,function(S){ S.f.who=v; delete S.f.anyone; (S.f.co||[]).forEach(function(x){ x[2]=""; }); },v==="부모님"?"많이 걷지 않게 볼게요.":v==="아이와 가족"?"아이와 다니기 편하게 하루에 여러 곳을 넣지 않을게요.":""); },
- p:function(bx,v){ NT.go(bx,v,function(S){ S.f.pace=v; (S.f.co||[]).forEach(function(x){ x[2]=""; }); }); },
+ w:function(bx,v){ NT.go(bx,v,function(S){ S.f.who=v; delete S.f.anyone; (S.f.co||[]).forEach(function(x){ x[2]=""; }); },NT.ack931?function(S){ return NT.ack931(S.f,v); }:""); },
+ p:function(bx,v,b){ NT.go(bx,b&&b.textContent.trim()||v,function(S){ S.f.pace=v; (S.f.co||[]).forEach(function(x){ x[2]=""; }); }); },
  wskip:function(bx){ NT.go(bx,"건너뛸게요",function(S){ S.f.anyone=1; }); },
  co:function(bx,v,b){ var m=chLoad()[+b.dataset.m]; if(!m||!m.v||!m.v[+v]) return; var r=m.v[+v]; NT.go(bx,NT.coTxt(r),function(S){ S.f.co=r.map(function(x){ return x.slice(); }); }); },
  ed:function(bx){ var L=chLoad(), S=NT.st(L), c=L.filter(function(m){ return m.nt==="car"; }).pop(); bx.__v.co=(S.f.co||c&&c.v[0]||NT.seed(S.f)).map(function(x){ return x.slice(); }); if(bx.__v.co.length===1&&NT.isCb({city:bx.__v.co[0][0]})) bx.__v.co=NT.seed(Object.assign({},S.f,{cs:[{c:S.f.cs[0].c,x:NT.main(S.f.cs[0].c)}]})); bx.__v.hp=0; NT.foot(bx); },
@@ -27401,6 +27407,93 @@ NT.play=function(bx){ clearTimeout(bx.__tm); if(!document.body.contains(bx)) ret
 var st=document.createElement("style"); st.id="p_chat_type"; st.textContent=".ty-h{display:none!important}.ty-m{height:0!important;margin-top:0!important;margin-bottom:0!important;border-top-width:0!important;border-bottom-width:0!important;opacity:0;overflow:hidden}ty-w{animation:tyw .22s ease-out}.ty-b{animation:tyb .3s ease-out}@keyframes tyw{from{opacity:0}}@keyframes tyb{from{opacity:0;transform:translateY(6px)}}"; document.head.appendChild(st);
 })();
 /*p_chat_type:e*/
+/*p_d931:s*/
+/* p_d931 누구와 가는지에 맞춘 일정 (12-31 연구, 01-01 00:25 현민 님 "1번을 진행해주고"). AI·서버 없음
+   지키는 것: 유명한 곳(앱이 정한 곳, 도시마다 첫손에 꼽는 12곳)은 빼지 않음 · 혼자/친구/연인은 아무 곳도 빼지 않음 · 첫날, 떠나는 날, 도시를 옮기는 날, 근교 날은 그대로
+   · 대화에서 정한 날(j.dy)은 줄이지도 채우지도 않음 · 저녁이 늦어지는 날에는 쉬는 칸을 넣지 않음 */
+(function(){ if(typeof NT==="undefined"||!NT.legs||NT.w931) return; NT.w931=1;
+/* start 시작(분), max 하루 곳 수, cap 걸음, end 끝나는 때, d2 둘째 날 곳 수, eve 노을을 며칠에 한 번, keep 빼지 않고 옮기기만 */
+var CF={
+ "혼자":{start:540,max:4,cap:15000,end:1290,keep:1},
+ "친구":{start:570,max:4,cap:15000,end:1290,keep:1,mid:["own"]},
+ "연인·배우자":{start:570,max:4,cap:14000,end:1290,keep:1,eve:2,mid:["try"]},
+ "신혼여행":{start:600,max:3,cap:12000,end:1290,d2:2,d2s:630,eve:3,rest:["rest",2,["약 2시간","약 1시간 30분","약 1시간"]]},
+ "아이와 가족":{start:570,max:3,cap:10000,end:1200,d2:2,night:0,mus:1,rest:["kid",1,["약 2시간","약 1시간"]]},
+ "부모님":{start:540,max:3,cap:11000,end:1200,d2:2,night:1,hard:1,rest:["fam",1,["약 1시간"]]}};
+var CARD={own:["각자 보내는 시간","쇼핑이나 카페처럼 하고 싶은 것을 하고 저녁에 만나 보세요.","dinner",["약 2시간","약 1시간 30분"]],"try":["둘이 함께하는 체험","요리 수업이나 와인 시음처럼 둘 다 처음인 것을 추천드려요.","lunch",["약 2시간","약 1시간 30분"]],
+ rest:["숙소에서 쉬는 시간","결혼식 뒤에 쌓인 피로를 풀어 보세요."],kid:["점심 먹고 쉬는 시간","낮잠을 자거나 놀이터에 들르기 좋아요."],fam:["점심 먹고 쉬는 시간","카페나 공원에 앉아 쉬어 가 보세요."]};
+var WT={"친구":{mus:1,chu:1,shop:-1,view:-1},"연인·배우자":{mus:1,chu:1,view:-2},"신혼여행":{mus:2,hard:1,view:-2,park:-1},"아이와 가족":{mus:2,chu:2,hard:1,park:-3},"부모님":{hard:3,mus:1,shop:1,park:-1}};
+var KD={mus:function(s){ return /미술관|박물관|갤러리|Museum|Gallery/i.test(s.name+" "+(s.q||"")); },chu:function(s){ return /성당|교회|수도원|사원/.test(s.name); },view:function(s){ return /전망|언덕|노을|야경|일몰/.test(s.name)||s.kind==="sunset"; },park:function(s){ return /공원|정원|동물원|수족관|해변|호수|유람선|케이블카|놀이|과학관|초콜릿|분수/.test(s.name); },shop:function(s){ return /시장|거리|백화점|쇼핑|아울렛/.test(s.name); },
+ hard:function(s){ var t=s.name+" "+(s.memo||"")+" "+(s.tip||"")+" "+(s.extra||""); return /계단|오르막|가파/.test(t)&&!/엘리베이터|승강기|푸니쿨라|케이블카|산악열차/.test(t); }};
+var isP=NT.isP, far=function(s){ return n2IsFarStop(s); }, nk=function(n){ return String(n||"").replace(/\s*\([^)]*\)/g,"").replace(/\s+/g,""); }, stn=function(s){ return parseInt(String(s.steps||800).replace(/,/g,""),10)||800; };
+var picks=function(city){ var k=cityKey(city), A=[]; Object.keys(LIB.data||{}).forEach(function(id){ var p=(LIB.data[id]||{}).picks||{}; Object.keys(p).forEach(function(c){ if(cityKey(c)===k) A=A.concat(p[c]||[]); }); }); return A.filter(function(p){ return p&&p.name; }); };
+var topOf=function(city){ var o={}; picks(city).filter(function(p){ return p.pri===1&&!p.far; }).slice(0,12).forEach(function(p){ o[nk(p.name)]=1; }); return o; };
+var night=function(s){ return s.kind==="sunset"&&/야경/.test(s.badge||"")&&!/일몰/.test(s.badge||""); }, mealI=function(d,re){ return d.stops.findIndex(function(s){ return s&&s.kind==="meal"&&re.test(s.name||""); }); };
+var conf=function(who,pace){ var c=CF[who]; if(!c) return null; c=Object.assign({},c); if(pace==="여유 있게"){ c.max=Math.max(2,c.max-1); c.cap=Math.min(c.cap,12000); } else if(pace==="알차게"){ c.max+=1; c.cap=Math.round(c.cap*1.2); c.end+=60; if(c.d2) c.d2+=1; } return c; };
+var tidy=function(t){ return String(t||"").replace(/^[\s·,]+|[\s·,]+$/g,""); };
+
+/* ---- 하루에 넣을 곳 고르기: 확인 카드(추천 일정)와 만든 여행에 같은 규칙 ---- D 날들, ok 손댈 수 있는 날, two 여행 둘째 날 */
+function thin(D,ok,two,c,who,stp){ var w=WT[who]||{}, TP={}, log={drop:[],moved:[],eve:[]}, must=function(s,d){ if(n2IsMust(s)) return true; var k=cityKey(d.city), o=TP[k]||(TP[k]=topOf(d.city)), n=nk(s.name); return !!o[n]||Object.keys(o).some(function(x){ return x.length>=3&&(n.indexOf(x)===0||x.indexOf(n)===0&&n.length>=3); }); },
+  mx=function(d){ return c.d2&&two(D.indexOf(d))?Math.min(c.d2,c.max):c.max; }, P=function(d){ return d.stops.filter(isP); }, same=function(a,b){ return cityKey(a.city)===cityKey(b.city); }, score=function(s){ var v=0; Object.keys(w).forEach(function(k){ if(KD[k](s)) v+=w[k]*2; }); return v+stn(s)/3000; },
+  out=function(d,s){ d.stops=d.stops.filter(function(x){ return x!==s; }); try{ d.title=tidy(n2TitleTrim2(d.title,[s],d.stops))||d.title; }catch(_){} }, into=function(d,s){ var i, z=!P(d).length; d.stops=d.stops.filter(function(x){ return !(x&&x.free&&(x.freeDef||x.p562)); }); i=mealI(d,/저녁/); d.stops.splice(i<0?d.stops.length:i,0,s); if(z&&(!d.title||/^(새|자유) 일정$/.test(d.title))) NW.push(d); },
+  fits=function(s,z){ return D.filter(function(d,i){ var Q; if(!ok(i)||d===z||!same(d,z)) return false; Q=P(d); return Q.length<mx(d)&&stp(d)+stn(s)<=c.cap&&!(c.mus&&KD.mus(s)&&Q.some(KD.mus))&&!(c.hard&&KD.hard(s)&&Q.some(KD.hard)); }).sort(function(a,b){ return P(a).length-P(b).length; })[0]; },
+  take=function(d,s){ var t=fits(s,d), sw=null; if(t){ out(d,s); into(t,s); log.moved.push(s.name); return true; } if(c.keep) return false;
+   if(must(s,d)){ /* 유명한 곳이 몰린 날은 다른 날의 덜 유명한 곳과 자리를 바꿈 */ D.some(function(e,i){ if(!ok(i)||e===d||!same(e,d)||P(e).length>mx(e)) return false; return P(e).some(function(y){ if(must(y,e)||stp(e)-stn(y)+stn(s)>c.cap*1.05) return false; sw=[e,y]; return true; }); }); if(!sw) return false; out(sw[0],sw[1]); out(d,s); into(sw[0],s); log.moved.push(s.name); log.drop.push(sw[1].name); return true; }
+   out(d,s); log.drop.push(s.name); return true; }, first=function(L,d){ return L.slice().sort(function(a,b){ return (must(b,d)?1:0)-(must(a,d)?1:0); }); }, nt=0, NW=[];
+  D.forEach(function(d,i){ if(!ok(i)) return; var no=[], g=0, Q, X;
+   if(c.night!=null) d.stops.filter(night).forEach(function(s){ if(must(s,d)) return; if(nt<c.night){ nt++; return; } out(d,s); log.drop.push(s.name); });
+   if(c.mus) first(P(d).filter(KD.mus),d).slice(c.mus).forEach(function(s){ take(d,s); });
+   if(c.hard) first(P(d).filter(KD.hard),d).slice(c.hard).forEach(function(s){ take(d,s); });
+   while(g++<12){ Q=P(d); if(Q.length<=mx(d)&&(stp(d)<=c.cap||Q.length<=2)) break; X=Q.filter(function(s){ return no.indexOf(s)<0; }).sort(function(a,b){ return (must(a,d)?1:0)-(must(b,d)?1:0)||score(b)-score(a); }); if(!X.length) break; if(!take(d,X[0])) no.push(X[0]); } });
+  if(c.eve){ var run=0, n=0, U={}; D.forEach(function(e){ e.stops.forEach(function(s){ if(s&&s.name) U[nk(s.name)]=1; }); }); var last=D.map(function(_,i){ return i; }).filter(ok).pop();
+   D.forEach(function(d,i){ if(!ok(i)) return; var Q=P(d), L, A, x; if(Q.some(function(s){ return s.kind==="sunset"||/야경|일몰|노을|전망/.test(s.name+" "+(s.badge||"")); })){ run=0; n++; return; } run++; if(run<c.eve&&(n||i<last)) return; L=Q[Q.length-1]; if(!L||!L.ll||Q.length>=mx(d)+(c.keep?1:0)) return;
+    A=picks(d.city).filter(function(p){ return Array.isArray(p.ll)&&!U[nk(p.name)]&&!p.far&&/노을|일몰|야경|해 ?질/.test(p.name+" "+(p.memo||"")+" "+((p.x||{}).badge||""))&&!/미술관|박물관|성당/.test(p.name)&&!/계단/.test(p.memo||"")&&hav(p.ll,L.ll)<2.5; }).sort(function(a,b){ return (a.pri||9)-(b.pri||9)||hav(a.ll,L.ll)-hav(b.ll,L.ll); })[0]; if(!A) return;
+    x=Object.assign({},A.x||{},{kind:"sunset",name:A.name,q:A.q,ll:A.ll,memo:A.memo,badge:"일몰"}); into(d,x); if(stp(d)>c.cap){ d.stops=d.stops.filter(function(s){ return s!==x; }); return; } U[nk(x.name)]=1; log.eve.push(x.name); run=0; n++; }); }
+  NW.forEach(function(d){ d.title=P(d).slice(0,2).map(function(s){ return String(s.name).replace(/\s*\([^)]*\)/g,""); }).join(" · ")||d.title; }); /* 비어 있던 날로 옮긴 곳은 제목에도 */
+  return {log:log,must:must,take:take,score:score,P:P}; }
+
+/* 시작 시각과 칸에 맞춰 점심은 12시 반, 저녁은 6시 반 무렵으로 다시 */
+function setAt(d,r){ var S=d.stops, lu=S[mealI(d,/점심|브런치/)], di=S[mealI(d,/저녁/)], l; if(S.some(function(s){ return s&&(s.dep||s.arr||s.imm||s.kind==="band"||s.goG); })){ if(r&&S.indexOf(r.x)<0){ l=r.at==="lunch"?mealI(d,/점심/)+1:mealI(d,/저녁/); S.splice(l<1?S.length:l,0,r.x); } return; } if(!lu&&!di) return;
+  var R=S.filter(function(s){ return s!==lu&&s!==di&&!(r&&s===r.x)&&s.kind!=="stay"; }), H=S.filter(function(s,q){ return s.kind==="stay"&&(s.stay==="prev"||q<S.findIndex(function(z){ return z.kind!=="stay"; })); }), T=S.filter(function(s){ return s.kind==="stay"&&H.indexOf(s)<0; }), t=d.startMin||540, A=[t], a=1, v, bv=1e9, q; R.forEach(function(s){ t+=smDur(s)+(s.transit?0:15); A.push(t); }); for(q=1;q<=R.length;q++){ v=Math.abs(A[q]-750); if(v<bv){ bv=v; a=q; } }
+  var O=R.slice(0,a), W=R.slice(a), B, late=function(s){ return night(s)||/야경|분수 쇼|나이트/.test(s.name); }, b=0, z=W.length; while(z>0&&late(W[z-1])) z--; /* 밤에 보는 것은 저녁 먹고 */ if(lu) O.push(lu); if(r&&r.at==="lunch") O.push(r.x); t=A[a]+(lu?75:0)+(r&&r.at==="lunch"?smDur(r.x):0); B=[t]; W.forEach(function(s){ t+=smDur(s)+15; B.push(t); }); bv=1e9; for(q=0;q<=z;q++){ if(q<W.length&&W.slice(q).some(function(s){ return !late(s)&&s.kind!=="sunset"; })) continue; v=Math.abs(B[q]-1110); if(v<bv){ bv=v; b=q; } }
+  O=O.concat(W.slice(0,b)); if(r&&r.at==="dinner") O.push(r.x); if(di) O.push(di); d.stops=H.concat(O,W.slice(b),T); }
+
+/* ---- 추천 일정 단계: 확인 카드에도 줄인 곳이 그대로 보이게 ---- */
+NT.has931=function(j){ var c=!j.blank&&CF[j.who]; return !!c&&!c.keep; }; NT.top931=function(s,city){ var n=nk(s.name), o=topOf(city||""); return !!o[n]; };
+NT.fit931=function(p,j,i){ try{ var c=j.blank?null:conf(j.who,j.pace), x=j.co[i], n=x[1], pn=p.days.length-1, pd=n-pn, e, D, fz; if(!c||Math.min(pn,n)<2||NT.isCb(p)) return p; p=JSON.parse(JSON.stringify(p)); /* 추천 일정보다 오래 머물면 남는 날을 비워 두고 붙여서, 몰린 곳을 그날로 나눔 */ for(e=0;e<pd;e++) p.days.splice(pn,0,{title:"",__e:1,stops:[{kind:"main",name:"자유 일정",free:1,freeDef:1,rec:"none",dur:"약 2시간"},{kind:"meal",name:"점심",dur:"약 1시간"},{kind:"meal",name:"저녁",dur:"약 1시간"}]}); e=Math.max(pn,n); if(n<pn) e=n; fz=(j.dy||[]).filter(function(y){ return y.c===x[0]; }).map(function(y){ return y.j==="L"?n-1:y.j; });
+  D=p.days.map(function(d){ var o=d.city; d.stops=d.stops||[]; d.city=x[0]; d.__c=o; return d; }); var B=D.map(function(d){ return d.stops.map(function(s){ return s&&s.name; }).join("|"); });
+  thin(D,function(k){ return k>0&&k<e&&fz.indexOf(k)<0&&!D[k].stops.some(function(s){ return isP(s)&&far(s); })&&!/당일치기|투어/.test(D[k].title||""); },function(k){ return !i&&k===1; },c,j.who,function(d){ return daySteps(d).tot; });
+  D.forEach(function(d,k){ if(B[k]!==d.stops.map(function(s){ return s&&s.name; }).join("|")) setAt(d); if(d.__c===undefined) delete d.city; else d.city=d.__c; delete d.__c; }); if(pd>0&&!p.days.some(function(d){ return d.__e&&d.stops.some(isP); })) p.days=p.days.filter(function(d){ return !d.__e; }); p.days.forEach(function(d){ delete d.__e; }); return p; }catch(y){ console.warn("p_d931",y); return p; } };
+
+/* ---- 여행을 만든 뒤: 시작 시각, 넘치는 날, 쉬는 칸 ---- */
+NT.run931=function(j){ var c=j.blank?null:conf(j.who,j.pace), D=TRIP.days, N=D.length, F=[], k=0, fz={}, nd=0, I, ok; if(!c||N<3) return null;
+ j.co.forEach(function(x){ F.push(k); k+=x[1]+1; }); if((j.dy||[]).length){ if(k!==N) return null; j.co.forEach(function(x,i){ j.dy.forEach(function(y){ var q=y.j==="L"?x[1]-1:y.j; if(y.c===x[0]&&q>=0&&q<=x[1]) fz[F[i]+q]=1; }); }); }
+ I=D.map(function(d,i){ if(!d.cont) nd++; var e=i===0||i===N-1||!!d.cont||!!(D[i+1]&&D[i+1].cont)||!!fz[i], a=/당일치기|투어/.test(d.title||"")||d.stops.some(function(s){ return isP(s)&&far(s); }); return {n:nd,x:e||a,far:a&&!e}; }); ok=function(i){ return !I[i].x; };
+ var stp=function(d){ try{ smFillLegs(D.indexOf(d)); }catch(_){} return daySteps(d).tot; }, endOf=function(i){ var e=0, o={}, d=D[i]; try{ o=dayClock(i); }catch(_){} Object.keys(o).forEach(function(q){ var s=d.stops[q]; if(o[q]&&o[q].st!=null&&s&&!s.off) e=Math.max(e,o[q].en!=null?o[q].en:o[q].st+smDur(s)); }); return e; };
+ var Z=thin(D,ok,function(i){ return I[i].n===2; },c,j.who,stp), RC=new Map();
+ D.forEach(function(d,i){ if(!ok(i)) return; var s=c.d2s&&I[i].n===2?c.d2s:c.start; if(s!==540) d.startMin=s; });
+ var place=function(d){ setAt(d,RC.get(d)); };
+ var L=D.filter(function(d,i){ return ok(i)&&d.stops.some(isP); }); L.forEach(place);
+ /* 저녁이 늦는 날: 9시에 시작하고, 그래도 늦으면 덜 유명한 곳을 하나씩 덜어 냄(신혼·아이·부모님) */
+ L.forEach(function(d){ var i=D.indexOf(d), g=0, X; while(endOf(i)>c.end&&g++<6){ if(d.startMin){ delete d.startMin; place(d); continue; } X=c.keep||Z.P(d).length<3?[]:Z.P(d).filter(function(s){ return !Z.must(s,d); }).sort(function(a,b){ return Z.score(b)-Z.score(a); }); if(!X.length||!Z.take(d,X[0])) break; place(d); } }); L.forEach(place);
+ var fr=function(s){ return !!(s&&s.free&&(s.freeDef||s.p562)); }, put=function(d,key,at,U){ var i=D.indexOf(d), K=CARD[key]; /* 자유 일정 칸이 있던 날은 그 자리를 두 시간으로 */ if(d.stops.some(fr)&&U[0]!=="약 2시간") U=["약 2시간"].concat(U); return U.some(function(u){ var x={kind:"main",name:K[0],memo:K[1],free:1,w9:key,rec:"none",dur:u}, S0=d.stops.slice(); d.stops=d.stops.filter(function(s){ return !fr(s); }); RC.set(d,{at:at,x:x}); place(d); if(endOf(i)<=c.end&&d.stops.indexOf(x)>=0) return true; RC.delete(d); d.stops=S0; return false; }); };
+ Z.log.rest=0; if(c.rest){ var lr=-9; D.forEach(function(d,i){ var fa=c.rest[0]==="rest"&&I[i].far&&!fz[i]; if(!fa&&L.indexOf(d)<0||I[i].n-lr<c.rest[1]) return; if(put(d,c.rest[0],fa?"dinner":"lunch",c.rest[2])){ lr=I[i].n; Z.log.rest++; } }); }
+ if(c.mid) L.slice().sort(function(a,b){ return endOf(D.indexOf(a))-endOf(D.indexOf(b)); }).some(function(d){ var K=CARD[c.mid[0]]; return put(d,c.mid[0],K[2],K[3])&&(Z.log.mid=1); });
+ try{ if(window.p562fix) window.p562fix(); }catch(_){} D.forEach(function(_,i){ try{ smFillLegs(i); }catch(_){} }); return NT.l931=Z.log; };
+
+/* ---- 물음과 첫 반응 ---- */
+var QS={"신혼여행":["쉬는 날과 구경하는 날은 어떻게 나눌까요?","푹 쉬기","반반","알차게 구경하기"],"아이와 가족":["아이가 여행 중에 얼마나 걸을 수 있나요?","유모차를 타요","낮잠을 자요","잘 걸어요"],"부모님":["부모님은 평소에 얼마나 걸으시나요?","30분 안팎","1시간쯤","2시간 넘게"]};
+var AK={"혼자":"혼자면 내 속도대로 다니기 좋아요.","친구":"친구와 함께면 각자 보내는 시간도 한 번 넣어 볼게요.","연인·배우자":"둘이 함께하는 체험도 하나 넣어 볼게요.","신혼여행":"결혼 축하드려요. 결혼식 뒤에는 피곤하니 첫 이틀은 가볍게 짜 볼게요.","아이와 가족":"아이와 함께면 점심 먹고 쉬는 시간을 넣어 볼게요.","부모님":"부모님과 함께면 덜 걷고, 점심 뒤에 쉬어 가게 짜 볼게요."};
+NT.pq931=function(f){ var q=QS[f.who]; return q&&q[0]; }; NT.pl931=function(f,i){ var q=QS[f.who]; return q&&q[i+1]||NT.PACE[i]; };
+NT.ack931=function(f,v){ var n=f&&f.n, t=AK[v]||""; /* 온전히 머무는 날이 없는 짧은 여행에는 칸을 약속하지 않음 */ return n!=null&&n<3&&/친구|연인|아이|부모/.test(v)?(/아이|부모/.test(v)?(v==="부모님"?"부모님과":"아이와")+" 함께면 너무 많이 걷지 않게 짜 볼게요.":""):t; };
+/* 글로 답한 것도 알아듣기: 속도를 묻는 차례에 짧게 적은 말만 */
+var RD={"신혼여행":[/푹|쉬(?:기|고|는|면|엄)|휴양/,/반반|반씩|섞|적당/,/알차|구경|많이/],"아이와 가족":[/유모차|아기|못\s?걸|안\s?걸|조금/,/낮잠|보통|적당/,/잘\s?걸|많이\s?걸/],"부모님":[/(?:^|\D)[23]0\s*분|조금|거의\s?안|무릎|다리/,/(?:^|\D)1\s*시간|한\s*시간|보통|적당/,/(?:^|\D)[2-5]\s*시간|두\s*시간|세\s*시간|많이|잘\s?걸/]};
+var rd0=NT.read; if(rd0) NT.read=function(q){ var n=rd0.apply(this,arguments); try{ if(n&&!n.pace&&!n.who&&String(q||"").trim().length<24&&!/[?？]/.test(q)){ var S=NT.st(chLoad()), R=!S.made&&S.step===2&&RD[S.f.who], i; if(R&&!S.f.pace) for(i=0;i<3;i++) if(R[i].test(q)){ n.pace=NT.PACE[i]; n.any=true; break; } } }catch(_){} return n; };
+
+/* ---- 여행 중 아침 한 줄: 오늘 일정에 맞는 말이 있으면 먼저 ---- */
+window.p930Am=function(w,d){ var h=function(k){ return d.stops.some(function(s){ return s&&s.w9===k&&!s.off; }); }; return w===2&&h("own")?"오늘은 각자 보내는 시간이 있어요. 저녁에 만날 곳을 먼저 정해 보세요.":w===4&&h("kid")?"오늘은 점심 뒤에 쉬는 시간이 있어요. 간식을 챙겨 보세요.":w===5&&h("rest")&&d.startMin===600?"오늘은 10시에 시작해요. 아침은 천천히 드세요.":""; };
+})();
+/*p_d931:e*/
 async function chDoAct(b){ var k=b.dataset.ca;
   if(k==="pass"){ soon("여행 이용권은 곧 열려요"); return; }
   if(k==="mya"){ var tx=chMyAiText(b.dataset.lq||""); var ok=false; try{ await navigator.clipboard.writeText(tx); ok=true; }catch(_){} if(ok){ b.textContent="복사했어요. 쓰시는 AI 앱에 붙여 넣어 물어보세요"; } else { var ta=document.createElement("textarea"); ta.className="p755mya"; ta.value=tx; ta.readOnly=true; b.parentNode.appendChild(ta); ta.focus(); ta.select(); b.textContent="아래 글을 길게 눌러 복사해 주세요"; } b.disabled=true; return; }
