@@ -27445,7 +27445,7 @@ function setCities(f,list,q){ var co=[], i, x, n, N0=NT.sum(f.co); if(!Array.isA
  return {g:mkCo(f,co,N===N0&&f.n!=null?f.n:N),a:sayCo(f,co),out:out}; }
 var jd9=function(l,a,b){ return l+(/\)$/.test(l)?a:jo(l,a,b).slice(l.length)); };
 /* 앱에 자료가 없는 곳에 다녀온다고 할 때: 넣은 척하지 않고 그날을 비워 둘지 물음 */
-function unk(f,k,n,A,one){ if(!one||n.length>20) return null; var d=T.tour(f)[k], z=jo(n,"은","는")+" 장소 자료가 아직 없어서 일정에 바로 넣지 못했어요. ", g, r; if(!d||d.noPlan) return null; if(d.dep) return {no:z+dayN(f,k)+" 하루는 돌아오는 날이에요."}; if(!d.s.length) return {no:z+dayN(f,k)+" 하루는 비어 있으니, 여행을 만든 뒤 그날에 직접 넣으시면 돼요."}; r=ruleD(f,(f.from?NT.md(addDaysIso(f.from,k)):(k+1)+"일차")+"에는 비워 줘"); if(!r||!r.g) return null; return NT.fork(cp(f),z+dayN(f,k)+" 하루를 비워 둘까요? 여행을 만든 뒤 그날에 직접 넣으실 수 있어요.",[{l:"그날 비워 두기",k:"un1",p:r.g,a:r.a},{l:"그대로 두기",k:"un0",p:cp(f),a:"네, 일정은 그대로 둘게요."}],-1); }
+function unk(f,k,n,A,one){ if(!one||n.length>20) return null; var d=T.tour(f)[k], z=jo(n,"은","는")+" 제가 아직 모르는 곳이라 일정에 바로 넣지 못했어요. ", g, r; if(!d||d.noPlan) return null; if(d.dep) return {no:z+dayN(f,k)+" 하루는 돌아오는 날이에요."}; if(!d.s.length) return {no:z+dayN(f,k)+" 하루는 비어 있으니, 여행을 만든 뒤 그날에 직접 넣으시면 돼요."}; r=ruleD(f,(f.from?NT.md(addDaysIso(f.from,k)):(k+1)+"일차")+"에는 비워 줘"); if(!r||!r.g) return null; return NT.fork(cp(f),z+dayN(f,k)+" 하루를 비워 둘까요? 여행을 만든 뒤 그날에 직접 넣으실 수 있어요.",[{l:"그날 비워 두기",k:"un1",p:r.g,a:r.a},{l:"그대로 두기",k:"un0",p:cp(f),a:"네, 일정은 그대로 둘게요."}],-1); }
 /* 그날 일정에 이미 든 곳은 그대로 두고 새로 말한 곳만 더함 */
 function already(f,k,pl,lb){ var b=function(s){ return String(s).replace(/\s*\([^)]*\)/g,"").replace(/\s/g,""); }, d=T.tour(f)[k], P=String(pl).split(/\s*,\s*/).filter(Boolean), H, R, r, i, g, A=[], z; if(!d||!d.s.length) return null; H=P.filter(function(n){ return d.s.some(function(s){ return b(s.name)===b(n); }); }); if(!H.length) return null; R=P.filter(function(n){ return H.indexOf(n)<0; }); H=H.map(function(n){ return n.replace(/\s*\([^)]*\)/g,""); }); z=jo(H.join(", "),"은","는")+" 이미 "+dayN(f,k)+" 일정에 들어 있어요."; if(!R.length) return {no:z}; g=f; for(i=0;i<R.length;i++){ r=ruleD(g,lb+"에 "+R[i]+" 넣어 줘"); if(r&&r.g&&!r.g.fx&&H.some(function(n){ return !T.tour(r.g)[k].s.some(function(s){ return b(s.name)===b(n); }); })){ var dk=T.tour(g)[k], bs=T.stopIn(NT.cty(dk.c),R[i]); if(bs){ var g2=cp(g), l2=legs(f.co).filter(function(l){ return k>=l.a; }).pop(), sr=T.src9(g2,dk); if(sr){ sr=cp(sr); sr.ad=(sr.ad||[]).concat(bs); g2.dy=(g2.dy||[]).filter(function(e){ return !(e.c===l2.c&&(e.j==="L"?l2.n-1:e.j)===k-l2.a); }).concat([Object.assign({},(g2.dy||[]).filter(function(e){ return e.c===l2.c&&(e.j==="L"?l2.n-1:e.j)===k-l2.a; })[0]||{},{c:l2.c,j:k-l2.a,s:sr})]); if(T.tour(g2)[k].s.length>T.tour(g)[k].s.length) r={g:g2,a:dayN(f,k)+" 일정에 "+jo(R[i],"을","를")+" 더했어요."}; } } } if(!r||!r.g||r.g.fx||H.some(function(n){ return !T.tour(r.g)[k].s.some(function(s){ return b(s.name)===b(n); }); })) return {no:z+" "+jo(R.join(", "),"은","는")+" 여행을 만든 뒤 그날에 직접 넣으시면 돼요."}; g=r.g; A.push(r.a); } i=dayN(f,k)+" 일정에 "; if(A.length>1&&A.every(function(x){ return x.indexOf(i)===0&&/(?:을|를) 더했어요\.$/.test(x)&&x.indexOf("\n")<0; })) A=[i+jo(R.join(", "),"을","를")+" 더했어요."]; return {g:g,a:A.join("\n")}; }
 /* 볼 곳 여러 개를 한꺼번에 뺌. 이미 앞에서 빠진 것은 조용히 넘김 */
@@ -27468,7 +27468,7 @@ function turn(f0,ops,q){ var f=cp(f0), A=[], out=[], ask=null, no=null, i, o, r,
    /* 그날 다녀올 곳이 이미 있고 "도 같이"라고 했으면 함께 넣음 */ var e8=o.do!=="free"&&pl&&/같이|함께|도(?=\s|$)/.test(q)?(f.dy||[]).filter(function(e){ var l=legs(f.co).filter(function(z){ return z.c===e.c; })[0]; return l&&(e.x||[]).length&&l.a+(e.j==="L"?l.n-1:e.j)===k; })[0]:null; if(e8&&!e8.x.some(function(x){ return pl.indexOf(x.split("·")[0])>=0; })){ pl=e8.x.concat(pl).join(", "); v=null; }
    if(v&&v.o!==k){ f.dy.splice(v.i,1); if(!f.dy.length) delete f.dy; moved[v.o]=1; var bk=T.tour(f)[v.o]; pre=jd9(dayN(f,v.o),"은","는")+" 원래 일정으로 돌려 두었어요."+(bk&&bk.s.length?" "+bk.s.slice(0,3).map(function(x){ return x.name.replace(/\s*\([^)]*\)/g,""); }).join(", ")+jo(bk.s[Math.min(3,bk.s.length)-1].name.replace(/\s*\([^)]*\)/g,""),"을","를").slice(-1)+" 보는 날이에요.":""); }
    var H9=o.do!=="free"&&pl?already(f,k,pl,lb):null; if(H9&&H9.no&&!H9.w&&ONLY.test(q)){ var ks=pl.split(/\s*,\s*/).map(bn), ot=T.tour(f)[k].s.filter(function(x){ return ks.indexOf(bn(x.name))<0; }).map(function(x){ return x.name.replace(/\s*\([^)]*\)/g,""); }); if(ot.length) H9=drops(f,f0,ot.join(", "))||H9; }
-   r=H9||ruleD(f,o.do==="free"?lb+"에는 비워 줘":lb+"에 "+pl+"에 다녀올게"); if((!r||HELP.test(r.no||""))&&o.do!=="free"&&pl) r=ruleD(f,lb+"에 "+pl+" 넣어 줘"); if((!r||HELP.test(r.no||""))&&o.do!=="free"&&pl){ if(ops.length===1) return unk(f,k,pl,A,true); note.push(jo(pl,"은","는")+" 장소 자료가 아직 없어서 넣지 못했어요. 여행을 만든 뒤 "+dayN(f,k)+"에 직접 넣으시면 돼요."); continue; } if(pre&&r&&r.g) r={g:r.g,a:(r.a||"")+"\n"+pre}; }
+   r=H9||ruleD(f,o.do==="free"?lb+"에는 비워 줘":lb+"에 "+pl+"에 다녀올게"); if((!r||HELP.test(r.no||""))&&o.do!=="free"&&pl) r=ruleD(f,lb+"에 "+pl+" 넣어 줘"); if((!r||HELP.test(r.no||""))&&o.do!=="free"&&pl){ if(ops.length===1) return unk(f,k,pl,A,true); note.push(jo(pl,"은","는")+" 제가 아직 모르는 곳이라 넣지 못했어요. 여행을 만든 뒤 "+dayN(f,k)+"에 직접 넣으시면 돼요."); continue; } if(pre&&r&&r.g) r={g:r.g,a:(r.a||"")+"\n"+pre}; }
   else if(o.op==="drop"){ r=drops(f,f0,o.place); if(r&&r.skip){ done=1; continue; } }
   else if(o.op==="car"){ if(o.on===false&&Array.isArray(o["in"])&&o["in"].length&&!f.co.every(function(x){ return o["in"].some(function(c){ return isC(x[0],String(c)); }); })) return null; /* 일부 도시에서만 안 쓰는 말 */ r=T.rdCar(f,o.on===false?"렌터카는 안 빌릴래":"렌터카로 다닐래"); if(r&&!r.g) r=null; if(r&&o.on!==false){ var a=offOf(f,o.from), b=offOf(f,o.to), G=legs(f.co), In=G.filter(function(l){ return (Array.isArray(o["in"])?o["in"]:[]).some(function(c){ return isC(l.c,String(c)); }); }), z=In[In.length-1], w=0; if(In.length&&In.length<G.length){ r.g.car.a=In[0].a; r.g.car.p0=In[0].c; if(z!==G[G.length-1]){ r.g.car.b=z.a+z.n; r.g.car.p1=z.c; } w=1; } if(In.length&&In.length<G.length&&(a===0&&b===NT.sum(f.co)||a!=null&&a<In[0].a||b!=null&&b>z.a+z.n)) a=b=null; /* 도시를 정해 말했으면 그 도시에 있는 날만 */ if(a!=null){ r.g.car.a=a; if(!In.length) delete r.g.car.p0; w=1; } if(b!=null&&b>=(r.g.car.a||0)){ r.g.car.b=b; if(!In.length) delete r.g.car.p1; w=1; } if(w) r={g:r.g,a:"네, 렌터카로 다니는 일정으로 바꿨어요. "+T.carTx(r.g)+"하는 것으로 잡았어요."}; } if(r) car=1; }
   else if(o.op==="start"){ var m=/(\d{1,2})\s*[\/.월-]\s*(\d{1,2})/.exec(String(o.date||"")); if(!m||!f.from) return null; var y=+f.from.slice(0,4), iso="", bd=1e9; [y-1,y,y+1].forEach(function(v){ var z=new Date(Date.UTC(v,+m[1]-1,+m[2])), dd=Math.abs(z-new Date(f.from+"T00:00:00Z")); if(z.getUTCDate()===+m[2]&&dd<bd){ bd=dd; iso=z.toISOString().slice(0,10); } }); if(!iso||iso===f.from||bd>200*864e5||iso<=new Date().toISOString().slice(0,10)) return null; r={g:cp(f)}; r.g.from=iso; r.a="떠나는 날을 "+NT.mdw(iso)+NT.ro("일월화수목금토"[new Date(iso+"T00:00:00Z").getUTCDay()]).slice(1)+" 옮겼어요. "+NT.mdw(iso)+"부터 "+NT.mdw(addDaysIso(iso,NT.sum(f.co)))+"까지, "+nd(NT.sum(f.co))+"은 그대로예요."; /* "오는 날은 그대로": 떠나는 날만 옮기면 박수가 달라지므로 어디에 더하거나 뺄지 물음 */ if(SAMEB.test(q)){ var sh=Math.round((new Date(f.from+"T00:00:00Z")-new Date(iso+"T00:00:00Z"))/864e5), n2=NT.sum(f.co)+sh, r2; if(n2<cities(f.co).length) return null; r2=rule(r.g,"전체 "+n2+"박 "+(n2+1)+"일로 바꿔 줘"); if(!r2||!r2.g) return null; if(r2.g.fx){ r2.g.fx.t="떠나는 날을 "+NT.ro(NT.mdw(iso).replace(/\)$/,"")).replace(/(으로|로)$/,")$1")+" 옮기면 전체는 "+nd(n2)+"이에요. "+(sh>0?"늘어난 "+sh+"박은 어디에 더할까요?":(-sh)+"박은 어디에서 뺄까요?"); if(ops.length===1) return {g:r2.g,a:""}; return null; } r=r2; } }
@@ -27874,6 +27874,29 @@ function put(j){ var D=TRIP.days, N=D.length, F=[], k=0, fz={}, log=[], P=functi
   if(b.y&&nk(ti).indexOf(names(b.y,d.city).pop()||"\u0001")>=0||!ti||/^(자유 일정|여유 있게)/.test(ti)){ var mv=D[b.i+1]&&D[b.i+1].cont?/ · [^·]+로 이동$/.exec(ti):null, ar=d.cont?/^[^·]+ 도착(?= · |$)/.exec(ti):null; d.title=(ar?ar[0]+" · ":"")+P(d).slice().sort(function(a,c){ return (a===t?-999:0)-(c===t?-999:0)||smDur(c)-smDur(a); }).slice(0,2).sort(function(a,c){ return d.stops.indexOf(a)-d.stops.indexOf(c); }).map(function(s){ return sn(s.name); }).join(" · ")+(mv?mv[0]:""); } log.push((w.soft?"밀려난 곳 ":"말한 곳 ")+d.date+" "+t.name+(b.y?" (대신 "+b.y.name+")":"")); return 1; }
  return log; }
 var r0=NT.run931; NT.run931=function(j){ var r=r0.apply(this,arguments); try{ if(j&&!j.blank&&(j.wi&&j.wi.length||(j.rm||[]).length||(j.dy||[]).some(function(y){ return y.w; }))) window.__w957=put(j); }catch(x){ console.warn("p_d957",x); } return r; };
+/*p_d962:s*/
+/* p_d962 여행을 정하는 말에 다녀온 도시나 빼 달라는 도시가 같이 있으면 묵을 도시로 읽지 않기("마드리드 4박, 톨레도는 다녀왔어요"). 그 말은 그대로 남아 p_d957이 일정에서 뺌 */
+var pl62=NT.places, rd62=NT.read, in62=0;
+/* "파리 5박, 베르사유 가고 싶어요"의 베르사유처럼 그 도시에서 당일로 다녀오는 곳도 묵을 도시로 읽지 않음. 일정에는 p_d957이 넣음 */
+var DT={"파리":"베르사유|지베르니|랭스","니스":"에즈|모나코|망통","밀라노":"코모 호수|코모","피렌체":"피사","로마":"폼페이","나폴리":"폼페이|소렌토|포지타노|카프리","리스본":"신트라","바르셀로나":"몬세라트|시체스|지로나","마드리드":"톨레도|세고비아","비엔나":"브라티슬라바","두브로브니크":"코토르|모스타르","류블랴나":"블레드","포르투":"브라가|기마랑이스|아베이루"}, GO62=new RegExp("^"+CJ+"(?:에도|에는|에|도|은|는|을|를|이랑|랑|까지)?\\s*(?:꼭\\s*|하루\\s*|당일로\\s*|잠깐\\s*)*(?:당일치기|가고\\s?싶|가\\s?보고\\s?싶|보고\\s?싶|들르|들를|들러|다녀오|다녀올|갈래|갈\\s?거|갈게|구경)[가-힣]*(?:\\s?(?:싶|거)[가-힣]*)?");
+function trip62(s){ Object.keys(DT).forEach(function(c){ if(!new RegExp(c+"(?:에서|에|만)?\\s*\\d{1,2}\\s*박").test(s)) return; DT[c].split("|").forEach(function(t){ var m=rx(t).exec(s), g; if(!m||m.index&&/[가-힣]/.test(s[m.index-1])) return; g=GO62.exec(s.slice(m.index+m[0].length)); if(!g||/\d\s*박|\?|까요|나요/.test(g[0]+s.slice(m.index+m[0].length+g[0].length,m.index+m[0].length+g[0].length+8))) return; s=s.slice(0,m.index)+" "+s.slice(m.index+m[0].length+g[0].length); }); }); return s; }
+function cut62(q){ var s=String(q||""), v, i, k, m, w, out="", a=0, e, af; if(in62||s.length>300||!/[가-힣]/.test(s)) return s; try{ v=(NT.st(chLoad())||{}); }catch(_){} if(v&&(v.made||v.f&&v.f.co&&v.f.co.length)) return s; if(!new RegExp(RW).test(s)){ out=trip62(s); return out===s?s:trim62(out); } in62=1;
+ try{ for(i=0;i<s.length;i++){ if(!/[가-힣]/.test(s[i])||i&&/[가-힣]/.test(s[i-1])) continue; for(k=12,m=null;k>0;k--){ w=s.substr(i,k); if(w.length<k||!/^[가-힣]+(?:\s[가-힣]+)?$/.test(w)) continue; m=RZ.exec(s.slice(i+k)); if(m&&pl62.call(NT,w).some(function(p){ return /\s/.test(w)?p.x&&nk(p.x)===nk(w):p.x||p.c; })) break; m=null; } if(!m) continue; e=i+k+m[0].length; af=s.slice(e,e+14); if(/또\s?(?:가|갈|보|볼)|다시\s?(?:가|갈|보|볼|넣)|한\s?번\s?더/.test(af)||/^[^.!\n]{0,8}(?:까요?|나요|려나)\s*(?:[?~]|$)|^[^.!\n]{0,8}\?/.test(af)) continue; if(!/\s/.test(s[e-1]||"")) e+=(/^[가-힣]*/.exec(s.slice(e))||[""])[0].length; out+=s.slice(a,i)+" "; a=e; i=e-1; } }catch(x){ console.warn("p_d962",x); return s; }finally{ in62=0; }
+ out=trip62(out+s.slice(a)); return out===s?s:trim62(out); }
+function trim62(x){ return x.replace(/^[\s,.·!]+|[\s,·]+$/g,"").replace(/\s*,\s*,/g,","); }
+NT.cut62=cut62;
+NT.read=function(q){ var a=[].slice.call(arguments), z=cut62(q); if(z&&z!==q) a[0]=z; return rd62.apply(this,a); };
+NT.places=function(q){ var a=[].slice.call(arguments), z=cut62(q); if(z&&z!==q) a[0]=z; return pl62.apply(this,a); };
+/* 보낸 말은 그대로 보이고, 읽을 때만 다녀온 도시를 뺀 글로 */
+var tk62=NT.take, go62=NT.go, hd62=null;
+if(tk62) NT.take=function(bx,q){ var z=cut62(q), a=[].slice.call(arguments), r; if(!z||z===q||!(/\d/.test(z)||pl62.call(NT,z).length)) return tk62.apply(this,a); hd62={z:z,q:q}; a[1]=z; try{ r=tk62.apply(this,a); }finally{ hd62=null; } return r; };
+NT.go=function(bx,say){ var a=[].slice.call(arguments); if(hd62&&say&&String(say).trim()===hd62.z.trim()) a[1]=hd62.q; return go62.apply(this,a); };
+/* 나라만 말했을 때 추천 코스에서 다녀온 도시 빼기. 모두 빠지면 남은 도시끼리 묶음 */
+function no62(f){ var Q=[], L=[]; try{ L=chLoad()||[]; }catch(_){} L.forEach(function(m){ if(m&&m.r==="u"&&typeof m.t==="string") (m.t.match(/[^\n.?!]+[.?!]*/g)||[]).forEach(function(t){ if(t.trim()) Q.push(t); }); }); if(!Q.some(function(t){ return new RegExp(RW).test(t); })) return null; var has=(f.cs||[]).map(function(c){ return nk(c.x||""); }), M={}; return function(x){ if(M[x]==null) M[x]=has.indexOf(nk(x))<0&&String(x).split("·").some(function(y){ return off(Q,y); })?1:0; return M[x]; }; }
+var cs62=NT.courses, ic62=0;
+NT.courses=function(f){ var R=cs62.apply(this,arguments), no, K, X=[], O=[], me=this, A=[].slice.call(arguments); if(ic62||!Array.isArray(R)||!R.length||!f) return R; try{ no=no62(f); if(!no||!R.some(function(c){ return c.some(function(x){ return no(x[0]); }); })) return R; K=R.filter(function(c){ return !c.some(function(x){ return no(x[0]); }); }); if(K.length>1) return K;
+  R.forEach(function(c){ c.forEach(function(x){ if(!no(x[0])&&X.indexOf(x[0])<0) X.push(x[0]); }); }); if(!X.length) return K.length?K:R; ic62=1; [[0,1],[0,2],[1,2],[0]].forEach(function(t){ var z=t.map(function(i){ return X[i]; }), g, r; if(z.some(function(q){ return !q; })||t.length<2&&O.length||K.length+O.length>2) return; g=JSON.parse(JSON.stringify(f)); delete g.co; delete g.pr; g.cs=z.map(function(q){ return {c:NT.cty(q),x:q}; }); A[0]=g; r=(cs62.apply(me,A)||[]).filter(function(c){ return !c.some(function(x){ return no(x[0]); }); })[0]; if(r&&!K.concat(O).some(function(c){ return NT.coTxt(c)===NT.coTxt(r); })) O.push(r); }); return K.concat(O).length?K.concat(O):R; }catch(e){ console.warn("p_d962",e); return R; }finally{ ic62=0; } };
+/*p_d962:e*/
 })();
 /*p_d957:e*/
 /*p_chat_leg:s*/
@@ -28124,6 +28147,155 @@ var dy0=NT.days; NT.days=function(j){ var O=dy0.apply(this,arguments), n=O.lengt
 var cd0=NT.card; NT.card=function(m){ var h=cd0.apply(this,arguments); if(m&&m.nt==="plan"&&m.v&&m.v.slow>1) h=h.replace(/(<div class="nt-hd"><h4>[\s\S]*?<\/h4><small>[^<]*?)(?:, 보통|보통)?(<\/small>)/,function(z,a,b){ return a+", 첫 "+dw(m.v.slow)+" 여유 있게"+b; }); return h; };
 })();
 /*p_chat_calm:e*/
+/*p_chat_go:s*/
+/* p_chat_go 도시 사이 이동을 추천으로 답함(01-02 00:10 현민 님 코멘트 셋: "도시간 이동은 어떤 이동방법을 선택하면 좋을까?", "어떻게 가는게 좋을까?", "자료가 없다는 말 대신 뭐라고하면 더 좋겠니?")
+   W2: 확인한 구간 [수단, 시간, 요금, 덧붙일 문장], 첫 줄이 추천(출처는 ai-questions/between-cities/출처-구간추가.md). 자료가 없는 구간만 모아 AI에 짧게 한 번 묻고, 그래도 모르면 "제가 아직 확인하지 못했어요"와 길찾기 단추 */
+(function(){ if(typeof AS==="undefined"||!AS.wayGo||!AS.wayAll||!NT.leg9t||typeof nx798!=="function") return;
+var T="기차",B="버스",F="비행기",W2={
+"로마|아시시":[[T,"약 2시간~2시간 30분","","갈아타지 않는 열차가 하루 5~6편이라 시간을 먼저 정해 두시면 좋아요."]],
+"아시시|시에나":[[B,"약 2시간~3시간 20분","€11부터","하루 한두 편뿐이라 이 버스 시간부터 정하세요."],[T,"약 4시간 30분"]],
+"시에나|피렌체":[[B,"약 1시간 15분","약 €9"],[T,"약 1시간 30분~2시간","약 €10"]],
+"피렌체|친퀘테레":[[T,"약 2시간 30분~3시간","","라스페치아에서 마을 열차로 갈아타요."]],
+"친퀘테레|밀라노":[[T,"약 3시간","","몬테로소역을 지나는 열차 가운데 하루 6편쯤은 갈아타지 않아요."],[B,"약 3시간 20분"]],
+"로마|시에나":[[B,"약 2시간 50분"],[T,"약 4시간"]],
+"아시시|피렌체":[[T,"약 2시간 30분~3시간 40분","","갈아타지 않는 열차는 하루 한 편쯤이에요."],[B,"약 2시간 35분"]],
+"바리|마테라":[[B,"약 1시간 15분"],[T,"약 2시간 30분"]],
+"바리|알베로벨로":[[B,"약 1시간 5분"],[T,"약 1시간 50분"]],
+"알베로벨로|마테라":[["렌터카","약 1시간 10분"],[B,"약 3시간 20분","","바리에서 갈아타요."]],
+"나폴리|아말피":[["기차와 버스","약 2시간~2시간 30분","€6~8","포지타노까지 걸리는 시간이고, 소렌토에서 버스로 갈아타요."]],
+"나폴리|바리":[[B,"약 3시간"],[T,"약 3시간 35분"]],
+"타오르미나|팔레르모":[[B,"약 4시간 45분","","카타니아에서 갈아타요."],[T,"약 4시간 50분"]],
+"카타니아|팔레르모":[[B,"약 2시간 30분"],[T,"약 2시간 50분"]],
+"카타니아|타오르미나":[[B,"약 1시간","","기차역은 마을에서 떨어져 있어서, 마을까지 가는 버스가 편해요."],[T,"약 1시간"]],
+"밀라노|토리노":[[T,"약 50분"],[B,"약 1시간 50분"]],
+"베로나|토리노":[[T,"약 2시간 10분","","갈아타지 않는 열차가 하루 4편쯤이에요."],[B,"약 4시간 20분"]],
+"밀라노|베로나":[[T,"약 1시간 10분","€9부터"]],
+"밀라노|코모 호수":[[T,"약 1시간","약 €7","바렌나역까지 걸리는 시간이에요."]],
+"밀라노|베르가모":[[T,"약 50분","€5~6"]],
+"베네치아|베로나":[[T,"약 55분~1시간 30분","€9부터"]],
+"베네치아|파도바":[[T,"약 30분","약 €4"]],
+"베네치아|돌로미티":[["렌터카","약 2시간~3시간","","산속 마을 사이는 차가 있어야 다니기 편해요."]],
+"볼로냐|베네치아":[[T,"약 1시간 30분"],[B,"약 2시간 35분"]],
+"피렌체|볼로냐":[[T,"약 35분","€10부터"]],
+"피렌체|피사":[[T,"약 1시간","약 €10"]],
+"피렌체|루카":[[T,"약 1시간 20분","약 €8"]],
+"피렌체|나폴리":[[T,"약 3시간"],[B,"약 6시간"]],
+"로마|바르셀로나":[[F,"공항 시간까지 약 5시간"]],
+"파리|로마":[[F,"공항 시간까지 약 5시간 15분"],[T,"약 10시간","","밀라노에서 갈아타요."]],
+"밀라노|인터라켄":[[T,"약 3시간 20분","","슈피츠에서 갈아타요."]],
+"취리히|인터라켄":[[T,"약 2시간"]],
+"취리히|루체른":[[T,"약 45분"]],
+"루체른|인터라켄":[[T,"약 1시간 50분"]],
+"인터라켄|체르마트":[[T,"약 2시간 20~40분","","슈피츠와 비스프에서 갈아타요."]],
+"루체른|체르마트":[[T,"약 3시간 50분","","베른과 비스프에서 갈아타요."]],
+"파리|인터라켄":[[T,"약 5시간 30분","","바젤에서 갈아타요."]],
+"빌바오|산세바스티안":[[B,"약 1시간 20분","","한 시간에 한 대쯤 있어요."],[T,"약 2시간 40분"]],
+"바르셀로나|산세바스티안":[[F,"공항 시간까지 약 4시간"],[T,"약 6시간 30분"]],
+"마드리드|빌바오":[[B,"약 4시간 10분","","한 시간에 한 대쯤 있어요."],[T,"약 4시간 50분"]],
+"마드리드|산세바스티안":[[T,"약 5시간 15분","","하루 3편쯤이에요."],[B,"약 5시간 30분"]],
+"그라나다|말라가":[[B,"약 1시간 45분","","한 시간에 한 대쯤 있어요."],[T,"약 1시간 25분","","하루 3편쯤이에요."]],
+"말라가|세비야":[[T,"약 2시간"],[B,"약 2시간 45분"]],
+"그라나다|코르도바":[[T,"약 1시간 45분"],[B,"약 2시간 45분"]],
+"세비야|코르도바":[[T,"약 45분"]],
+"바르셀로나|지로나":[[T,"약 1시간 30분","","일반열차 시간이고, 고속열차를 타면 더 빨라요."],[B,"약 1시간 45분"]],
+"마드리드|세고비아":[[T,"약 30분"],[B,"약 1시간 20분"]],
+"리스본|포르투":[[T,"약 2시간 40분~3시간"],[B,"약 3시간 15분"]],
+"포르투|브라가":[[T,"약 1시간"],[B,"약 45분"]],
+"리스본|세비야":[[F,"공항 시간까지 약 3시간 40분"],[B,"약 6시간 30분"]],
+"리스본|마드리드":[[F,"공항 시간까지 약 3시간 45분"],[B,"약 7시간 30분"]],
+"스트라스부르|콜마르":[[T,"약 30분"]],
+"파리|콜마르":[[T,"약 2시간 35분","","갈아타지 않는 열차가 하루 3편쯤이에요."]],
+"리옹|콜마르":[[T,"약 3시간 15분","","하루 두세 편뿐이라 열차 시간부터 정하세요."],[B,"약 5시간 40분"]],
+"샤모니|안시":[[B,"약 1시간 35분"],[T,"약 3시간 20분"]],
+"안시|그르노블":[[B,"약 1시간 35분"],[T,"약 1시간 45분"]],
+"툴루즈|카르카손":[[T,"약 1시간"],[B,"약 1시간 15분"]],
+"마르세유|아비뇽":[[T,"약 40분"]],
+"니스|아비뇽":[[T,"약 3시간 30분","","마르세유에서 갈아타요."],[B,"약 4시간 40분"]],
+"파리|아비뇽":[[T,"약 2시간 40분"]],
+"파리|몽생미셸":[[T,"약 4시간~5시간","","내린 역에서 몽생미셸까지는 버스로 갈아타요."]],
+"파리|브뤼셀":[[T,"약 1시간 25분"],[B,"약 3시간 45분"]],
+"파리|암스테르담":[[T,"약 3시간 30분"],[F,"공항 시간까지 약 4시간 10분"]],
+"런던|암스테르담":[["유로스타","약 4시간 15분","","갈아타지 않는 열차가 하루 4편쯤이에요."],[F,"공항 시간까지 약 4시간"]],
+"런던|바스":[[T,"약 1시간 20분"]],
+"에든버러|인버네스":[[T,"약 3시간 30분"],[B,"약 4시간"]],
+"인버네스|스카이섬":[["렌터카","약 2시간 20분","","섬 안에서도 차가 있어야 다니기 편해요."],[B,"약 3시간 15분"]],
+"암스테르담|헤이그":[[T,"약 50분"]],
+"암스테르담|로테르담":[[T,"약 40분"]],
+"암스테르담|브뤼셀":[[T,"약 2시간"],[B,"약 2시간 45분"]],
+"브뤼셀|겐트":[[T,"약 35분"]],
+"겐트|브뤼헤":[[T,"약 25분"]],
+"브뤼셀|안트베르펜":[[T,"약 35분"]],
+"베를린|드레스덴":[[T,"약 1시간 30분~2시간"],[B,"약 2시간 40분"]],
+"베를린|프라하":[[T,"약 3시간 45분"],[B,"약 4시간 30분"]],
+"베를린|함부르크":[[T,"약 1시간 45분"],[B,"약 3시간 15분"]],
+"뮌헨|뉘른베르크":[[T,"약 1시간 10분"],[B,"약 2시간 20분"]],
+"뮌헨|퓌센":[[T,"약 2시간"],[B,"약 2시간"]],
+"뮌헨|비엔나":[[T,"약 4시간"],[B,"약 5시간 35분"]],
+"뮌헨|프라하":[[B,"약 5시간 10분","","기차보다 자주 있고 시간도 조금 짧아요."],[T,"약 5시간 40분"]],
+"프랑크푸르트|뮌헨":[[T,"약 3시간 10분"],[B,"약 4시간 50분"]],
+"프랑크푸르트|하이델베르크":[[T,"약 1시간"],[B,"약 1시간 45분"]],
+"프랑크푸르트|뉘른베르크":[[T,"약 2시간 5분"],[B,"약 2시간 45분"]],
+"프랑크푸르트|드레스덴":[[T,"약 4시간 20분"],[B,"약 6시간 10분"]],
+"쾰른|코블렌츠":[[T,"약 55분"]],
+"잘츠부르크|부다페스트":[[T,"약 5시간 20분","","비엔나에서 갈아타요."]],
+"바르샤바|크라쿠프":[[T,"약 2시간 30분"]],
+"바르샤바|그단스크":[[T,"약 3시간 10분"]],
+"바르샤바|브로츠와프":[[T,"약 4시간 15분"],[B,"약 4시간 25분"]],
+"브로츠와프|크라쿠프":[[T,"약 3시간"],[B,"약 3시간 15분"]],
+"부쿠레슈티|브라쇼브":[[T,"약 2시간 30분"],[B,"약 3시간 20분"]],
+"류블랴나|자그레브":[[B,"약 2시간"],[T,"약 2시간 15분"]],
+"자그레브|스플리트":[[F,"공항 시간까지 약 3시간 20분"],[B,"약 5시간 40분"]],
+"스플리트|두브로브니크":[[B,"약 3시간 45분"],["배","약 3시간 30분","","계절에 따라 편수가 많이 달라져요."]],
+"스플리트|흐바르":[["배","약 1시간","","계절에 따라 편수가 많이 달라져요."]],
+"아테네|산토리니":[[F,"공항 시간까지 약 2시간 30분"],["배","약 6시간~7시간"]],
+"미코노스|산토리니":[["배","약 2시간 30분~3시간 15분","","계절에 따라 편수가 많이 달라져요."]]
+};
+var K=AS.wayK, part=function(c){ c=K(c); return [c].concat(c.split("·").map(function(w){ return K(w.trim()); })).filter(function(w,i,A){ return w&&A.indexOf(w)===i; }); };
+/* 이 구간의 자료. 묶인 이름(나폴리·아말피)은 낱낱의 도시로도 찾음 */
+var x0=AS.wayX; AS.wayX=function(w){ var x=x0.apply(this,arguments), r; if(x&&x.s&&x.s.length) return x; r=W2[w.a+"|"+w.b]||W2[w.b+"|"+w.a]; return r?{s:r.map(function(z){ return [z[0],z[1],z[2]||"",z[3]||""]; })}:x; };
+/* 묶인 이름에서 떠날 때는 뒤에 적힌 도시부터(자그레브·플리트비체 → 플리트비체). 시간만 아는 구간(AS_HOPX)이 먼저 나오면 그 두 도시를 알려 줌 */
+var find=function(a,b,H){ var A=part(a), C=part(b), i, j, x; A=A.slice(0,1).concat(A.slice(1).reverse()); for(i=0;i<A.length;i++) for(j=0;j<C.length;j++){ if(A[i]===C[j]) continue; x=AS.wayX({a:A[i],b:C[j]}); if(x&&x.s&&x.s.length) return x; try{ x=AS.hx(A[i],C[j]); }catch(_){ x=null; } if(x){ if(H){ H.a=A[i]; H.b=C[j]; } return null; } } return null; };
+var n0=AS.wayN; AS.wayN=function(){ if(AS.wayN.L) return AS.wayN.L; var L=n0.apply(this,arguments).slice(); Object.keys(W2).join("|").split("|").forEach(function(c){ if(L.indexOf(c)<0) L.push(c); }); return AS.wayN.L=L.sort(function(a,b){ return b.length-a.length; }); };
+/* 구간을 적지 않고 도시 사이 이동을 통째로 묻는 말 */
+var NO=/짐|캐리어|시내|공항|숙소|호텔|\d ?일차|첫날|마지막|많|줄이|줄여|짧|길어|피곤|힘들|무리|렌터카|렌트|운전|자동차|택시|우버|비용|요금|가격|얼마(?!나)|예산|예약|예매|패스|할인|아이|아기|유모차|부모|바꿔|바꾸|넣|빼|추가|투어|새벽|막차|첫차|안에서|내에서|지하철|트램|교통권|교통카드|파업|주차|일정 ?(?:짜|만들)|추천 ?일정/, ASKW=/뭐|뭘|무엇|무슨|어떻게|어떤|어느|방법|수단|교통편|좋을|좋아|나을|나아|낫|편해|편할|기차|버스|비행기|얼마나|추천|알려/;
+function wide(q){ q=String(q||"").replace(/\s+/g," ").trim(); if(!q||q.length>50||NO.test(q)||!ASKW.test(q)||!/이동|교통|(?:뭐|뭘|무엇|무얼) ?타|타고|옮|넘어|갈 ?때|다니|다닐|기차|버스|비행기/.test(q)) return false; if(!/^(?:(?:그럼|그러면|혹시|근데|그런데|우리|저희|이번 여행|이 여행|이 일정|이 일정에서|여행 중에?|여행할 때)[은는]?,? )*(?:(?:각 )?(?:도시|지역|나라)(?:들)? ?(?:간|사이|끼리|마다|별)|도시에서 도시|도시 ?(?:이동|교통)|(?:이동|교통)(?: ?(?:수단|방법|편))?(?:은|는|을|를)? ?(?:뭐|뭘|무엇|무슨|어떻게|어떤|기차|버스))/.test(q)) return false; return !new RegExp("(?:"+AS.wayN().filter(function(w){ return w.length>1; }).map(function(w){ return w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"); }).join("|")+")").test(q); }
+var ro=function(m){ return NT.ro(m); }, leg=function(z){ return z.a+"에서 "+z.b; }, km=function(a,b){ var f=function(c){ var P=part(c), i, l; for(i=0;i<P.length;i++){ l=null; try{ l=cityLL(P[i]); }catch(_){} if(!l&&typeof TB_SUN!=="undefined") l=TB_SUN[P[i]]; if(l) return l; } return null; }, x=f(a), y=f(b), r=Math.PI/180; return x&&y?111.2*Math.hypot(y[0]-x[0],(y[1]-x[1])*Math.cos((+x[0]+ +y[0])/2*r)):0; };
+/* "약 2시간 30분" → 시간 수(넓게 적으면 긴 쪽) */
+var hrs=function(t){ var m=0; String(t).replace(/(\d+) ?시간(?: ?(반)| ?(\d+) ?분)?|(\d+) ?분/g,function(_,h,b,n,o){ m=Math.max(m,h?+h+(b?.5:0)+(n?n/60:0):o/60); }); return m; }, SPD={"기차":[22,270],"버스":[15,105],"렌터카":[15,115],"배":[8,80],"비행기":[40,900],"유로스타":[60,280]};
+var P0=function(G){ return "당신은 여행 도우미예요. 아래 구간마다 가장 좋은 이동 방법을 하나씩 골라 주세요.\n"+G.map(function(z,i){ var h=null, by="", u=z.h&&z.h.a?z.h:z, d=km(u.a,u.b); try{ h=AS.hop(u.a,u.b); by=AS.by(u.a,u.b).trim(); }catch(_){} return (i+1)+". "+leg(z)+(d?" [지도에서 약 "+Math.round(d/5)*5+"km]":"")+(h!=null&&by?" [앱 자료: "+(by==="차"?"렌터카":by.replace(/차\((버스|셔틀)\)/,"$1"))+" "+AS.hm(h)+"]":"")+AS.wayD({a:K(u.a),b:K(u.b)}).trim().replace(/^- /," "); }).join("\n")+"\n\n[답의 꼴 — 구간마다 한 줄, 이대로만]\n번호 | 수단 | 타는 시간 | 덧붙일 말\n예: 1 | 기차 | 약 2시간 10분 | 볼로냐에서 갈아타요.\n- 수단은 기차, 버스, 비행기, 배, 렌터카 가운데 하나. 차 없이 다닐 수 있으면 렌터카로 쓰지 마세요.\n- 비행기 시간은 공항에서 기다리는 시간까지 더해서 쓰세요.\n- 시간을 잘 모르면 '모름'이라고 쓰세요. 지어내지 마세요.\n- 덧붙일 말은 갈아타는 곳처럼 꼭 알아야 하는 것만 '~요'로 30자 안. 없으면 비워 두세요.\n- 요금, 예매 사이트, 투어, 숙소, 다른 설명은 쓰지 마세요."; };
+function readL(t,G){ String(t||"").split("\n").forEach(function(l){ var m=/^\s*(?:[-*•] ?)?(\d+)\s*[.)]?\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*(?:\|\s*([^|]*?)\s*)?\|?\s*$/.exec(l.replace(/\*\*/g,"")), z=m&&G[m[1]-1], h, d, s, n; if(!z||z.r) return; s=/유로스타|비행기|버스|배|페리|렌터카|기차|열차/.exec(m[2]); s=s&&{"페리":"배","열차":"기차"}[s[0]]||s&&s[0]; h=hrs(m[3]); d=km(z.a,z.b); if(!s||!h||h>30||/모름/.test(m[3])) return; if(d&&(d/h<SPD[s][0]||d/h>SPD[s][1])) return; n=String(m[4]||"").trim(); if(n.length>45||/€|유로|투어|예매|예약|사이트|검색|숙소|호텔|모르|없음/.test(n)||!/요\.?$/.test(n)) n=""; var v=m[3].replace(/^약 ?/,"").replace(/\s*\(.*$/,"").trim(); if(!/^[\d시간분반~\- ]+$/.test(v)) return; z.r=[s,(s==="비행기"?"공항 시간까지 ":"")+"약 "+v,"",n&&n.replace(/\.?$/,".")]; z.e=1; }); }
+function text(G,day){ var C={}, k, base="", n=0, known=G.filter(function(z){ return z.r; }), L, h, unk=G.filter(function(z){ return !z.r; }), est=G.filter(function(z){ return z.e; }), more, M, early, jn=function(A){ var s=A.map(leg); return s.length===2?AS.wayJ(s[0],"과","와")+" "+s[1]:s.join(", "); };
+ known.forEach(function(z){ C[z.r[0]]=(C[z.r[0]]||0)+1; }); for(k in C) if(C[k]>n||C[k]===n&&k===T){ n=C[k]; base=k; }
+ if(known.length===1&&G.length===1) h=leg(G[0])+"까지는 "+ro(base)+" 가시는 게 가장 좋아요.";
+ else if(n===known.length) h=(unk.length?"확인한 구간은 ":"도시 사이는 ")+"모두 "+ro(base)+" 가시는 게 가장 좋아요.";
+ else { more=known.filter(function(z){ return z.r[0]!==base; }); M={}; more.forEach(function(z){ (M[z.r[0]]=M[z.r[0]]||[]).push(z); }); h=n>1&&n*2>=known.length&&more.length<4?"기본은 "+ro(base)+" 다니시고, "+Object.keys(M).map(function(m){ return jn(M[m])+AS.wayJ(M[m][M[m].length-1].b.slice(-1),"은 ","는 ").slice(1)+m; }).join(", ")+AS.wayJ(Object.keys(M).pop().slice(-1),"이","가").slice(1)+" 더 나아요.":"구간마다 가장 좋은 방법이 달라요."; }
+ L=G.map(function(z){ var r=z.r, o; if(!r) return "- **"+leg(z)+"**: 이 구간은 제가 아직 확인하지 못했어요."; o=z.x&&(r[0]!==T&&r[0]!=="유로스타"?z.x.s.filter(function(s){ return s[0]===T; })[0]:z.x.sl?z.x.s[1]:null); if(r[0]==="렌터카") o=z.x&&z.x.s.filter(function(s){ return s[0]!=="렌터카"; })[0]||null; return "- **"+leg(z)+"**: "+r[0]+" "+r[1]+(r[2]?", "+r[2]:"")+"."+(r[3]?" "+r[3]:"")+(o&&o!==r?" "+ro(o[0])+" 가면 "+o[1]+" 걸려요.":""); });
+ early=known.filter(function(z){ return /미리/.test(z.r[2]); }); if(early.length) L.push("- **먼저 살 표**: "+(early.length===known.length&&known.length>2?"기차는 미리 살수록 싸니, 날짜가 정해지면 바로 사 두세요.":jn(early.slice(0,3))+" 표는 미리 살수록 싸니, 날짜가 정해지면 먼저 사 두세요."));
+ if(est.length||unk.length) L.push("- **시간표 보기**: "+(est.length?jn(est.slice(0,3))+" 구간은 대략 걸리는 시간이에요. ":"")+"아래 길찾기에서 그날 다니는 편을 볼 수 있어요.");
+ return h+"\n"+L.join("\n"); }
+async function all(sm,so,say){ var R=NT.leg9t.route(chLoad()), G=[], i, x, r, H, d0=CH.mode==="trip"&&((TRIP.days||[])[0]||{}).date||"", N, a; if(R.length<2||R.length>14) return null; for(i=1;i<R.length;i++){ H={}; x=find(R[i-1],R[i],H); r=x&&x.s[0]; if(r&&x.shut&&d0>=x.shut[0]&&d0<=x.shut[1]) r=[r[0]].concat(x.shut[3],[x.shut[2]]); G.push({a:R[i-1],b:R[i],x:x,r:r||null,h:H}); }
+ N=G.filter(function(z){ return !z.r; }); if(N.length){ say("구간마다 가는 법을 살펴보는 중…"); try{ a=await sm(P0(N),so); readL(a&&a.text,N); }catch(er){ if(er&&er.name==="AbortError"||/budget|paused/i.test(String(er&&(er.message||er.code)||""))) throw er; console.warn("p_chat_go",er); } N.forEach(function(z){ var h; if(z.r) return; try{ h=z.h.a&&AS.hx(z.h.a,z.h.b); }catch(_){} if(h) z.r=[h[2]==="차"?"렌터카":h[2].replace(/차\((버스|셔틀)\)/,"$1").replace("기차나 버스",T),(h[2]===F?"공항 시간까지 ":"")+AS.hm(h[3]),"",""]; }); }
+ if(!G.some(function(z){ return z.r; })) return null; AS.TG=AS.tag("",null); AS.TG.wy=1; AS.TG.gl=G.filter(function(z){ return !z.r||z.e; }).slice(0,4).map(function(z){ return [z.a,z.b]; }); if(!AS.TG.gl.length) delete AS.TG.gl; return {text:text(G),modelApplied:a&&a.modelApplied||"app",way:1}; }
+var g0=AS.wayGo; AS.wayGo=async function(sm,P,so,q,say){ var r, w, R, g; if(!(typeof jpGo==="function"&&jpGo())&&wide(q)){ r=await all(sm,so,say); if(r) return r; } r=await g0.apply(this,arguments); try{ if(r&&r.way) (AS.TG=AS.TG||AS.tag("",null)).wy=1; if(r&&r.way&&r.modelApplied!=="app"){ R=NT.leg9t.route(chLoad()); w=AS.wayQ(q,R.length>1?R:null); g=w&&R.length>1?NT.leg9t.leg(R,w.a,w.b):0; if(w&&!find(w.a,w.b)) AS.TG.gl=[[typeof g==="string"&&g?g:w.a,w.b]]; } }catch(er){ console.warn("p_chat_go",er); } return r; };
+/* 확인하지 못한 구간 아래의 길찾기 단추 */
+var en=function(c){ var P=part(c), i; for(i=P.length-1;i>=0;i--) if(typeof N2CITY!=="undefined"&&N2CITY[P[i]]) return N2CITY[P[i]]; return P[P.length>1?1:0]; }, m0=mpHtml; mpHtml=function(m,k){ var h=m0.apply(this,arguments), A=m&&m.r==="a"&&m.tg&&m.tg.gl; if(!Array.isArray(A)||!A.length) return h; return '<div class="go-l">'+A.map(function(z){ return '<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(en(z[0]))+"&destination="+encodeURIComponent(en(z[1]))+'&travelmode=transit">'+chEsc(z[0]+"에서 "+z[1])+" 길찾기</a>"; }).join("")+"</div>"+h; };
+try{ var st=document.createElement("style"); st.textContent=".p755bg .go-l{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.p755bg .go-l a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;background:var(--keef2df,#eef2df);color:var(--k456623,#456623);font-size:calc(14px*var(--fz,1));font-weight:600;text-decoration:none;word-break:keep-all}"; document.head.appendChild(st); }catch(_){}
+/* 가는 법 답에는 갈아타는 도시의 장소 카드를 붙이지 않음 */
+var c0=itCtx; itCtx=function(L,k){ var C=c0.apply(this,arguments); if(C&&L[k]&&L[k].tg&&L[k].tg.wy) C.seen=new Proxy({},{get:function(){ return 1; }}); return C; };
+/* 물음 단추의 말 */
+var ask=function(x){ return String(x).replace(/어떻게 (?:가요|가나요|가면 (?:돼요|되나요)|가야 (?:해요|하나요)|가는 게 좋아요)\s?\??$/,"어떻게 가는 게 좋을까요?"); }, nm=function(s){ return String(s||"").replace(/[^가-힣A-Za-z0-9]/g,""); };
+var q0=nx798; nx798=function(nx,L){ var o=q0.apply(this,arguments), U={}; try{ (L||[]).forEach(function(m){ if(m.r==="u") U[nm(ask(m.t))]=1; }); return o.map(ask).filter(function(x,i,A){ return A.indexOf(x)===i&&(o.indexOf(x)>=0||!U[nm(x)]); }); }catch(er){ console.warn("p_chat_go",er); return o; } };
+CHFQ.forEach(function(x){ if(x[0]==="move") x[1]="도시 간 이동은 어떤 방법이 좋을까?"; });
+/* "자료가 없어요" → "제가 아직 확인하지 못했어요" */
+var END={"어요":"했어요","어서":"해서","고":"했고","지만":"했지만","네요":"했어요","는데":"했는데","으니":"했으니","으므로":"해서","아요":"했어요"}, J="(은|는|이|가|도|의|에 대한|에 관한|관련)", RX=new RegExp("([가-힣A-Za-z0-9)\\]]+?)?"+J+"?(\\s?)(?:(?:앱|앱에|앱 안|제|제가 가진|지금|현재|준비된|정확한|구체적인|자세한|확인된|관련)\\s)*(?:자료|(?:앱|카드|제) 정보)(?:가|는|도|에|에는|에도|엔|상)?\\s(?:아직 |정확히 |따로 |구체적으로 )*(?:없|나와 ?있지 ?않|적혀 ?있지 ?않|들어 ?있지 ?않|포함되어 ?있지 ?않|담겨 ?있지 ?않)(어요|습니\\uB2E4|어서|고|지만|네요|는데|으니|으므로|아요)(?![가-힣])","g");
+function soft(t){ return String(t==null?"":t).split("\n").map(function(l){ if(l.indexOf("자료")<0&&l.indexOf("정보")<0) return l; return l.replace(RX,function(all,w,j,s,e){ var z; if(!w) return (s||"")+"제가 아직 확인하지 못"+(END[e]||"했어요"); if(!j){ z=/(은|는|이|가|도|의)$/.exec(w); if(z&&w.length>2){ j=z[1]; w=w.slice(0,-1); } } if(!j&&/(?:게|만|면|서|고|현재|지금|아직|따로|직접|일단|우선|정확히)$/.test(w)) return w+" 제가 아직 확인하지 못"+(END[e]||"했어요"); if(j==="도") return w+"도 제가 아직 확인하지 못"+(END[e]||"했어요"); return AS.wayJ(w,"은","는")+" 제가 아직 확인하지 못"+(END[e]||"했어요"); }); }).join("\n"); }
+var s0=AS.say, k0; AS.say=function(t){ return soft(s0.apply(this,arguments)); }; for(k0 in s0) AS.say[k0]=s0[k0];
+NT.go9t={wide:wide,find:find,W2:W2,soft:soft,readL:readL,text:text,km:km,P0:P0,ask:ask};
+})();
+/*p_chat_go:e*/
+/*p_chat_card:s*/
+(function(){ if(typeof AS_CMP!=="undefined"){ for(var i=AS_CMP.length;i--;) if(/^친퀘테레 카드 \|/.test(AS_CMP[i].t)) AS_CMP.splice(i,1); AS_CMP.unshift({on:["친퀘\\s?테레|친퀘떼레|라\\s?스페치아|레반토|몬테로소|베르나차|마나롤라|리오마조레|코르닐리아", "카드|패스|기차\\s?표|열차\\s?표|승차권|티켓|Card"],t:"친퀘테레 카드 | 한마디: 하루에 기차를 여러 번 타거나 유료 산책길도 걸으면 사고, 한두 번만 타면 구간 표가 나음\n파는 곳: 라스페치아, 레반토와 다섯 마을 기차역의 국립공원 안내소(Welcome Center)와 트레니탈리아 창구·자동 발매기. 미리 사려면 공원 공식 누리집 card.parconazionale5terre.it이나 트레니탈리아 누리집·앱\n두 가지: 기차까지 되는 카드(Treno MS Card)는 라스페치아와 레반토 사이 일반 열차 2등석을 마음껏 타고 산책길도 걸음. 산책길만 되는 카드(Trekking Card)에는 기차가 들어 있지 않음\n쓰는 법: 종이 카드는 뒷면에 이름을 적고, 처음 탈 때 역의 기계에 찍기. 검표 때 신분증도 함께 보여 줌. 사랑의 길(Via dell'Amore)은 카드가 있어도 따로 예약\n답할 때: 판매처를 모른다는 말은 쓰지 않기"}); } if(typeof AS!=="undefined"&&AS.judge&&!AS.judge.cd9){ var j0=AS.judge; AS.judge=function(q){ var r=j0.apply(this,arguments), L, t; if(r||!/(?:^|\s)(?:그|이)\s?(?:카드|패스)/.test(q)) return r; try{ L=chLoad().filter(function(m){ return m.t&&m.t!==q; }).slice(-3); t=L.map(function(m){ return m.t; }).join(" "); if(/친퀘/.test(t)) return j0.call(this,"친퀘테레 "+q); }catch(_){} return r; }; AS.judge.cd9=1; } })();
+/*p_chat_card:e*/
 async function chDoAct(b){ var k=b.dataset.ca;
   if(k==="pass"){ soon("여행 이용권은 곧 열려요"); return; }
   if(k==="mya"){ var tx=chMyAiText(b.dataset.lq||""); var ok=false; try{ await navigator.clipboard.writeText(tx); ok=true; }catch(_){} if(ok){ b.textContent="복사했어요. 쓰시는 AI 앱에 붙여 넣어 물어보세요"; } else { var ta=document.createElement("textarea"); ta.className="p755mya"; ta.value=tx; ta.readOnly=true; b.parentNode.appendChild(ta); ta.focus(); ta.select(); b.textContent="아래 글을 길게 눌러 복사해 주세요"; } b.disabled=true; return; }
