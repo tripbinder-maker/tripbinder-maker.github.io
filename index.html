@@ -27802,9 +27802,9 @@ if(typeof boardBuild==="function"){ var bb9=boardBuild, nb9=NT.build, in9=0; NT.
 
 /* ---- 물음과 첫 반응 ---- */
 var QS={"아이와 가족":["아이가 여행 중에 얼마나 걸을 수 있나요?","유모차를 타요","낮잠을 자요","잘 걸어요"],"부모님":["부모님은 평소에 얼마나 걸으시나요?","30분 안팎","1시간쯤","2시간 넘게"]};
-var AK={"혼자":"혼자면 내 속도대로 다니기 좋아요.","친구":"좋은 여행 친구가 있네요. 가고 싶은 곳을 알차게 담아 볼게요.","연인·배우자":"둘이 함께 노을을 볼 수 있는 곳도 챙겨 볼게요.","신혼여행":"결혼을 진심으로 축하드려요. 부부가 되어 처음 떠나는 여행이네요. 결혼식 준비하느라 고생 많으셨어요. 가 볼 만한 곳을 먼저 담아 둘 테니, 쉬고 싶은 날에는 편하게 빼 보세요. 오래오래 꺼내 볼 추억이 되면 좋겠어요.","아이와 가족":"아이와 함께면 하루에 너무 많은 곳을 넣지 않고 짜 볼게요.","부모님":"부모님과 함께면 많이 걷지 않게 짜 볼게요."};
+var AK={"혼자":"혼자면 내 속도대로 다니기 좋아요.","친구":"친구와 함께라서 더 재미있겠네요.","연인·배우자":"둘이 함께 노을을 볼 수 있는 곳도 챙겨 볼게요.","신혼여행":"결혼을 진심으로 축하드려요. 부부가 되어 처음 떠나는 여행이네요. 결혼식 준비하느라 고생 많으셨어요. 가 볼 만한 곳을 먼저 담아 둘 테니, 쉬고 싶은 날에는 편하게 빼 보세요. 오래오래 꺼내 볼 추억이 되면 좋겠어요.","아이와 가족":"아이와 함께하는 여행이라 더 설레겠네요.","부모님":"부모님과 좋은 추억이 되겠네요."};
 NT.pq931=function(f){ var q=QS[f.who]; return q&&q[0]; }; NT.pl931=function(f,i){ var q=QS[f.who]; return q&&q[i+1]||NT.PACE[i]; };
-NT.ack931=function(f,v){ var n=f&&f.n, t=AK[v]||""; /* 온전히 머무는 날이 없는 짧은 여행에는 칸을 약속하지 않음 */ return n!=null&&n<3&&/친구|연인|아이|부모/.test(v)?(/아이|부모/.test(v)?(v==="부모님"?"부모님과":"아이와")+" 함께면 너무 많이 걷지 않게 짜 볼게요.":""):t; };
+NT.ack931=function(f,v){ var n=f&&f.n, t=AK[v]||""; /* 온전히 머무는 날이 없는 짧은 여행에는 칸을 약속하지 않음 */ return n!=null&&n<3&&/연인/.test(v)?"":t; };
 /* 글로 답한 것도 알아듣기: 속도를 묻는 차례에 짧게 적은 말만 */
 var RD={"신혼여행":[/푹|쉬(?:기|고|는|면|엄)|휴양/,/반반|반씩|섞|적당/,/알차|구경|많이/],"아이와 가족":[/유모차|아기|못\s?걸|안\s?걸|조금/,/낮잠|보통|적당/,/잘\s?걸|많이\s?걸/],"부모님":[/(?:^|\D)[23]0\s*분|조금|거의\s?안|무릎|다리/,/(?:^|\D)1\s*시간|한\s*시간|보통|적당/,/(?:^|\D)[2-5]\s*시간|두\s*시간|세\s*시간|많이|잘\s?걸/]};
 var rd0=NT.read; if(rd0) NT.read=function(q){ var n=rd0.apply(this,arguments); try{ if(n&&!n.pace&&!n.who&&String(q||"").trim().length<24&&!/[?？]/.test(q)){ var S=NT.st(chLoad()), R=!S.made&&S.step===2&&RD[S.f.who], i; if(R&&!S.f.pace) for(i=0;i<3;i++) if(R[i].test(q)){ n.pace=NT.PACE[i]; n.any=true; break; } } }catch(_){} return n; };
@@ -28354,6 +28354,7 @@ var OK63=/^(?:네+|넵|넹|예|응+|웅|ㅇㅇ|ㅇㅋ|오케이|오키|ok|좋아
 var clean=function(t){ return nsp(t).replace(/[.,!~^ㅎㅋㅠㅜ:)♡♥]+/g,""); };
 AS.short63=function(S,L,q){ /* {k, ack}이면 앱이 넘어감. 아니면 null */ var f=S&&S.f, t=String(q||"").trim(), c=clean(t), z, m, n, last=L.filter(function(x){ return x.r==="a"&&x.t; }).pop(), lt=String(last&&last.t||"").trim();
   if(!f||!c||t.length>32||/[\n?？]/.test(t)||S.made||f.fx||S.ed||last&&last.cv) return null;
+  if((f.cs||[]).length&&/^(?:언제 떠나세요|누구와 가세요|하루 일정은 어떻게 채울까요)/.test(lt)&&(THX.test(c)||OK63.test(c))) return {k:"ask",ack:THX.test(c)?"도움이 됐다니 다행이에요.":"네, 이어서 정해 볼게요."}; /* 앱이 물은 말에 인사나 "네"만 적으면 다시 물음 */
   if(THX.test(c)) return {k:"thx",ack:"도움이 됐다니 다행이에요."};
   if(!S.q||f.co||!(f.cs||[]).length) return null;
   if(OK63.test(c)) return /[?？]\s*$/.test(lt)?null:{k:"ok",ack:"네, 이어서 정해 볼게요."};
