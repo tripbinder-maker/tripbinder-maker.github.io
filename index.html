@@ -28637,7 +28637,7 @@ window.p755Eval=chEvalOpen; window.p755EvalCopy=chEvalCopy; (function(){ functio
 /* p755l 안심형 무료 질문 한도(12-20 현민 님 "안심형"): 일정당 50번, 하루 100번(12-26 21:35 현민 님, 웹·앱만, 아티팩트는 세지 않음). 이용권(100/30)은 이용권이 생기면 CH_LIM에서 바꿈. 월 예산 멈춤은 워커가 budget 오류를 주면 표시. */
 var CH_LIM={trip:50,day:100}, CH_LIMT={trip:"이 여행에서 플래니와 무료로 대화할 수 있는 50번을 다 썼어요. 일정과 지도, 장소 정보는 그대로 쓸 수 있어요. 더 물어보려면 이용권이나 \"내 AI에게 묻기\"를 써 보세요.",day:"오늘은 플래니와 100번 대화했어요. 내일 다시 이어서 물어보세요.",budget:"지금은 플래니와의 무료 대화를 잠시 쉬고 있어요. 다음 달 1일에 다시 열려요."};
 function chLimOn(){ try{ return !(typeof aiHasClaude==="function"&&aiHasClaude()); }catch(_){ return true; } }
-function chToday(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function chToday(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function chCntGet(k){ try{ return +localStorage.getItem(k)||0; }catch(_){ return 0; } }
 function chCntSet(k,v){ try{ localStorage.setItem(k,String(v)); }catch(_){} }
 function chLimit(){ if(!chLimOn()) return null; if(!CH.gen&&chCntGet(chKey()+"|n")>=CH_LIM.trip) return {k:"trip",t:CH_LIMT.trip}; if(chCntGet("p755day|"+chToday())>=CH_LIM.day) return {k:"day",t:CH_LIMT.day}; return null; }
