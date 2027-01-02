@@ -439,12 +439,47 @@ const RAW={},ELM=new Map,
  BLB={},
  /* 줄인 그림. 브라우저가 화면을 멈추지 않고 뒤에서 풀게 한다 */
  tiny=async(id,m,w,h)=>{try{if(BLB[id]&&window.createImageBitmap)return await createImageBitmap(BLB[id],{resizeWidth:w,resizeHeight:h,resizeQuality:"medium"})}catch(_){}return m},
- load=async(id,want)=>{if(RPK[id]&&!RAW[id])await need(RPK[id]);if(!RAW[id])return null;if(!IMG[id]||IMG[id]===RAW[id]){const u=RAW[id];let b=null;try{if(/^data:/.test(u)){const k=u.indexOf(",");b=b64(u.slice(k+1),(u.slice(5,k).split(";")[0])||"image/jpeg")}else{const r=await fetch(u);if(r.ok)b=await r.blob();if(b&&!/^image\//.test(b.type)&&!/\.(jpe?g|png|webp|gif|avif)/i.test(u))b=null}}catch(_){b=null}IMG[id]=b?URL.createObjectURL(b):u;if(b)BLB[id]=b}
+ blob_=async id=>{const u=RAW[id];let b=null;try{if(/^data:/.test(u)){const k=u.indexOf(",");b=b64(u.slice(k+1),(u.slice(5,k).split(";")[0])||"image/jpeg")}else{const r=await fetch(u);if(r.ok)b=await r.blob();if(b&&!/^image\//.test(b.type)&&!/\.(jpe?g|png|webp|gif|avif)/i.test(u))b=null}}catch(_){b=null}IMG[id]=b?URL.createObjectURL(b):u;if(b)BLB[id]=b},
+ load=async(id,want)=>{if(RPK[id]&&!RAW[id])await need(RPK[id]);if(!RAW[id])return null;if(!IMG[id]||IMG[id]===RAW[id])await blob_(id);
   if(FEEL[id]&&EV[id]!=null&&PVX[id]!=null&&!want)return;let m;try{m=await imgOf(IMG[id])}catch(_){if(!FEEL[id])setM(id,[1,50,10,30,200]);return null}
   if(!FEEL[id]||EV[id]==null||PVX[id]==null){try{const q=meas(id,m,await tiny(id,m,32,32));if(!FEEL[id])setM(id,q)}catch(_){setM(id,[+((m.naturalWidth||1)/(m.naturalHeight||1)).toFixed(2),50,10,30,200]);CLEAN=0}}
   if(want!==1&&!THB[id]&&CLEAN)try{const k=Math.min(1,360/Math.min(m.naturalWidth,m.naturalHeight));if(k<.8){const c=cvs_(Math.round(m.naturalWidth*k),Math.round(m.naturalHeight*k));c.getContext("2d").drawImage(await tiny(id,m,c.width,c.height),0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.8));if(b)THB[id]=URL.createObjectURL(b)}}catch(_){CLEAN=0}
   return m},
  each=async(L,n,f)=>{const q=L.slice();await Promise.all(Array.from({length:n},async()=>{while(q.length)await f(q.shift())}))};
+
+/* 잘 나온 사진 고르기(2027-01-02 현민 님 "잘 나왔는지 이제 보고 앨범에 사용하자"). 서버도 AI도 부르지 않고 폰 안에서 사진의 색·밝기·또렷함만 잰다.
+   QP[사진] = [예쁨, 또렷함×100, 밝기 차이 지문(16진 16자), 색 분포(36진 32자), 표지로 얼마나 더 어울리는지] */
+const QP={},cl_=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),
+ pq_=(m,e,pv)=>{const W0=m.naturalWidth||m.width,H0=m.naturalHeight||m.height,k=480/Math.max(W0,H0),W=Math.max(16,Math.round(W0*k)),H=Math.max(16,Math.round(H0*k)),x=cvs_(W,H).getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="medium";x.drawImage(m,0,0,W,H);const d=x.getImageData(0,0,W,H).data,N=W*H,g=new Uint8Array(N),BN=W*Math.floor(H*.11),GB=Array(6).fill(0);
+  let rs=0,r2=0,ys=0,y2=0,ls=0,l2=0,dk=0,wt=0,sky=0,grn=0,warm=0,viv=0,pst=0;const Q=new Float32Array(512),C=new Float32Array(32);
+  for(let i=0,j=0;i<N;i++,j+=4)g[i]=(d[j]*77+d[j+1]*150+d[j+2]*29)>>8;
+  /* 색은 가로세로 하나씩 건너뛰며 재도 값이 거의 같다 */
+  let N2=0;for(let Y=0;Y<H;Y+=2)for(let X=0;X<W;X+=2){const i=Y*W+X,j=i*4,r=d[j],e=d[j+1],b=d[j+2],l=g[i];N2++;const M=Math.max(r,e,b),n=Math.min(r,e,b),s=M?(M-n)/M:0,rg=r-e,yb=(r+e)/2-b;rs+=rg;r2+=rg*rg;ys+=yb;y2+=yb*yb;ls+=l;l2+=l*l;if(l<26)dk++;if(l>246)wt++;Q[(r>>5)<<6|(e>>5)<<3|b>>5]++;
+   const h=M===n?0:(M===r?((e-b)/(M-n)+6)%6:M===e?(b-r)/(M-n)+2:(r-e)/(M-n)+4)*60;C[s<.16||M<30?24+(l>>5):Math.floor(h/30)%12+(M>128?12:0)]++;if(s>.42&&M>90)viv++;if(h>=185&&h<=250&&s>.16&&M>110&&i<N*.6)sky++;if(h>=65&&h<165&&s>.22&&M>50)grn++;if((h<50||h>335)&&s>.4&&M>120)warm++;if((h>300||h<14)&&s>.07&&s<.45&&M>150)pst++;if(i<BN*6&&M>85&&(h>=275&&h<350&&s>.16||(h<30||h>=350)&&s>.52))GB[i/BN|0]++}
+  const mr=rs/N2,my=ys/N2,cf=Math.sqrt(Math.max(0,r2/N2-mr*mr)+Math.max(0,y2/N2-my*my))+.3*Math.hypot(mr,my),lm=ls/N2,sd=Math.sqrt(Math.max(0,l2/N2-lm*lm)),qs=Q.sort(),flat=(qs[511]+qs[510]+qs[509])/N2;
+  /* 작은 칸으로 나눠 가장 또렷한 칸들을 본다. 뒤가 흐린 인물 사진을 흔들린 사진으로 보지 않게. 글줄과 빈 줄이 번갈아 나오는 칸은 글자로 센다 */
+  const T=40,tx=Math.floor(W/T),ty=Math.floor(H/T),V=[];let txt=0,tn=0;
+  for(let a=0;a<ty;a++)for(let b=0;b<tx;b++){let z=0,z2=0,n=0,lo=255,hi=0;const R=[];for(let y=a*T+1;y<a*T+T-1;y++){let e=0;for(let i=y*W+b*T+1,E_=i+T-2;i<E_;i++){const c=g[i],o=c-g[i-1],v=o+3*c-g[i+1]-g[i-W]-g[i+W];z+=v;z2+=v*v;e+=o<0?-o:o;if(c<lo)lo=c;if(c>hi)hi=c}n+=T-2;R.push(e/(T-2))}
+   V.push(Math.sqrt(z2/n-(z/n)**2)/(8+Math.sqrt(hi-lo)));const mx=Math.max(...R),mn=Math.min(...R),md=(mx+mn)/2;let c=0,on=R[0]>md;for(const v of R){if(on&&v<md*.86){on=0;c++}else if(!on&&v>md*1.14){on=1;c++}}tn++;if(mx>5&&mn<mx*.42&&c>=6)txt++}
+  V.sort((a,b)=>b-a);const s=V[Math.floor(V.length*.12)]||0;txt/=Math.max(1,tn);[dk,wt,sky,grn,warm,viv]=[dk,wt,sky,grn,warm,viv].map(v=>v/N2);
+  const y=cvs_(9,8).getContext("2d",{willReadFrequently:true});y.imageSmoothingQuality="high";y.drawImage(x.canvas,0,0,9,8);const p=y.getImageData(0,0,9,8).data,G=i=>p[i*4]*77+p[i*4+1]*150+p[i*4+2]*29;let h="";for(let a=0;a<8;a++){let v=0;for(let b=0;b<8;b++)v=v<<1|(G(a*9+b)>G(a*9+b+1)?1:0);h+=v.toString(16).padStart(2,"0")}
+  /* 빛깔, 하늘과 초록, 알맞은 밝기. 빛깔이 거의 없는 벽과 돌판은 밝기가 맞아도 높게 보지 않는다. 노을·불빛·스테인드글라스처럼 어두워도 빛깔이 사는 사진은 깎지 않고, 글줄이 많은 안내판과 영수증은 크게 깎는다 */
+  const sun=e===1&&pv===8||lm<82&&flat<.5&&Math.max(...GB)*4/BN>.3,u=sun?1:cl_(Math.max(viv,warm*1.3),.07,.17),t=cl_(txt,.06,.25),
+   /* 벚꽃이나 분홍 하늘처럼 옅은 빛깔 */k_=cl_(pst/N2,.12,.45),q=30*cl_(cf,10,75)**.8+10*k_+12*cl_(viv,0,.45)+14*cl_(sky,.03,.25)+8*cl_(grn,.05,.4)+(14*(1-Math.abs(lm-122)/122)*(1-u*.5)+12*cl_(sd,25,65))*(.5+.5*Math.max(k_,cl_(cf,11,25)))+7*u-16*cl_(dk,.12,.5)*(1-u*.85)-10*cl_(wt,.06,.3)-18*cl_(flat,.35,.8)*(1-Math.max(u,k_)*.7)*(.5+.5*cl_(txt,.02,.1))-t*(5+40*cl_(flat,.24,.5))+(sun?16:0);
+  return[Math.round(q),Math.round(s*100),h,[...C].map(v=>Math.min(35,Math.round(Math.sqrt(v/N2)*35)).toString(36)).join(""),Math.round(10*cl_(sky,.05,.3)+(sun?6:0))]},
+ /* 두 사진이 얼마나 닮았는지: 1이면 같은 장면. 차례가 가까운 사진은 조금 더 너그럽게 묶는다 */
+ QF={},qf_=i=>QF[i]=QF[i]||[[0,4,8,12].map(k=>parseInt(QP[i][2].substr(k,4),16)),[...QP[i][3]].map(c=>(parseInt(c,36)/35)**2)],
+ sim_=(a,b)=>{if(!QP[a]||!QP[b])return 0;const A=qf_(a),B=qf_(b);let h=0,c=0;for(let k=0;k<4;k++)for(let v=A[0][k]^B[0][k];v;v&=v-1)h++;for(let k=0;k<32;k++)c+=Math.min(A[1][k],B[1][k]);
+  const s=UOF[a]===UOF[b]?STP[UOF[a]]:null,n=s?Math.abs(s.ph.indexOf(a)-s.ph.indexOf(b)):99;return h<11||n<5&&h<19&&c>.78?1:Math.max(.5*cl_(28-h,0,16)+.5*cl_(c,.6,.92),/* 잇달아 찍은 사진은 같은 것을 다시 찍었을 때가 많다 */n<3?.15+.85*cl_(c,.58,.8):n<5?.1+.6*cl_(c,.6,.85):0)},
+ val_=i=>QP[i]?QP[i][0]-(QP[i][1]<85?30:0):10,
+ /* 예쁜 차례로 세우되, 이미 고른 사진과 닮은 만큼 뒤로. on: 앨범에 벌써 들어간 사진. 돌려주는 것은 [사진, 남은 점수] */
+ pik_=(L,on)=>{const R=L.map(i=>[i,val_(i),0]),hit=(r,j)=>{const s=sim_(r[0],j);r[2]=Math.max(r[2],s===1?60:s*26)},out=[];R.forEach(r=>on.forEach(j=>hit(r,j)));
+  while(R.length){let b=0;R.forEach((r,k)=>{if(r[1]-r[2]>R[b][1]-R[b][2])b=k});const r=R.splice(b,1)[0];out.push([r[0],r[1]-r[2]]);R.forEach(x=>hit(x,r[0]))}return out},
+ /* 아직 재지 않은 사진을 작게 읽어 잰다. 사진이 아주 많으면 장소마다 고르게 나눠 240장까지 */
+ qm_=async(L,say)=>{const T=L.reduce((a,s)=>a+s.ph.length,0),W=L.flatMap(s=>{const n=s.ph.length,m=T>240?Math.min(n,Math.max(6,Math.floor(n*240/T))):n;return Array.from({length:m},(_,k)=>s.ph[Math.floor(k*n/m)])}).filter(i=>!QP[i]);if(!W.length)return 0;let k=0;say(0,W.length,1);
+  await each(W,Math.min(6,Math.max(3,(navigator.hardwareConcurrency||4)-1)),async i=>{try{if(!IMG[i]||IMG[i]===RAW[i])await blob_(i);let b=null;if(BLB[i]&&window.createImageBitmap)try{b=await createImageBitmap(BLB[i],{resizeWidth:480,resizeQuality:"medium"})}catch(_){}
+    const m=b||await imgOf(IMG[i]);if(!FEEL[i]||EV[i]==null||PVX[i]==null){const q=meas(i,m);if(!FEEL[i])setM(i,q)}QP[i]=pq_(m,EV[i],PVN.indexOf(PVX[i]));if(b&&b.close)b.close();if(k%8===7)await new Promise(r=>setTimeout(r))}catch(_){CLEAN=0}delete BLB[i];say(++k,W.length,1)});return W.length};
+
 
 /* 때마다 다른 문구. 찍은 때만 알아도 거짓이 되지 않는 말만 쓴다 */
 const TML={아침:["하루가 먼저\n손 내민 아침","서두르지 않아서\n더 좋았던 아침","아직 조용한 길을\n먼저 걸은 시간","오늘은 어쩐지\n다 좋을 것 같던 아침"],정오:["계획에 없어서\n더 반가웠던 곳","천천히 걸을수록\n많이 보이던 길","가던 길을 멈추고\n한참 머문 자리","조금 느려도\n괜찮았던 시간"],오후:["느긋하게 흘러간\n어느 오후","오후가 이대로\n멈췄으면 했다","돌아보니 여기가\n제일 좋았다","발길 가는 대로\n걸어 본 오후"],저녁:["하루의 끝이\n가장 고왔던 시간","돌아가기 아쉬워\n조금 더 걸은 저녁","저녁이 되어서야\n알게 된 마음","오늘을 가만히\n접어 두는 저녁"],밤:["불이 켜지면\n생각날 밤","아쉬운 마음에\n한 바퀴 더 돈 밤","밤이 깊을수록\n환해지던 자리","잠들기 아까워\n오래 걸은 밤"],"":["사진첩에서\n다시 만난 순간","언제 꺼내 봐도\n좋은 장면","오래 간직하고\n싶던 순간"]},
@@ -1186,14 +1221,29 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
   /* 장소 종류에 맞는 문구(12-30)도 새로 만드는 앨범부터 */N3_=!SAVED||!SAVED.k||SAVED.w>2,
   /* 유명한 장소와 도시의 문구(12-30 밤)도 새로 만드는 앨범부터 */N4_=!SAVED||!SAVED.k||SAVED.w>3,
   /* 네 칸(장소, 감정, 사진, 동행)을 고르게 섞는 초안(12-30 23시)도 새로 만드는 앨범부터 */N5_=!SAVED||!SAVED.k||SAVED.w>4,
-  /* 사진이 없는 여행, 먹고 쉬는 곳의 문구(01-01)도 새로 만드는 앨범부터 */N6_=live&&(!SAVED||!SAVED.k||SAVED.w>5),GEN_=/^(아침|점심|저녁|야식|브런치|간식|카페|식사|자유 일정)( 식사)?$/;
+  /* 사진이 없는 여행, 먹고 쉬는 곳의 문구(01-01)도 새로 만드는 앨범부터 */N6_=live&&(!SAVED||!SAVED.k||SAVED.w>5),
+  /* 잘 나온 사진부터(01-02)도 새로 만드는 앨범부터. 고쳐서 저장한 앨범은 그때 고른 사진 그대로 */N7_=live&&(!SAVED||!SAVED.k||SAVED.w>6),GEN_=/^(아침|점심|저녁|야식|브런치|간식|카페|식사|자유 일정)( 식사)?$/;
  /* 하루에 넣을 장의 수. 짧은 여행일수록 하루를 자세히 */
  const days=D.days.filter(d=>V.some(s=>s.D===d)),gd=[...new Set(days.map(d=>d.n))],mx=live?gd.length<2?7:gd.length<5?4:gd.length<9?3:2:gd.length<4?3:gd.length<7?2:1;
+ let CV7="",EN7="",EX7=false,NQ=0;const mine=V.filter(s=>s.ph.length),FD7=s=>/^(meal|cafe)$/.test(s.kind||"")||(s.tags||[]).some(x=>/맛집|카페/.test(x));
+ if(N7_&&mine.length){const q0=SAVED&&SAVED.q||{};for(const i in q0)if(RAW[i])QP[i]=q0[i];NQ=await qm_(mine,say);const kept=SAVED&&SAVED.k&&SAVED.o||{},was=i=>!!m0[i],fine=new Set,ok_=i=>QP[i]&&QP[i][1]>=85&&QP[i][0]>=14,on=[];
+  /* 여행 중에 직접 넣은 사진(dr)과 여행 뒤 한꺼번에 넣은 사진(bk). 앱이 알려 주지 않은 예전 사진은 직접 넣은 것으로 본다 */
+  mine.forEach(s=>{const b=new Set((s.bulk||[]).map(k=>(s.photos||[])[k]).filter(Boolean).map(u=>idOf(u)));s.bk=s.ph.filter(i=>b.has(i));s.dr=s.ph.filter(i=>!b.has(i))});
+  const any=mine.some(s=>s.bk.length&&s.dr.length),f7=(i,s)=>val_(i)+(s.rating||0)*2+(QP[i]?QP[i][4]:0)+(any&&s.dr.includes(i)?6:0)-(FD7(s)?16:0)-(s.px?20:0)-(ok_(i)?0:40),all=L=>L.flatMap(s=>s.ph.map(i=>[i,s])),top=(L,f)=>L.map(x=>[x[0],f(...x)]).sort((a,b)=>b[1]-a[1]);
+  const pc=SAVED&&SAVED[("c")],pe=SAVED&&SAVED.e;CV7=pc&&RAW[pc]?pc:(top(all(mine),(i,s)=>f7(i,s)+(AR[i]<.9?16:AR[i]<1.2?3:0))[0]||[])[0]||"";
+  /* 마지막 장: 여행 끝쪽의 사진. 노을이 있으면 먼저, 표지와 닮지 않게 */
+  EN7=pe&&RAW[pe]?pe:(top(all(mine.slice(-Math.max(2,Math.ceil(mine.length/3)))).filter(x=>x[0]!==CV7),(i,s)=>f7(i,s)+(AR[i]>=.9?16:0)+(PVX[i]==="노을"?10:0)-sim_(i,CV7)*26)[0]||[])[0]||"";
+  if(CV7)on.push(CV7);if(EN7)on.push(EN7);/* 사진이 넉넉하면 표지와 마지막 장의 사진은 다른 장에 되풀이하지 않는다 */EX7=mine.reduce((a,s)=>a+s.ph.length,0)>11;const ce=i=>EX7&&(i===CV7||i===EN7);
+  mine.forEach(s=>{const k=(kept[s.uid]||[]).filter(i=>s.ph.includes(i)),pick_=L=>{const G=pik_(L.filter(i=>!ce(i)),on),g=G.filter(x=>x[1]>=6&&ok_(x[0])).map(x=>x[0]);G.forEach(x=>{if(x[1]>=10&&val_(x[0])>=24)fine.add(x[0])});return[g,G.map(x=>x[0]).filter(i=>!g.includes(i)),L.filter(ce)]};
+   if(k.length){const n=k.length>2?[]:s.ph.filter(i=>!was(i)&&!k.includes(i));s.pk=[...k,...pik_(n,on).map(x=>x[0])]}
+   else{/* 직접 넣은 사진은 세 장까지는 모두 그대로, 더 많으면 잘 나온 것부터. 남는 자리에만 한꺼번에 넣은 사진 */
+    const[dg,dr,dc]=pick_(s.dr),few_=s.dr.length<4;const d3=[...dg,...dr.slice(0,few_?9:Math.max(0,3-dg.length))];on.push(...d3.slice(0,3));const[bg,br,bc]=pick_(s.bk);/* 첫 장에는 직접 넣은 사진이 모두 나오되, 안내판이나 흔들린 사진은 작은 자리에 */const nb=Math.max(0,3-d3.length);s.pk=[...dg,...bg.slice(0,nb),...d3.slice(dg.length),...bg.slice(nb)];if(!s.pk.length)s.pk=[...dr,...br,...dc,...bc].slice(0,1);/* 한 장소에 장을 더 늘리는 것은 잘 나온 사진이 남았을 때만 */s.pk=s.pk.filter((i,k)=>k<3||fine.has(i))}
+   on.push(...s.pk.slice(0,3).filter(i=>!on.includes(i)));s.qb=Math.max(0,...s.pk.slice(0,3).map(val_))})}
  const P=[];let notes=0;
  gd.forEach(n=>{const L=V.filter(s=>s.D.n===n);if(!live){L.sort((a,b)=>(b.top||0)-(a.top||0)).slice(0,mx).sort((a,b)=>S.indexOf(a)-S.indexOf(b)).forEach(s=>P.push({s,ph:[s.lb],rd:1}));return}
-  const own=L.filter(s=>s.ph.length),kp=own.filter(s=>KP.has(s.uid)).length,pick=own.slice().sort((a,b)=>KP.has(b.uid)-KP.has(a.uid)||sc(b)-sc(a)).slice(0,Math.max(mx,kp)),out=pick.map(s=>({s,ph:s.ph.slice(0,3)}));
+  const own=L.filter(s=>s.ph.length),kp=own.filter(s=>KP.has(s.uid)).length,pick=own.slice().sort((a,b)=>KP.has(b.uid)-KP.has(a.uid)||sc(b)-sc(a)).slice(0,Math.max(mx,kp)),out=pick.map(s=>({s,ph:(s.pk||s.ph).slice(0,3)}));
   /* 다닌 곳이 적고 사진이 많은 날은 같은 곳의 사진을 한 장 더 */
-  for(let g=1;out.length<mx&&g<4;g++)for(const s of pick){const r=s.ph.slice(g*3,g*3+3);if(out.length<mx&&r.length>1)out.push({s,ph:r,g})}
+  for(let g=1;out.length<mx&&g<4;g++)for(const s of pick){const r=(s.pk||s.ph).slice(g*3,g*3+3);if(out.length<mx&&r.length>1)out.push({s,ph:r,g})}
   if(!own.length){const c=L.filter(s=>s.visited&&s.lb).sort((a,b)=>sc(b)-sc(a))[0];if(c)out.push({s:c,ph:[c.lb],rd:1})}
   if(N6_&&!S.some(s=>s.ph.length))notes=Math.min(notes,0);L.forEach(s=>{if((notes<2||KP.has("n:"+s.uid))&&!s.ph.length&&!out.some(o=>o.s===s)&&(s.review||"").trim().length>(N6_&&!S.some(x=>x.ph.length)?1:7)){if(NEW_&&s.visited&&s.lb&&![...P,...out].some(o=>(o.ph||[]).includes(s.lb))){out.push({s,ph:[s.lb],rd:1});return}notes++;out.push({s,note:1})}});
   out.sort((a,b)=>S.indexOf(a.s)-S.indexOf(b.s)||(a.g||0)-(b.g||0)).forEach(o=>P.push(o))});
@@ -1204,11 +1254,11 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
  while(!live&&P.length>9)P.splice(Math.round(P.length/2),1);
  const NP0=N6_&&!fot().size&&!V.some(s=>s.lb),GP0=NP0?["c","e"].map((k,i)=>{const g="g_"+h36(String(D.id||"trip")+k);RAW[g]=draw0(g,i);return g}):[];
  if((N6_?!fot().size:!P.length)&&!NP0){const s=V.find(s=>s.lb);if(!s)return null;P.push({s,ph:[s.lb],rd:1})}
- function sc(s){return(s.rating||0)*1.2+Math.min(3,s.ph.length)+((s.review||"").trim()?1.5:0)+((s.mood||[]).length?.6:0)+(s.top||0)*.4}
+ function sc(s){return(s.rating||0)*1.2+Math.min(3,s.ph.length)+((s.review||"").trim()?1.5:0)+((s.mood||[]).length?.6:0)+(s.top||0)*.4+(s.pk?s.qb/22:0)}
  /* 저장해 둔 앨범에서 고른 샘플 사진도 함께 읽는다 */
  if(SAVED)await Promise.all([...new Set([...JSON.stringify(SAVED).matchAll(/"(r_\w+)"/g)].map(m=>(RDX.find(r=>"r_"+r[0]===m[1])||[])[1]).filter(Boolean))].map(need));
  /* 앨범에 쓰는 사진부터 읽는다 */
- const PC=i=>SAVED&&SAVED[i]&&RAW[SAVED[i]]?SAVED[i]:null,use=[...new Set([...P.flatMap(o=>o.ph||[]),PC("c"),PC("e"),endS,...GP0].filter(Boolean))];let k=0;if(use.some(i=>!FEEL[i]))say(0,use.length);await each(use,4,async i=>{await load(i,FEEL[i]&&EV[i]!=null&&PVX[i]!=null?0:1);say(++k,use.length)});
+ const PC=i=>SAVED&&SAVED[i]&&RAW[SAVED[i]]?SAVED[i]:null,use=[...new Set([...P.flatMap(o=>o.ph||[]),PC("c"),PC("e"),CV7,EN7,endS,...GP0].filter(Boolean))];let k=0;if(use.some(i=>!FEEL[i]))say(0,use.length);await each(use,4,async i=>{await load(i,FEEL[i]&&EV[i]!=null&&PVX[i]!=null?0:1);say(++k,use.length)});
  const cityOf=s=>s.D.city||"",city=[...new Set(V.map(cityOf).filter(Boolean))],ctry=[...new Set(V.map(s=>s.D.country).filter(Boolean))],en=c=>LOCN[c]||(CITYEN[c]||"").split(",")[0].trim();
  D.days.forEach(d=>{if(d.city&&!CITYEN[d.city])CITYEN[d.city]=d.cityEn||""});
  const sht=n=>n.length>12?"":n,used=new Set,D0=dOf((D.days.find(d=>d.date)||{}).date),last=live&&D.today&&D.end&&D.today<D.end?Math.max(...gd):nd,D1=dOf((D.days.filter(d=>d.n<=last&&d.date).pop()||{}).date),one=nd<2;
@@ -1247,19 +1297,21 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
  /* 표지: 별점이 높은 곳의 내 사진. 세로 사진과 색이 살아 있는 사진이 먼저, 음식은 뒤로 */
  const foody=p=>/#?(맛집|카페)/.test(p.rec.join(" "))||/^(meal|cafe)$/.test((S.find(s=>s.uid===p.u)||{}).kind||""),fz=(i,p)=>(p.star||0)*4+(FEEL[i]||[1,50,10])[2]*.6+(AR[i]<.9?14:0)-((LU[i]??50)<22?6:0)-(foody(p)?16:0)-p.ph.indexOf(i)*3;
  phP.forEach(p=>{if(foody(p))p.ph.forEach(i=>FOOD.push(i))});
- const rank_=src_.flatMap(p=>p.ph.map(i=>[fz(i,p),i,p])).sort((a,b)=>b[0]-a[0]),cv=A.cover=PC("c")||(NP0?GP0[0]:rank_[0][1]),
-  endP=PC("e")||(NP0?GP0[1]:FEW?endS:(L=>(L.find(x=>AR[x[1]]>=.9)||L[0]||rank_[0])[1])(src_.slice(-Math.max(2,Math.ceil(src_.length/3))).flatMap(p=>p.ph.map(i=>[fz(i,p),i])).filter(x=>x[1]!==cv).sort((a,b)=>b[0]-a[0])));
+ const rank_=src_.flatMap(p=>p.ph.map(i=>[fz(i,p),i,p])).sort((a,b)=>b[0]-a[0]),cv=A.cover=PC("c")||(NP0?GP0[0]:CV7||rank_[0][1]),
+  endP=PC("e")||(NP0?GP0[1]:FEW?endS||(EX7?EN7:""):EN7||(L=>(L.find(x=>AR[x[1]]>=.9)||L[0]||rank_[0])[1])(src_.slice(-Math.max(2,Math.ceil(src_.length/3))).flatMap(p=>p.ph.map(i=>[fz(i,p),i])).filter(x=>x[1]!==cv).sort((a,b)=>b[0]-a[0])));
  /* 사진만 있는 장. 모든 장에 문구를 달지 않고, 몇 장은 사진으로만 화면을 채운다. 자리는 앨범마다 정해진 씨앗으로 고르지 않게 흩어 둔다.
     사진이 여럿인 장에서는 세로 사진 하나를 떼어 바로 뒤의 장으로 만들고, 한마디가 없는 장은 문구를 뺀다. 고쳐서 저장한 앨범은 그때 나눈 그대로 */
  const own_=p=>p.ph&&!p.rd,only_=["only","only"],apart=(p,i)=>{p.ph=p.ph.filter(x=>x!==i);const n=p.ph.length;p.k=n>1?"day":"one";p.v=n<2?p.v:n>2?"A":/[CD]/.test(p.v)?p.v:"C";if(n<2)p.wide=AR[p.ph[0]]>=1.2?1:0;pg.splice(pg.indexOf(p)+1,0,{...p,k:"one",wide:0,key:p.key+"~f",ph:[i],memo:"",stk:[],gs:0,star:0,t:[...p.t.slice(1),p.t[0]],rec:[],lay:[...only_,1]})};
  if(FEW)pg.forEach(p=>{if(p.k==="one"&&p.ph[0]===cv&&!p.lay)p.lay=["","soft",1]});
  A.fs={};if(SAVED&&SAVED.k)pg.slice().forEach(p=>{const i=(SAVED.f||{})[p.key];if(i&&own_(p)&&p.ph.length>1&&p.ph.includes(i)){apart(p,i);A.fs[p.key]=i}});
- else if(live){const Q=pg.filter(own_),N=Q.length,K=Math.max(1,Math.min(6,Math.round(N/3.5))),okx=i=>i!==cv&&i!==endP&&AR[i]<.9,col=i=>(FEEL[i]||[0,0,20])[2]/100-(LU[i]<20&&!EV[i]?.3:0)+(AR[i]<=.7?.15:0),C=[];
+ else if(live){const Q=pg.filter(own_),N=Q.length,K=Math.max(1,Math.min(6,Math.round(N/3.5))),Z7=N7_?Q.flatMap(p=>p.ph).map(val_).sort((a,b)=>a-b):[],/* 화면을 가득 채우는 사진은 앨범에서 잘 나온 절반 안에서만 */okx=i=>i!==cv&&i!==endP&&AR[i]<.9&&(!N7_||val_(i)>=Z7[Z7.length>>1]),col=i=>(N7_&&QP[i]?val_(i)/70:(FEEL[i]||[0,0,20])[2]/100)-(LU[i]<20&&!EV[i]?.3:0)+(AR[i]<=.7?.15:0),C=[];
   Q.forEach((p,j)=>{const f=foody(p)?.5:0,x=p.ph.length>1&&p.ph.filter(okx).sort((a,b)=>col(b)-col(a))[0];if(x)C.push({p,a:j,s:1+col(x)-f+(p.ph.length>2?.3:0),x});
    else if(N>2&&j&&!p.memo&&(p.ph.length>1?p.ph.length<3||p.ph.filter(i=>AR[i]>=1.2).length>1:okx(p.ph[0])))C.push({p,a:j,s:.6+(p.ph.length>1?.2:col(p.ph[0]))-f-(p.stk.length?.5:0)-(p.star?.3:0)})});
   let sd=[...A.id].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483647,11),best=[],bs=1e9;const R=()=>(sd=sd*16807%2147483647)/2147483647,gap=(a,b)=>b.a-a.a-(b.x?0:1);
   for(let t=0;t<200&&C.length;t++){const L=[];C.map(c=>[R(),c]).sort((a,b)=>a[0]-b[0]).forEach(([,c])=>{if(L.length<K&&L.every(q=>q.a<c.a?gap(q,c)>1:gap(c,q)>1))L.push(c)});L.sort((a,b)=>a.a-b.a);const g=L.slice(1).map((c,i)=>gap(L[i],c)),v=(K-L.length)*2-L.reduce((a,c)=>a+c.s,0)+g.reduce((a,x,i)=>a+(i&&x===g[i-1]?.8:0),0)+Math.max(0,...[...g,L[0].a,N-1-L.at(-1).a].map(x=>x-4))*.35+R()*.3;if(v<bs)bs=v,best=L}
   best.forEach(c=>{if(c.x){apart(c.p,c.x);A.fs[c.p.key]=c.x}else c.p.lay=[...only_,c.p.ph.length]})}
+ /* 가로와 세로가 섞인 두 장은 세로 사진을 크게. 가로 띠 아래에 빈자리가 남지 않게 */
+ if(N7_)pg.forEach(p=>{if(p.ph&&p.ph.length===2&&AR[p.ph[0]]>=1.2&&AR[p.ph[1]]<.9)p.ph=[p.ph[1],p.ph[0]]});
  /* 다녀온 길: 도시가 둘부터 여섯이면 도시마다, 한 도시면 대표 장소 세 곳 */
  const rng=L=>{const a=L[0],b=L[L.length-1],x=mdS(dOf(a.D.date)),y=mdS(dOf(b.D.date));return x?x===y?x:`${x} – ${y}`:a.D.n===b.D.n?`${a.D.n}일째`:`${a.D.n}일째부터 ${b.D.n}일째`};
  let way=[];if(city.length>1){way=city.map(c=>{const L=V.filter(s=>cityOf(s)===c);return{n:c,L,p:pg.filter(p=>p.ct===c),w:new Set(L.map(s=>s.D.n)).size}}).filter(x=>x.p.some(p=>p.ph));if(way.length>6){const keep=new Set(way.slice().sort((a,b)=>b.w-a.w).slice(0,6));way=way.filter(x=>keep.has(x))}}
@@ -1274,6 +1326,10 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
   if(R.length>12){const z=new Set(R.slice().sort((a,b)=>b.L.length-a.L.length).slice(0,12));R=R.filter(r=>z.has(r))}
   if(R.length===1&&city.length<2)R=G.filter((s,i,a)=>a.findIndex(x=>x.name===s.name)===i).slice(0,7).map((s,i)=>({a:String(i+1),b:"",L:nm_([s]),p:pg.filter(p=>p.u===s.uid),dn:2}));
   if(nm_(G).length>2&&R.length){A.tl=R.map(r=>{const k=R.length,m=k>7?0:k>5?18:k>4?26:k>3?(r.dn?22:30):k>2&&r.dn?32:44;let n=0,t="";for(const x of r.L){const z=x.length<13?x.replace(/ /g,"\u00a0"):x,y=t?t+", "+z:z;if(n&&y.length>m)break;t=y;n++}return{a:r.a,b:r.b,t:!m?"":t+(r.L.length>n?` 외 ${r.L.length-n}곳`:""),dn:r.dn}});way=R.map(r=>({n:r.a,L:G.filter(s=>r.L.includes(s.name)||1).slice(0,1),p:r.p,b:r.b}))}else{A.tl=null;way=way.length>1&&!A.rp?way:[]}}
+ /* 지나온 길의 사진은 다른 장에 안 나온 잘 나온 사진부터. 없으면 전처럼 그 장소의 장에서 */
+ if(N7_&&mine.length&&!A.tl&&way.length>1){const on=new Set([cv,endP,...pg.flatMap(p=>p.ph||[])]),R0=SAVED&&SAVED.k&&SAVED.r||{},R7={};way.forEach((w,j)=>{const z=(R0[w.n]||[]).filter(i=>RAW[i]);if(z.length>1){R7[w.n]=z;z.forEach(i=>on.add(i));return}
+   const L=mine.filter(s=>city.length>1?cityOf(s)===w.n&&!FD7(s):w.L.includes(s)),B7=Math.max(0,...w.p.flatMap(p=>p.ph||[]).map(val_)),F=L.flatMap(s=>s.ph).filter(i=>!on.has(i)&&QP[i]&&QP[i][1]>=85&&val_(i)>=Math.max(24,B7*.72)&&![...on].some(j=>sim_(i,j)===1)),b=(f,o)=>(pik_(F.filter(f),o)[0]||[])[0],old=A.rp?A.rp[j]:null,h=b(i=>AR[i]>=1,[cv,endP]),v=b(i=>AR[i]<1,[cv,endP]),pv=f=>w.p.flatMap(p=>p.ph||[]).sort((a,b)=>val_(b)-val_(a)).find(f),H_=h||v||old&&old[0]||pv(i=>AR[i]>=1)||pv(()=>1),V_=v||h||old&&old[1]||pv(i=>AR[i]<1)||pv(()=>1);if(H_&&V_){R7[w.n]=[H_,V_];on.add(H_);on.add(V_)}});
+  if(way.every(w=>R7[w.n])){const L=way.map(w=>R7[w.n]);if(A.rp)A.rp=L;else A.rq=L;A.r7=R7;await each([...new Set(L.flat())].filter(i=>!use.includes(i)),3,i=>load(i,1))}}
  const toc=!!A.tl||way.length>1,H=toc?2:1;A.stops=way.map(w=>[w.n,w.b||rng(w.L),0,w.p]);
  const nPh=S.reduce((a,s)=>a+s.ph.length,0),nPl=new Set((live?V.filter(s=>(s.visited||s.ph.length)&&!s.px):S).map(s=>s.name)).size||V.length,sd=[...new Map(D.days.filter(d=>d.steps>=1000).map(d=>[d.n,d.steps])).values()],avg=sd.length>=Math.max(1,gd.length/2)?Math.round(sd.reduce((a,b)=>a+b,0)/sd.length/10)*10:0,nD=live?last:nd,lc=ctry[ctry.length-1],bye=BYE[lc]||["See you soon","곧 또 만나요"];
  /* 도장: 도시가 여럿이면 도시 이름, 한 도시면 장소 이름을 새긴다. 사진이 적으면 다녀온 곳으로 채우고, 사진이 없는 도장에는 그 도시의 지도나 날짜를 넣는다 */
@@ -1291,7 +1347,7 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
    const out=two_?[mk(used_.slice(0,3),[],0),mk(used_.slice(3),rest,1)]:[mk(used_,rest,0)];let at=-1;pg.forEach((p,k)=>{if(p.u===s.uid)at=k});if(at<0){at=pg.findIndex(p=>S.findIndex(x=>x.uid===p.u)>si);at=at<0?pg.length:at}else at++;pg.splice(at,0,...out)})}
  A.pages=[{k:"cover",key:"c",stk:[],t:[NWHO[1],...FREE.slice(0,3)],rec:[]},...(toc?[{k:"toc",key:"t",stk:[],t:FREE.slice(0,4),rec:[]}]:[]),...pg,...(live&&stamps.length>1?[{k:"stp",key:"s",stk:["반짝"],t:["지나온 자리마다\n꾹 눌러 남긴 마음","걸음이 멈춘 곳에\n남은 잉크 자국"],rec:[]}]:[]),{k:"end",key:"e",ph:endP||undefined,bye:bye[0],byek:bye[1],stk:[],t:[NWHO[2],...FREE.slice(0,3)],rec:[],nums:[...(one?[]:[[String(nD),"일"]]),[String(nPl),live?"다녀온 곳":"들를 곳"],...(avg?[[avg.toLocaleString("en-US"),"하루 평균 걸음"]]:[]),...(nPh?[[String(nPh),"사진"]]:[])]}];
  A.ns_=`${one?"하루":nD+"일"} 동안 ${nPl}곳${avg?`,<br>하루 ${avg.toLocaleString("en-US")}걸음`:""}${nPh?`, 사진 ${nPh}장`:""}`;A.nsr=live?[one?1:nD,nPl,avg,nPh]:0;if(!live)A.ns_=`${one?"하루":nd+"일"} 동안 들를 ${nPl}곳`;
- A.few=+pg.some(p=>p.rd);A.w=NEW_?N2_?N3_?N4_?N5_?N6_?6:5:4:3:2:1:0;A.sb=N4_;A.s5=N5_;A.s6=N6_;A.np0=NP0;A.nf=N6_&&!nPh;A.fw=+FEW;pg.filter(p=>p.k==="note").forEach((p,i)=>p.nl=i%2);A.own=nPh;A.live=live;reidx(A);
+ A.few=+pg.some(p=>p.rd);A.w=NEW_?N2_?N3_?N4_?N5_?N6_?N7_?7:6:5:4:3:2:1:0;A.s7=N7_;A.nq=NQ;A.pk7=Object.fromEntries(mine.filter(s=>s.pk).map(s=>[s.uid,s.pk.slice(0,12)]));A.left=mine.reduce((a,s)=>a+s.ph.length,0)-new Set([cv,endP,...pg.flatMap(p=>p.ph||[])]).size;A.sb=N4_;A.s5=N5_;A.s6=N6_;A.np0=NP0;A.nf=N6_&&!nPh;A.fw=+FEW;pg.filter(p=>p.k==="note").forEach((p,i)=>p.nl=i%2);A.own=nPh;A.live=live;reidx(A);
  /* 색: 표지와 장의 대표 사진에서 서로 다른 색 셋까지 */
  const okh=(i,k)=>OK.lch(hslx((FEEL[i]||[0,0,0,30,200])[k]))[2],Hs=[cv,...phP.map(p=>p.ph[0])].filter((x,i,a)=>a.indexOf(x)===i),pk=[];Hs.forEach(i=>{const h=okh(i,3);if(pk.length<3&&!pk.some(q=>Math.min((h-q[1]+360)%360,(q[1]-h+360)%360)<24))pk.push([i,h])});const nmC={};
  COLORS[id]=pk.map(([i,h],k)=>{const p=phP.find(p=>p.ph.includes(i));let n=k&&p?`${p.city}의 색`:"표지의 색";if(nmC[n])n+=" "+(++nmC[n]);else nmC[n]=1;return{id:id+k,name:n,city:"",ph:i,pos:"50% 50%",col:OK.hex(.44,.075,h),cloth:OK.hex(.53,.07,h)}});
@@ -1311,7 +1367,7 @@ let WASH_=()=>{};
 
 /* 앱에서 온 말 */
 addEventListener("message",async e=>{if(e.source!==parent||!e.data||e.data.tpApp!==1)return;const d=e.data;
- if(d.t==="trip"&&!RUNNING){RUNNING=1;const w=document.getElementById("wait"),b=w.querySelector("b");let A=null;try{const f=need("f-mar"),fp=document.fonts.load('400 100px "Bodoni Moda"').catch(()=>{});A=await MAKE(d.d,(i,n)=>{b.textContent=`${i} / ${n}`});await Promise.race([f,new Promise(r=>setTimeout(r,4000))])}catch(err){post("fail",{m:String(err&&err.stack||err)});return}
+ if(d.t==="trip"&&!RUNNING){RUNNING=1;const w=document.getElementById("wait"),b=w.querySelector("b");let A=null;try{const f=need("f-mar"),fp=document.fonts.load('400 100px "Bodoni Moda"').catch(()=>{});A=await MAKE(d.d,(i,n,q)=>{b.previousSibling.textContent=q?"잘 나온 사진을 고르고 있어요":"앨범을 만들고 있어요";b.textContent=`${i} / ${n}`});await Promise.race([f,new Promise(r=>setTimeout(r,4000))])}catch(err){post("fail",{m:String(err&&err.stack||err)});return}
   if(!A){post("empty");return}try{RUN()}catch(err){post("fail",{m:String(err&&err.stack||err)});return}w.remove();post("shown",{pre:PRE});
   (async()=>{await each(A.rest,2,async i=>{await load(i,2);delete BLB[i];WASH_(i);await new Promise(r=>setTimeout(r,15))});if(HOOK.rest)HOOK.rest()})()}
  else if(d.t==="back"){const did=BACK();post("backed",{did:+!!did})}
@@ -1349,7 +1405,7 @@ const ptns_=(P,G)=>{const n_=P.filter(p=>isPh(p)&&!p.add).length,max=A.d1?0:n_>6
   /* 한국·일본·중국 여행이면 다이어리 한 장에만 그 나라의 속지와 스티커를 쓴다. 덜 잘리는 사진, 별점이 높은 장이 먼저 */
   const nt=g==="dia"&&NATS[natA()];if(nt){const c=Q.map((p,j)=>[j,fix[j]?-9:seen_(g,nt.dl,p.ph[0],Math.min(3,p.ph.length))*2+(p.star===5?.7:0)-(p.ph.length>2?.8:0)-(FC[p.ph[0]]?.6:0)-j*.03]).sort((a,b)=>b[1]-a[1])[0];if(c&&c[1]>0){fix[c[0]]=nt.dl;NAP.set(P,Q[c[0]])}}
   const one=(p,j,N,cnt)=>{const R=base(p),h=p.ph,m=PICK==="a"&&!R.mood.length&&AUTO[h[0]]?[AUTO[h[0]]]:R.mood.length?R.mood:R.tags.map(t=>TAGART[t]).filter(Boolean),n=Math.min(3,h.length),t=h.slice(0,3).some(x=>TALL.has(x)),z=g==="dia"?"dl":"ml",
-    cap=x=>{const l=T.find(q=>q.id===x);return l.cap>=n&&(!l.tall||t)},ok=x=>{const l=T.find(q=>q.id===x);return cap(x)||l.tall&&t&&l.cap===1},
+    cap=x=>{const l=T.find(q=>q.id===x);return l.cap>=n&&(!l.tall||t)},ok=x=>{const l=T.find(q=>q.id===x);return cap(x)||l.tall&&t&&l.cap===1&&(!A.s7||n<2||TALL.has(h[0]))},
     /* 사진 모양에 맞는 차례: 덜 잘리는 배치가 먼저, 많이 쓴 배치는 뒤로 */
     dark=(LU[h[0]]??50)<27,ln=(p.memo||"").length,sc=x=>seen_(g,x,/mast|quo|full/.test(x)?bigT(p,h):h[0],n)*2-(cnt[x]||0)*.5+(cap(x)?0:-.7)+(p.star===5&&/mast|quo|full|wash|pano/.test(x)?.35:0)+(dark&&/quo|full|moon|band/.test(x)?.35:0)+(x==="full"&&bigT(p,h)===A.cover?-.7:0)+(!ln&&/rcpt|card|vell/.test(x)?-.7:0)+(ln>16&&/card|env|post|rcpt/.test(x)?.2:0),
     shape=T.map(x=>x.id).filter(x=>x!=="only"&&ok(x)).map((x,i)=>[sc(x)-i*.01,x]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
@@ -1378,7 +1434,7 @@ const pin=p=>{if(!isPh(p))return;const k=lk(p),m=ADJ.get(p)||{};if(m.ph_||Object
 const narrow=(p,w,M,H,k=.68)=>{const n=Math.max(...T(p).split("\n").map(l=>[...l].reduce((a,c)=>a+(c===" "?.34:c===","?.4:k),0))),z=Math.max(5.6,Math.min(M*.77,w/n));return `min(${z.toFixed(2)}cqw,${(H*.8).toFixed(2)}cqh)`};
 const cells=(t,z)=>{const R=[];(z?t.replace(/\n/g," "):t).split("\n").forEach((l,k)=>{let c=k?"":" ";l.split(" ").forEach((w,j)=>{const n=c+(j?" ":"")+w;if([...n].length>10&&c.trim()){R.push([...c]);c=w}else c=n});c=[...c];do R.push(c.splice(0,10));while(c.length)});if(!z&&R.length>3)return cells(t,1);while(R.length<3)R.push([]);return R.slice(0,5).map(q=>Array.from({length:10},(_,j)=>`<i aria-hidden="true">${E((q[j]||"").trim())}</i>`).join("")).join("")};
 const FOCUS={};
-const src=i=>IMG[i]||RAW[i]||"",FC=FACE,MOV={},at=(i,q)=>FC[i]?` data-f="${i}"`:(q=q||FOCUS[i])?` style="object-position:${q}"`:"",
+const src=i=>IMG[i]||RAW[i]||"",FC=FACE,MOV={},at=(i,q)=>FC[i]?` data-f="${i}"`:(q=q||FOCUS[i]||(A&&A.s7&&(AR[i]||1)<.85?"50% 32%":""))?` style="object-position:${q}"`:"",
  LIVE='<svg class="lv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="9.800" stroke-dasharray=".6 2.480" stroke-linecap="round"/></svg>',
  med=(i,q)=>MOV[i]?`<video src="${MOV[i]}" poster="${src(i)}" muted loop playsinline preload="metadata"${at(i,q)}></video>${LIVE}`:`<img src="${src(i)}" alt=""${at(i,q)}>`,im=(i,st,pos,v)=>`<button class="im${v?" bk":""}" data-p="${i}" style="${st}" aria-label="${MOV[i]?"움직이는 사진":"사진"} 크게 보기">${med(i,pos)}</button>`;
 /* 얼굴이 있는 사진은 얼굴이 자른 칸의 가운데(위에서 42%)에 오게 맞춘다 */
@@ -1425,7 +1481,7 @@ const VH='<span class="vh">그날 남긴 말: </span>',hw=(p,st="",c="")=>`<p cl
 const pc=document.createElement("canvas").getContext("2d"),mast=t=>{pc.font='400 100px "Bodoni Moda",serif';return Math.min(27,62/(pc.measureText(t).width/100-.03*t.length))};
 /* 지나온 길에 쓸 대표 사진: 별점이 높은 장부터, 음식은 뒤로 */
 
-const rep=(j,tall)=>{const t_=(A.rp||[])[j];if(t_)return t_[tall?1:0];const o=x=>(FOOD.includes(x)?4:0)+(TALL.has(x)===tall?0:1);return A.stops[j][3].filter(p=>p.ph&&A.pages.includes(p)).sort((x,y)=>(y.star||0)-(x.star||0)).flatMap((p,k)=>p.ph.map(x=>[k*2+o(x),x])).sort((x,y)=>x[0]-y[0])[0]?.[1]||A.cover};
+const rep=(j,tall)=>{const t_=(A.rp||A.rq||[])[j];if(t_)return t_[tall?1:0];const o=x=>(FOOD.includes(x)?4:0)+(TALL.has(x)===tall?0:1);return A.stops[j][3].filter(p=>p.ph&&A.pages.includes(p)).sort((x,y)=>(y.star||0)-(x.star||0)).flatMap((p,k)=>p.ph.map(x=>[k*2+o(x),x])).sort((x,y)=>x[0]-y[0])[0]?.[1]||A.cover};
 const dd=(p,c="")=>`<p class="d ${c}">${dl(p)}${star(p.star)}</p>`;
 const pn=(a,b,x)=>`<div class="pn" style="top:${a}cqh;bottom:${100-b}cqh">${x}</div>`;
 const mag=(p,i,n,o={})=>{const f=MFONT.find(x=>x.id===o.mf)||fontOf(p);return deco(p,tagh(p,mag_(p,i,n,isPh(p)?o.ml||layOf(p):"")).replace('<div class="pg',p.k==="cover"?'<div class="pg':`<div style="${fv(f,T(p),p)}${hue(p,o.tn)}" class="pg`)).replace(/<\/div>$/,MINI&&MINI<3?"</div>":`<div class="its">${its(p).map((o,i)=>item(p,o,i)).join("")}</div></div>`)};
@@ -1465,7 +1521,7 @@ const mag_=(p,i,n,ly)=>{if(p.k==="art")return `<div class="pg m ar_">${pn(8.5,p.
  if(ly==="band")return `<div class="pg m solid bn_">${pn(9.5,30,h3(p,narrow(p,86,11.4,5.6,.93)))}${m<2?im(h[0],"left:0;top:31cqh;width:100%;height:47cqh"):m<3?im(h[0],"left:0;top:31cqh;width:60cqw;height:47cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:47cqh"):im(h[0],"left:0;top:31cqh;width:60cqw;height:47cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:23.200cqh")+im(h[2],"left:61.2cqw;top:54.800cqh;width:38.8cqw;height:23.200cqh")}${pn(78.5,98,dd(p)+hw(p,"margin-top:.4cqh"))}</div>`;
  /* 큰 글자: 사진 한가운데에 문구만 */
  const trio=(a,b)=>m<2?im(h[0],`left:0;top:${a}cqh;width:100%;height:${b}cqh`):m<3?im(h[0],`left:0;top:${a}cqh;width:63cqw;height:${b}cqh`)+im(h[1],`left:64.2cqw;top:${a}cqh;width:35.8cqw;height:${b}cqh`):im(h[0],`left:0;top:${a}cqh;width:32.500cqw;height:${b}cqh`)+im(h[1],`left:33.700cqw;top:${a}cqh;width:32.500cqw;height:${b}cqh`)+im(h[2],`left:67.400cqw;top:${a}cqh;width:32.600cqw;height:${b}cqh`);
- const strip2=(h,m,p)=>{const a=h.slice(1,3).map(i=>Math.max(.62,Math.min(1.6,AR[i]||1))),w=i=>98.8*a[i]/(a[0]+a[1]);return im(h[0],"left:0;top:33.500cqh;width:100%;height:31cqh")+(m>2?im(h[1],`left:0;top:65.100cqh;width:${w(0).toFixed(1)}cqw;height:18.500cqh`)+im(h[2],`right:0;top:65.100cqh;width:${w(1).toFixed(1)}cqw;height:18.500cqh`)+pn(84,97.500,hw(p,"margin:0;font-size:calc((min(6.8cqw,3.4cqh))*var(--tk,1))")):!mm(p)&&a[0]>=1.2?im(h[1],"left:0;top:65.100cqh;width:100%;height:25cqh"):A.fw&&!mm(p)?im(h[1],"left:38cqw;top:65.100cqh;width:62cqw;height:27cqh"):im(h[1],`left:0;top:65.100cqh;width:min(56cqw,${(a[0]*22).toFixed(1)}cqh);height:22cqh`)+`<div class="pn" style="left:calc(min(56cqw,${(a[0]*22).toFixed(1)}cqh) + 4cqw);right:4cqw;top:66cqh;bottom:13cqh">${hw(p,"font-size:calc((min(6.4cqw,3.2cqh))*var(--tk,1));margin:0")}</div>`)};
+ const strip2=(h,m,p)=>{const a=h.slice(1,3).map(i=>Math.max(.62,Math.min(1.6,AR[i]||1))),w=i=>98.8*a[i]/(a[0]+a[1]);if(A.s7&&!mm(p)&&(m>2||a[0]>=1.2)){const k=m>2?[38.5,72.6,27.4]:[33,67.1,32.9];return im(h[0],`left:0;top:33.500cqh;width:100%;height:${k[0]}cqh`)+(m>2?im(h[1],`left:0;top:${k[1]}cqh;width:${w(0).toFixed(1)}cqw;height:${k[2]}cqh`)+im(h[2],`right:0;top:${k[1]}cqh;width:${w(1).toFixed(1)}cqw;height:${k[2]}cqh`):im(h[1],`left:0;top:${k[1]}cqh;width:100%;height:${k[2]}cqh`))}return im(h[0],"left:0;top:33.500cqh;width:100%;height:31cqh")+(m>2?im(h[1],`left:0;top:65.100cqh;width:${w(0).toFixed(1)}cqw;height:18.500cqh`)+im(h[2],`right:0;top:65.100cqh;width:${w(1).toFixed(1)}cqw;height:18.500cqh`)+pn(84,97.500,hw(p,"margin:0;font-size:calc((min(6.8cqw,3.4cqh))*var(--tk,1))")):!mm(p)&&a[0]>=1.2?im(h[1],"left:0;top:65.100cqh;width:100%;height:25cqh"):A.fw&&!mm(p)?im(h[1],"left:38cqw;top:65.100cqh;width:62cqw;height:27cqh"):im(h[1],`left:0;top:65.100cqh;width:min(56cqw,${(a[0]*22).toFixed(1)}cqh);height:22cqh`)+`<div class="pn" style="left:calc(min(56cqw,${(a[0]*22).toFixed(1)}cqh) + 4cqw);right:4cqw;top:66cqh;bottom:13cqh">${hw(p,"font-size:calc((min(6.4cqw,3.2cqh))*var(--tk,1));margin:0")}</div>`)};
  /* 옅은 바탕: 기분에 맞춘 옅은 색 위에 사진을 오른쪽 끝까지 */
  if(ly==="soft")return `<div class="pg m sf_">${(e=>pn(9,e?30:29,dd(p)+h3(p,e?narrow(p,86,10.6,5,.93):narrow(p,86,11.4,5.6,.93))+e))(en(p))}${im(h[0],`left:14cqw;top:31cqh;width:86cqw;height:${m<2?47.5:41.5}cqh`)}${m>1?im(h[1],`left:0;top:${m>2?62:58}cqh;width:${m>2?41:46}cqw;height:${m>2?20:23}cqh;border:1.6cqw solid var(--sf);border-left:0`,"",1):""}${m>2?im(h[2],"left:42.600cqw;top:73.300cqh;width:43cqw;height:15.500cqh"):""}${m<2?pn(79,98,hw(p)):m<3?`<div class="pn" style="left:52cqw;right:5cqw;top:73.500cqh;bottom:7cqh">${hw(p,"font-size:calc((min(6.200cqw,3.100cqh))*var(--tk,1));margin:0")}</div>`:pn(89.500,98.500,hw(p,"margin:0;font-size:calc((min(6.200cqw,3.100cqh))*var(--tk,1))"))}</div>`;
  /* 큰 숫자: 며칠째인지를 가장 크게 */
@@ -1742,7 +1798,7 @@ const FPAP={...PAPER.find(x=>x.id==="cr"),id:"fp",name:"미색 종이",pp:"#f8f3
    if(b){const W=WIDE(a),[w,H]=fsz(a,86,46,35),w2=WIDE(b)?56:43,h2=WIDE(b)?20.5:27,t2=9.5+H-(W?3:WIDE(b)?6:13);return pg(`${P(a,`${m?"right":"left"}:6cqw;top:9.500cqh;width:${w.toFixed(1)}cqw;height:${H}cqh`,m?1.4:-1.6)}${P(b,`${m?"left":"right"}:5cqw;top:${t2.toFixed(1)}cqh;width:${w2}cqw;height:${h2}cqh`,m?-3:2.6,d+ftape("left:50%;top:-2.700cqw;margin-left:-11cqw;width:22cqw",-2))}${fl_(`${(t2+h2+3).toFixed(1)}cqh`,FT,tt("min(11.600cqw,5.600cqh)")+pl())}${skf(p,m?52.5+w2/2:47.5-w2/2,`${((9.5+H+t2+h2)/2+.8).toFixed(1)}cqh`,24,m?7:-7)}${fo}`)}
    const W=WIDE(a),[w,H]=fsz(a,W?90:92,54,37),t=W?15:9.5;return pg(`${P(a,`left:${((100-w)/2).toFixed(1)}cqw;top:${t}cqh;width:${w.toFixed(1)}cqw;height:${H}cqh`,[1,-1.2,.6][i%3],d)}${fl_(`${t+H+4}cqh`,FT,tt()+pl("max-width:82cqw"))}${s}${fo}`)}
  /* 필름 한 롤(12-31 현민 님이 주신 그림): 검은 종이 위 세로 필름에 세 칸. 도장 모음 장을 대신하고, 사진이 세 장인 날에도 쓴다 */
-  if(p.k==="stp"){const use=use_(),toc=sc_toc();toc.forEach(x=>use.set(x,(use.get(x)||0)+1));const Q=A.pages.filter(x=>isPh(x)&&x.day),c_=x=>use.get(x)||0,U=[...new Set(Q.flatMap(rest_).filter(x=>x!==A.cover&&c_(x)<2))],m=Math.min(...U.map(c_)),L0=U.filter(x=>c_(x)===m),n=Math.min(3,U.length),/* 아직 안 나온 사진부터, 여행 순서대로 고르게 */ev=(L,n)=>L.length>n&&n>1?Array.from({length:n},(_,k)=>L[Math.round(k*(L.length-1)/(n-1))]):L.slice(0,n),G0=ev(L0,n),G=G0.concat(ev(U.filter(x=>!L0.includes(x)),n-G0.length)).sort((a,b)=>U.indexOf(a)-U.indexOf(b));if(n>1)return froll(G,p,root,`<p class="fsn_">${E(pl2_())}에서의 기록</p>`,s,0)}
+  if(p.k==="stp"){const use=use_(),toc=sc_toc();toc.forEach(x=>use.set(x,(use.get(x)||0)+1));const Q=A.pages.filter(x=>isPh(x)&&x.day),c_=x=>use.get(x)||0,U=[...new Set(Q.flatMap(rest_).filter(x=>x!==A.cover&&c_(x)<2))],m=Math.min(...U.map(c_)),L1=U.filter(x=>c_(x)===m),n=Math.min(3,U.length),L0=A.s7&&L1.length>n?(z=>U.filter(x=>z.includes(x)))(/* 한 장소의 사진만 모이지 않게 */(R=>{const o=[],k={};while(o.length<n){R.sort((a,b)=>b[1]-a[1]-14*((k[UOF[b[0]]]||0)-(k[UOF[a[0]]]||0)));const r=R.shift();o.push(r[0]);k[UOF[r[0]]]=(k[UOF[r[0]]]||0)+1}return o})(pik_(L1.sort((a,b)=>val_(b)-val_(a)).slice(0,30),[...use.keys()]))):L1,/* 아직 안 나온 사진부터, 여행 순서대로 고르게 */ev=(L,n)=>L.length>n&&n>1?Array.from({length:n},(_,k)=>L[Math.round(k*(L.length-1)/(n-1))]):L.slice(0,n),G0=ev(L0,n),G=G0.concat(ev(U.filter(x=>!L0.includes(x)),n-G0.length)).sort((a,b)=>U.indexOf(a)-U.indexOf(b));if(n>1)return froll(G,p,root,`<p class="fsn_">${E(pl2_())}에서의 기록</p>`,s,0)}
   /* 같이 걸은 길: 들른 곳의 인화 사진을 겹쳐 놓고 이름을 적는다 */
   if(p.k==="toc"&&!A.tl&&!mpOn(p)){const L=tocL_(),n=L.length,xy=n<3?[[8,25,-2.5],[42,52,2]]:n<4?[[6,24,-3],[47,33,2.4],[14,59,-1.6]]:n<5?[[5,18.500,-2.6],[50.5,23.500,2.2],[7,54,1.6],[51.5,58.500,-1.8]]:[[5,22.5,-2.4],[52,25,2],[7,45.5,1.6],[53,48.5,-1.6],[5,69,-1.4],[52,71.5,1.8]],w=n<3?50:n<4?46:n<5?44.5:42,H=n<3?34:n<4?30:n<5?31:21;return pg(`${tx("top:10cqh")}<div class="rt">${L.map((st,j)=>`<button class="po fp_ fw_" data-go="${st[1]}" style="left:${xy[j][0]}cqw;top:${xy[j][1]}cqh;width:${w}cqw;height:${H}cqh;--r:${xy[j][2]}deg"><span class="ii"><img src="${src(st[2])}" alt=""${at(st[2])}></span><b>${E(st[0])}</b></button>`).join("")}</div>${s}`)}
   /* 남긴 말: 인화 사진의 뒷면에 적은 글 */
@@ -1753,11 +1809,11 @@ const FPAP={...PAPER.find(x=>x.id==="cr"),id:"fp",name:"미색 종이",pp:"#f8f3
  /* 각 장에 실제로 보이는 사진을 센다. 길과 필름에는 다른 장에 안 나온 사진을 먼저 쓴다 */
  use_=()=>{const m=new Map,add=x=>x&&m.set(x,(m.get(x)||0)+1);A.pages.forEach(p=>{if(p.k==="cover")add(A.cover);else if(p.k==="end")add(p.ph);else if(isPh(p))phs(p).slice(0,{f1:1,fr:2,fe:2}[(AU.get(p)||{}).fl]||3).forEach(add)});return m},
  /* 그 장소에 넣은 사진 모두(장에는 세 장까지만 나온다) */
- rest_=p=>[...phs(p),...((STP[p.u]||{}).ph||[]).filter(x=>!p.ph.includes(x)&&!GONE.has(A.id+x))],
+ rest_=p=>{const R=((STP[p.u]||{}).ph||[]).filter(x=>!p.ph.includes(x)&&!GONE.has(A.id+x));return[...phs(p),...(A.s7?R.filter(x=>val_(x)>=20).sort((a,b)=>val_(b)-val_(a)):R)]},
  /* 마지막 장: 숫자를 짧은 글로 */
  kn_=n=>n<1||n>99?String(n):(n===20?"스무":["","열","스물","서른","마흔","쉰","예순","일흔","여든","아흔"][n/10|0]+["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"][n%10]),
  fns_=()=>{const r=A.nsr;if(!r)return `<p class="ns">${A.ns_}</p>`;const [d,pl,st,ph]=r,D=["","하루","이틀","사흘","나흘","닷새","엿새","이레","여드레","아흐레","열흘"][d]||d+"일",c=A.pages[0],m=A.wc===3&&(T(c).match(/엄마|아빠/)||[])[0],w=A.wc==null||A.wc===0?"":A.wc===5?"둘이":m?m+"와":WN7[A.wc];return `<p class="ns fns_">${D} 동안 ${kn_(pl)} 곳을 ${ph?`걷고<br>필름에 ${kn_(ph)} 장을 남겼다`:"걸었다"}${st?`<small>하루 ${st.toLocaleString("en-US")}걸음${w?`, ${w} 나란히`:"씩 걸은 길"}</small>`:""}</p>`},
- tocL_=()=>{const use=use_(),nw=p=>rest_(p).find(x=>!use.has(x)),Q=A.pages.filter(x=>isPh(x)&&x.day&&x.city&&!/~f$/.test(x.key||""));if(A.stops.length>3||Q.length<=A.stops.length)return A.stops.slice(0,6).map((st,j)=>[st[0],st[2],(st[3]||[]).filter(p=>Array.isArray(p.ph)&&A.pages.includes(p)).map(nw).find(Boolean)||rep(j,true)]);const F=Q.filter(nw),R=F.length>3?F:Q,m=Math.min(4,R.length);return Array.from({length:m},(_,k)=>R[Math.round(k*(R.length-1)/(m-1))]).map(x=>[x.city,A.pages.indexOf(x),nw(x)||phs(x)[0]])},
+ tocL_=()=>{const use=use_(),nw=p=>{const L=rest_(p).filter(x=>!use.has(x));/* 다른 장과 같은 장면은 피한다 */return A.s7&&L.length>1?pik_(L.slice(0,14),[...use.keys()])[0][0]:L[0]},nw1=p=>{const x=nw(p);if(x&&A.s7)use.set(x,1);return x},Q=A.pages.filter(x=>isPh(x)&&x.day&&x.city&&!/~f$/.test(x.key||""));if(A.stops.length>3||Q.length<=A.stops.length)return A.stops.slice(0,6).map((st,j)=>[st[0],st[2],(st[3]||[]).filter(p=>Array.isArray(p.ph)&&A.pages.includes(p)).map(p=>A.s7?nw1(p):nw(p)).find(Boolean)||rep(j,true)]);const F=Q.filter(nw),R=F.length>3?F:Q,m=Math.min(4,R.length);return Array.from({length:m},(_,k)=>R[Math.round(k*(R.length-1)/(m-1))]).map(x=>[x.city,A.pages.indexOf(x),nw1(x)||phs(x)[0]])},
  sc_toc=()=>A.tl||!A.pages.some(p=>p.k==="toc")?[]:tocL_().map(x=>x[2]),
  froll=(L,p,root,sub,s,fo)=>{const n=L.length,H=n>2?21:n>1?24:30,g=1.1,T0=8.6,D=n*(H+g)+g;return `<div class="pg d_ dk_ fs_" ${root}><div class="fst_" style="top:${T0}cqh;height:${D}cqh"><i></i><i></i>${["TRIPLANET 400","▷ 24A","TRIPLANET 400"].slice(0,n).map((x,k)=>`<u style="top:${(k*(H+g)+H*.38).toFixed(1)}cqh">0${k+1}</u><u class="r_" style="top:${(k*(H+g)+H*.12).toFixed(1)}cqh">${x}</u>`).join("")}</div>${L.map((x,k)=>prn(x,`left:18.500cqw;top:${(T0+g+k*(H+g)).toFixed(2)}cqh;width:63cqw;height:${H}cqh`,0,""," fr_")).join("")}${fl_(`${(T0+D+1.6).toFixed(1)}cqh`,fo?"calc(2.4cqw + 40px)":"3cqh",`<div class="txb">${h3(p,"min(10.600cqw,5.100cqh)")}</div>`+sub,"c")}${s}${fo||""}</div>`},
  fl_=(a,b,x,c="")=>`<div class="fl ${c}" style="top:${a};bottom:${b}">${x}</div>`,
@@ -2078,7 +2134,7 @@ const DSGN=STY,DSG_=()=>DSGN.map(x=>`<button data-s="${x[0]}" aria-pressed="${x[
  look=p=>isPh(p)?layOf(p):S==="dia"?cur?(PG.get(p)||{}).pp||Pp||"auto":Cv:(cur?(PG.get(p)||{}).cl:0)||Cl||"auto",
  /* 다른 사진: 그날 찍은 사진 가운데 앨범에 아직 안 나온 것만. 장소마다 한 장씩 번갈아 나온다. 세로로 큰 자리에는 세로 사진만 */
  turns=x=>{const o=[],m=Math.max(...x.pl.map(y=>y[1].length));for(let k=0;k<m;k++)for(const y of x.pl)if(y[1][k])o.push(y[1][k]);return o},
- shots=p=>{const e=bigp();if(!e)return[];const q=pof(e),now=q.p,first=isPh(p)?p.ph[+q.h||0]:p.k==="cover"?A.cover:p.ph,D=boxd(),day=isPh(p)?D.filter(x=>x.d===p.day).map(turns):(p.k==="end"?[...D].reverse():D).map(turns),L=[];for(let k=0;k<Math.max(0,...day.map(x=>x.length));k++)for(const d of day)if(d[k])L.push(d[k]);
+ shots=p=>{const e=bigp();if(!e)return[];const q=pof(e),now=q.p,first=isPh(p)?p.ph[+q.h||0]:p.k==="cover"?A.cover:p.ph,D=boxd(),day=isPh(p)?D.filter(x=>x.d===p.day).map(turns):(p.k==="end"?[...D].reverse():D).map(turns),L=[];for(let k=0;k<Math.max(0,...day.map(x=>x.length));k++)for(const d of day)if(d[k])L.push(d[k]);if(A.s7)L.sort((a,b)=>val_(b)-val_(a));
   if(A.nw&&!isPh(p))return[...new Set([first,...L])].slice(0,20);const on=new Set([...inAlb(),...A.stops.map((_,j)=>rep(j,true))]);on.delete(now);if(A.nw)phs(p).forEach(i=>on.delete(i));const R=L.filter(i=>i!==first&&(i===now||!on.has(i))),ly=isPh(p)&&(LYS()).find(x=>x.id===layOf(p)),V=ly&&ly.tall?R.filter(i=>TALL.has(i)||i===now):R;return[first,...(V.length>3?V:R)].filter((i,k,a)=>i===now||!k&&(A.nw||!on.has(i))||k&&a.indexOf(i)===k).slice(0,isPh(p)?99:12)},
  ezn=k=>{const p=page();if(k==="pl"&&p.k==="toc")return pinL().length>0;return k==="tx"?words(p).length>1:k==="la"?looks(p).length>1:k==="ph"?shots(p).length>1:!!bigp()},
  /* 단추를 누르면 후보가 그 단추 위로 펼쳐진다. 다시 누르거나 장을 누르면 접힌다. 장소는 아직 없으면 바로 하나 붙이고 펼친다 */
@@ -2359,9 +2415,9 @@ const HI_=p=>p.u&&!p.add&&!/~/.test(p.key),PK_=o=>JSON.parse(JSON.stringify(o)),
  STATE=()=>{const q={v:1,S:SK(),co:Co.id,cl:Cl,pp:Pp,ft:Ft,mt:Mt,hw:Hw,cv:Cv,Sm,off:+OFF.has(A),n:tagn,love:[...LOVE],gone:[...GONE].map(x=>x.slice(A.id.length)),p:{},add:[],m:{}},L=allP();
   L.forEach((p,i)=>{const e={},k=pick.get(p);if(DEC.has(p)&&DEFS.get(p)!==SIG_(DEC.get(p)))e.d=DEC.get(p);if((DEM.get(p)||[]).length)e.m=DEM.get(p);if(DEX.has(p)&&(DFX.has(p)?DFX.get(p)!==SIG_(DEX.get(p)):DEX.get(p).length))e.x=DEX.get(p);if(pick.has(p))e.t=typeof k==="string"?k:p.t[k];if(Object.keys(ADJ.get(p)||{}).length)e.adj=ADJ.get(p);if(NOTE.has(p))e.note=NOTE.get(p);if(PG.has(p))e.pg=PG.get(p);if(!HI_(p)&&RC.has(p))e.rc=RC.get(p);
    if((e.d||e.m||e.x||e.adj)&&isPh(p))e.ph=p.ph;if(p.add)q.add.push({i:p.ph[0],a:i?keyOf(L[i-1]):""});if(Object.keys(e).length)q.p[keyOf(p)]=e});
-  for(const i in FEEL)if(RAW[i]){const s=STP[UOF[i]];q.m[i]=[...FEEL[i].slice(0,5),UOF[i],s?s.ph.indexOf(i):-1,EV[i],...(PVX[i]==null?[]:[Math.max(0,PVN.indexOf(PVX[i]))])]}if(A.wu)q.wh=A.wc;
+  for(const i in FEEL)if(RAW[i]){const s=STP[UOF[i]];q.m[i]=[...FEEL[i].slice(0,5),UOF[i],s?s.ph.indexOf(i):-1,EV[i],...(PVX[i]==null?[]:[Math.max(0,PVN.indexOf(PVX[i]))])]}if(A.wu)q.wh=A.wc;if(A.s7){q.q={};for(const i in QP)if(RAW[i])q.q[i]=QP[i]}
   /* 한 번이라도 고친 앨범은 표지와 고른 장을 그대로 둔다. 뺀 장도 적어 둔다 */
-  const now=new Set(L.map(keyOf));q.x=KEYS.filter(k=>!now.has(k));if(Object.keys(q.p).length||q.add.length||q.x.length||q.gone.length||Cl||Pp||Ft||Mt||Hw!=="pen"||Cv!==2||Co.id!==A.id+"0"){q.k=L.map(keyOf);if(A.w)q.w=A.w;q.f=A.fs;/* 고르지 않은 장의 문구도 그때 보인 그대로 다시 나오게 */if(A.s5){q.y={};L.forEach(p=>{const g=sig5(p),t=(p.fx||{})[g];if(t&&!pick.has(p))q.y[keyOf(p)]=[g,t]})}q.en=L.filter(p=>enSet().has(p)).map(keyOf);L.filter(isPh).forEach(p=>{const a=AU.get(p)||{};if(a.dl||a.ml)(q.p[keyOf(p)]=q.p[keyOf(p)]||{}).lay=[a.dl||"",a.ml||"",p.ph.length,a.fl||""]});q.c=A.cover;q.e=[].concat((L.find(p=>p.k==="end")||{}).ph||[])[0]}
+  const now=new Set(L.map(keyOf));q.x=KEYS.filter(k=>!now.has(k));if(Object.keys(q.p).length||q.add.length||q.x.length||q.gone.length||Cl||Pp||Ft||Mt||Hw!=="pen"||Cv!==2||Co.id!==A.id+"0"){q.k=L.map(keyOf);if(A.w)q.w=A.w;if(A.s7){q.o=A.pk7;if(A.r7)q.r=A.r7}q.f=A.fs;/* 고르지 않은 장의 문구도 그때 보인 그대로 다시 나오게 */if(A.s5){q.y={};L.forEach(p=>{const g=sig5(p),t=(p.fx||{})[g];if(t&&!pick.has(p))q.y[keyOf(p)]=[g,t]})}q.en=L.filter(p=>enSet().has(p)).map(keyOf);L.filter(isPh).forEach(p=>{const a=AU.get(p)||{};if(a.dl||a.ml)(q.p[keyOf(p)]=q.p[keyOf(p)]||{}).lay=[a.dl||"",a.ml||"",p.ph.length,a.fl||""]});q.c=A.cover;q.e=[].concat((L.find(p=>p.k==="end")||{}).ph||[])[0]}
   return PK_(q)},
  KEYS=[...new Set([...A.pages.map(p=>p.key),...(SAVED&&SAVED.x||[])])],
  ORIG_=A.pages.slice(),
@@ -2398,7 +2454,7 @@ HOOK.photo=async d=>{const L=d.urls||[],s=STP[d.u],p=HOOK.pg;if(!L.length||!s){s
  if(ed&&page()===p&&tl==="ph")takeP(ids_[0],d.msg);else{say(d.msg||"사진을 넣었어요");tk="";tray()}lab();later_()};
 /* 뒤에서 읽은 사진의 비율에 맞춰 도구 칸만 다시 그린다 */
 if(RO_){$("pp").hidden=true;$("sb").hidden=true}if(PRE)$("pb").hidden=true;
-RU.add(A.id);if(D_.st)setS(D_.st);LOAD();SY[A.id]=SK();draw();idx_();last_=RO_?"":JSON.stringify(STATE());
+RU.add(A.id);if(D_.st)setS(D_.st);LOAD();SY[A.id]=SK();draw();idx_();last_=RO_||A.nq?"":JSON.stringify(STATE());
 document.fonts.load('400 100px "Bodoni Moda"').then(()=>draw(1));
 if(PRE)tip("여행을 다녀오면 내 사진과 기록으로 채워져요");else if(!SAVED&&A.few&&A.own&&!RO_)tip("사진이 모자란 날은 샘플 사진으로 채웠어요",flip,"빼기");
 
