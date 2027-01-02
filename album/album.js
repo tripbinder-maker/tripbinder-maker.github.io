@@ -448,6 +448,14 @@ const RAW={},ELM=new Map,
  each=async(L,n,f)=>{const q=L.slice();await Promise.all(Array.from({length:n},async()=>{while(q.length)await f(q.shift())}))};
 
 
+/* 가로 사진을 세로로 긴 칸에 넣으면 옆이 잘린다(01-02 여행지 다섯 곳 시험에서 스토르의 노인 바위가 화면 밖으로 나갔다).
+   주인공이 가운데에서 조금 비켜 있으면 그 가로 자리를 돌려준다. 하늘·물·들판처럼 옆으로 고른 줄은 지우고 그 줄에서 튀는 것만 센다.
+   확실할 때만 쓰고(가운데보다 15% 넘게 더 담기고 8~20% 비켜 있을 때), 아니면 0이라 지금처럼 가운데를 보인다 */
+const foc_=(d,W,H)=>{if(W/H<1.2)return 0;const N=96,M=Math.max(24,Math.round(N*H/W)),g=new Float32Array(N*M*3),col=new Float32Array(N),L=[...Array(N).keys()];
+  for(let y=0;y<M;y++)for(let x=0;x<N;x++){const x0=Math.floor(x*W/N),x1=Math.max(x0+1,Math.floor((x+1)*W/N)),y0=Math.floor(y*H/M),y1=Math.max(y0+1,Math.floor((y+1)*H/M));let r=0,e=0,b=0,n=0;for(let Y=y0;Y<y1;Y++)for(let X=x0;X<x1;X++){const j=(Y*W+X)*4;r+=d[j];e+=d[j+1];b+=d[j+2];n++}const k=(y*N+x)*3;r/=n;e/=n;b/=n;g[k]=.3*r+.59*e+.11*b;g[k+1]=r-e;g[k+2]=(r+e)/2-b}
+  for(let y=0;y<M;y++){const m=[0,1,2].map(c=>Float32Array.from(L,x=>g[(y*N+x)*3+c]).sort()[N>>1]),w=.55+.45*Math.sin(Math.PI*(y+.5)/M);for(let x=0;x<N;x++){const k=(y*N+x)*3,v=Math.abs(g[k]-m[0])*.8+Math.abs(g[k+1]-m[1])*1.3+Math.abs(g[k+2]-m[2])*.9,e=x&&x<N-1?Math.abs(g[k+3]-g[k-3]):0;col[x]+=w*(Math.min(v,90)+Math.min(e,70)*.9)}}
+  const ww=Math.max(8,Math.round(N*.46*H/W)),mid=(N-ww)/2,S=[];for(let a=0;a+ww<=N;a++){let s=0;for(let i=0;i<ww;i++)s+=col[a+i]*(1-.9*Math.abs((i+.5)/ww-.5));S.push(s)}
+  let b=0,bv=-1;S.forEach((s,a)=>{const v=s*(1-.18*Math.abs(a-mid)/Math.max(1,mid));if(v>bv){bv=v;b=a}});const q=Math.round((b+ww/2)/N*100),o=Math.abs(q-50);return S[b]>=S[Math.round(mid)]*1.15&&o>=8&&o<=20?q:0};
 const QP={},cl_=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),
  pq_=(m,e,pv)=>{const W0=m.naturalWidth||m.width,H0=m.naturalHeight||m.height,k=480/Math.max(W0,H0),W=Math.max(16,Math.round(W0*k)),H=Math.max(16,Math.round(H0*k)),x=cvs_(W,H).getContext("2d",{willReadFrequently:true});x.imageSmoothingQuality="medium";x.drawImage(m,0,0,W,H);const d=x.getImageData(0,0,W,H).data,N=W*H,g=new Uint8Array(N),BN=W*Math.floor(H*.11),GB=Array(6).fill(0);
   let rs=0,r2=0,ys=0,y2=0,ls=0,l2=0,dk=0,wt=0,sky=0,grn=0,warm=0,viv=0,pst=0;const Q=new Float32Array(512),C=new Float32Array(32);
@@ -465,7 +473,7 @@ const QP={},cl_=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),
   /* 빛깔, 하늘과 초록, 알맞은 밝기. 빛깔이 거의 없는 벽과 돌판은 밝기가 맞아도 높게 보지 않는다. 노을·불빛·스테인드글라스처럼 어두워도 빛깔이 사는 사진은 깎지 않고, 글줄이 많은 안내판과 영수증은 크게 깎는다 */
   const sun=e===1&&pv===8||lm<82&&flat<.5&&Math.max(...GB)*4/BN>.3,u=sun?1:cl_(Math.max(viv,warm*1.3),.07,.17),t=cl_(txt,.06,.25),
    /* 벚꽃이나 분홍 하늘처럼 옅은 빛깔 */k_=cl_(pst/N2,.12,.45),q=30*cl_(cf,10,75)**.8+10*k_+12*cl_(viv,0,.45)+14*cl_(sky,.03,.25)+8*cl_(grn,.05,.4)+(14*(1-Math.abs(lm-122)/122)*(1-u*.5)+12*cl_(sd,25,65))*(.5+.5*Math.max(k_,cl_(cf,11,25)))+7*u-16*cl_(dk,.12,.5)*(1-u*.85)-10*cl_(wt,.06,.3)-18*cl_(flat,.35,.8)*(1-Math.max(u,k_)*.7)*(.5+.5*cl_(txt,.02,.1))-t*(5+40*cl_(flat,.24,.5))+(sun?16:0);
-  return[Math.round(q),Math.round(s*100),h,[...C].map(v=>Math.min(35,Math.round(Math.sqrt(v/N2)*35)).toString(36)).join(""),Math.round(10*cl_(sky,.05,.3)+(sun?6:0))]},
+  return[Math.round(q),Math.round(s*100),h,[...C].map(v=>Math.min(35,Math.round(Math.sqrt(v/N2)*35)).toString(36)).join(""),Math.round(10*cl_(sky,.05,.3)+(sun?6:0)),foc_(d,W,H)]},
  /* 두 사진이 얼마나 닮았는지: 1이면 같은 장면. 차례가 가까운 사진은 조금 더 너그럽게 묶는다 */
  QF={},qf_=i=>QF[i]=QF[i]||[[0,4,8,12].map(k=>parseInt(QP[i][2].substr(k,4),16)),[...QP[i][3]].map(c=>(parseInt(c,36)/35)**2)],
  sim_=(a,b)=>{if(!QP[a]||!QP[b])return 0;const A=qf_(a),B=qf_(b);let h=0,c=0;for(let k=0;k<4;k++)for(let v=A[0][k]^B[0][k];v;v&=v-1)h++;for(let k=0;k<32;k++)c+=Math.min(A[1][k],B[1][k]);
@@ -1439,11 +1447,11 @@ const pin=p=>{if(!isPh(p))return;const k=lk(p),m=ADJ.get(p)||{};if(m.ph_||Object
 const narrow=(p,w,M,H,k=.68)=>{const n=Math.max(...T(p).split("\n").map(l=>[...l].reduce((a,c)=>a+(c===" "?.34:c===","?.4:k),0))),z=Math.max(5.6,Math.min(M*.77,w/n));return `min(${z.toFixed(2)}cqw,${(H*.8).toFixed(2)}cqh)`};
 const cells=(t,z)=>{const R=[];(z?t.replace(/\n/g," "):t).split("\n").forEach((l,k)=>{let c=k?"":" ";l.split(" ").forEach((w,j)=>{const n=c+(j?" ":"")+w;if([...n].length>10&&c.trim()){R.push([...c]);c=w}else c=n});c=[...c];do R.push(c.splice(0,10));while(c.length)});if(!z&&R.length>3)return cells(t,1);while(R.length<3)R.push([]);return R.slice(0,5).map(q=>Array.from({length:10},(_,j)=>`<i aria-hidden="true">${E((q[j]||"").trim())}</i>`).join("")).join("")};
 const FOCUS={};
-const src=i=>IMG[i]||RAW[i]||"",FC=FACE,MOV={},at=(i,q)=>FC[i]?` data-f="${i}"`:(q=q||FOCUS[i]||(A&&A.s7&&(AR[i]||1)<.85?"50% 32%":""))?` style="object-position:${q}"`:"",
+const src=i=>IMG[i]||RAW[i]||"",FC=FACE,MOV={},at=(i,q)=>FC[i]?` data-f="${i}"`:(q=q||FOCUS[i]||(A&&A.s7&&(AR[i]||1)<.85?"50% 32%":""))?` style="object-position:${q}"`:fx9_(i)?` data-f="${i}"`:"",
  LIVE='<svg class="lv" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.4"/><circle cx="12" cy="12" r="9.800" stroke-dasharray=".6 2.480" stroke-linecap="round"/></svg>',
  med=(i,q)=>MOV[i]?`<video src="${MOV[i]}" poster="${src(i)}" muted loop playsinline preload="metadata"${at(i,q)}></video>${LIVE}`:`<img src="${src(i)}" alt=""${at(i,q)}>`,im=(i,st,pos,v)=>`<button class="im${v?" bk":""}" data-p="${i}" style="${st}" aria-label="${MOV[i]?"움직이는 사진":"사진"} 크게 보기">${med(i,pos)}</button>`;
 /* 얼굴이 있는 사진은 얼굴이 자른 칸의 가운데(위에서 42%)에 오게 맞춘다 */
-const aim=m=>{const f=FC[m.dataset.f],w=m.naturalWidth/m.naturalHeight,b=m.clientWidth/m.clientHeight;if(!f||!w||!b)return;const vx=Math.min(1,b/w),vy=Math.min(1,w/b),c=(a,v,k)=>v>.999?50:Math.max(0,Math.min(100,(a/100-k*v)/(1-v)*100));m.style.objectPosition=`${c(f[0],vx,.5)}% ${c(f[1],vy,.42)}%`};
+const fx9_=i=>A&&A.s9&&(QP[i]||[])[5]?[QP[i][5],0,1]:0,aim=m=>{const f=FC[m.dataset.f]||fx9_(m.dataset.f),w=m.naturalWidth/m.naturalHeight,b=m.clientWidth/m.clientHeight;if(!f||!w||!b)return;const vx=Math.min(1,b/w),vy=Math.min(1,w/b),c=(a,v,k)=>v>.999?50:Math.max(0,Math.min(100,(a/100-k*v)/(1-v)*100));m.style.objectPosition=`${c(f[0],vx,.5)}% ${f[2]===1&&!FC[m.dataset.f]?50:c(f[1],vy,.42)}%`};
 const aims=()=>document.querySelectorAll("#sc img[data-f]").forEach(aim);
 /* 얼굴이 아래쪽에 있으면 문구는 위로 올린다 */
 const up=i=>FC[i]&&FC[i][1]>60;
@@ -2115,6 +2123,9 @@ const
    → 네 개가 사진 전체, 피사체, 장소의 이야기, 그곳에 선 기분에서 하나씩 나온다. 장소의 이야기는 다녀온 사람 모두에게 맞는 말이라 지어낸 경험이 되지 않는다 */
 /* 23:12 "~했대, ~했네를 인스타에서 많이 사용할까? 최대한 어미나 어투는 인스타의 말투를 참고해줄래?"
    → 직접 써 주신 문구 24개와 여행 게시 글을 세어 보니 이름으로 끝남 > "~함/~음" > "~다" 순이고 "~대"는 없음. 셋으로만 끝낸다 */
+/* 앞에서 두 번 넘게 나온 끝맺음과 말은 이번에 쉬어 간다(01-02 다섯 여행지 시험: "~싶다"가 30장 중 10번 넘게) */
+const ends9_=u=>{const W=[["싶","~싶다, ~싶음"],["는 중","~는 중"],["기분","기분"],["같다","~같다"],["실물","실물"],["영화","영화"],["엽서","엽서"],["딱 ","딱"],["제대로","제대로"]].filter(w=>(u||[]).filter(x=>x.includes(w[0])).length>1).map(w=>w[1]);return W.length?`\n- 이 앨범에서 벌써 여러 번 나온 말이라 이번에는 쓰지 않습니다: ${W.join(" / ")}`:""};
+/* 장소 이름이 큰 제목으로 바로 위에 있어서(이름만 크게) "코린토스 운하 / 땅을 자로 자른 듯한 코린토스 운하"처럼 겹쳐 보였다 → 하나까지만 */
 const ask9_=o=>{const m=o.n>1;return `여행 앨범의 ${m?`한 장에 함께 실리는 사진 ${o.n}장을 한 그림으로 이어 붙였습니다. 흰 줄이 사진의 경계입니다. 이 사진들 아래에`:"이 사진 아래에"} 작은 손글씨로 들어갈 한마디를 네 개 써 주세요.
 
 사진을 찍은 곳: ${o.place}${o.about?`\n이곳에 대한 설명: ${o.about}`:""}
@@ -2124,17 +2135,19 @@ const ask9_=o=>{const m=o.n>1;return `여행 앨범의 ${m?`한 장에 함께 �
 - 장소: 이곳이 어떤 곳이고 왜 사랑받는지, 어떤 이야기가 있는지.
 
 네 개는 서로 다른 데서 나옵니다. 이 순서로 씁니다.
-1. ${m?"사진들을 함께 보았을 때":"사진 전체를 보았을 때"} 느껴지는 이곳의 모습. 장소 이름이나 보이는 것의 이름으로 끝냅니다.
+1. ${m?"사진들을 함께 보았을 때":"사진 전체를 보았을 때"} 느껴지는 이곳의 모습. 골목, 지붕, 강변, 하루처럼 보이는 것이나 도시의 이름으로 끝냅니다.
 2. 피사체 하나. 그것이 무엇인지 알고 보면 드는 느낌을 씁니다. 이름이 확실하면 이름을 넣습니다.
 3. 장소의 이야기. 이곳이라서 할 수 있는 말을 씁니다. 설명에 적힌 이야기를 먼저 쓰고, 없으면 이곳 하면 누구나 떠올리는 한 가지만 씁니다. 다른 도시 사진에 붙이면 틀린 말이 되어야 합니다. 예: 모네가 매일 보던 그 연못, 지베르니 / 마법 학교로 떠날 것 같은 킹스크로스 / 교과서에서 보던 해바라기를 직접 봄
 4. 이곳에 선 사람의 기분. 사진에 보이는 것 때문에 드는 기분이면 가장 좋습니다. "천천히 걷고 싶다"처럼 어느 사진에나 붙는 말은 피합니다.${m?`\n사진 ${o.n}장을 모두 봅니다. 한 사진의 작은 장식 이야기로 네 개를 채우지 않습니다. "사진 세 장", "첫 번째 사진" 같은 말은 쓰지 않고, 다른 사진에 있는 것들을 한자리에 있는 것처럼 잇지 않습니다.`:""}
 
 꼭 지킬 것
+- 장소 이름은 한마디 바로 위에 큰 제목으로 이미 적혀 있습니다. 그 이름을 또 쓰면 같은 말이 두 번 보이니, 장소 이름을 넣는 것은 네 개 가운데 하나까지만입니다. 도시나 나라 이름은 괜찮습니다.
 - 이 사람이 무슨 일을 겪었는지는 알 수 없습니다. 길을 잃음, 배를 못 탐, 나눈 이야기, 먹은 것, 산 것처럼 한 사람만 겪는 일은 쓰지 않습니다. 이곳에 다녀온 백 명이 자기 앨범에 붙여도 모두 맞는 말이어야 합니다.
 - 재치를 부리다 어색해진 말보다 평범해도 꼭 맞는 말이 낫습니다. 조각, 인형, 그림, 건물이 사람처럼 생각하거나 움직인다고 쓰지 않습니다.
 - 사실은 설명에 적힌 것이나 널리 알려진 확실한 것만 씁니다. 조금이라도 헷갈리면 이름과 이야기를 빼고 보이는 대로 씁니다. 유명한 사람이 좋아했다, 다녀갔다, 말했다 같은 이야기는 설명에 있을 때만 씁니다. 연도, 숫자, 가격, 지금 공사 중인지 같은 것은 쓰지 않습니다.
 - 사진에 없는 건물이나 물건은 말하지 않습니다. 이곳 전체에 대한 이야기는 괜찮습니다.
 - 안내판처럼 설명하지 않습니다. 나쁜 예: 여왕이 사는 궁전. 좋은 예: 여왕님 집 구경하는 중.
+- 여행 안내에 나올 말은 쓰지 않습니다. 문 여는 요일과 시간, 공연과 행사, 옷차림 규칙, 입장 방법, 먹거리 추천이 그렇습니다. 나쁜 예: 금요일엔 밤까지 그림 볼 수 있는 미술관.
 - 전쟁, 죽음, 학살 같은 어두운 일은 꺼내지 않습니다. 이곳 자체가 아픈 일을 기억하는 곳이면 네 개 모두 조용하고 담담하게 씁니다.
 - 사람이 많다, 붐빈다, 줄이 길다 같은 불편은 쓰지 않습니다.
 
@@ -2157,7 +2170,7 @@ const ask9_=o=>{const m=o.n>1;return `여행 앨범의 ${m?`한 장에 함께 �
 - 8~22자, 한 문장. 보이는 것의 이름만 늘어놓으면 실패입니다(예: 강가를 따라 켜진 노란 불빛).
 - 평소에 쓰는 쉬운 말로 씁니다. 아이 말투, 시 같은 말, 어려운 이름이나 전문 용어(목골 가옥, 사암, 양식)는 쓰지 않습니다.
 - "자꾸 보게 됨", "한참 보게 됨", "어디를 봐도" 같은 말은 네 개 가운데 하나에만 씁니다. 예쁘다, 멋지다, "~라니", "~싶다"도 네 개를 통틀어 한 번씩만 씁니다.
-- 쓰지 않는 말: 마음, 순간, 추억, 힐링, 감성, 낭만, 설렘, 인생샷, 선물 같은, 숨 쉬는, 살아 있는 듯, 느낌표, 따옴표, 이모지.${o.used&&o.used.length?`\n- 이 앨범에서 이미 보여 준 한마디입니다. 같은 이야기와 같은 느낌 말은 피합니다. 그러려고 억지스러운 말을 만들지는 않습니다: ${o.used.slice(-12).join(" / ")}`:""}`};
+- 쓰지 않는 말: 마음, 순간, 추억, 힐링, 감성, 낭만, 설렘, 인생샷, 선물 같은, 숨 쉬는, 살아 있는 듯, 느낌표, 따옴표, 이모지.${ends9_(o.used)}${o.used&&o.used.length?`\n- 이 앨범에서 이미 보여 준 한마디입니다. 같은 이야기와 같은 느낌 말은 피합니다. 그러려고 억지스러운 말을 만들지는 않습니다: ${o.used.slice(-12).join(" / ")}`:""}`};
 /* 사진 보고 한마디 추천(소넷). 누를 때만, 여행마다 20번. 겪은 일은 묻지도 짓지도 않는다.
    서버에 보내고 횟수를 세는 일은 앱이 한다(tools/p_albsay.py). 앨범은 사진을 줄여 요청문과 함께 앱에 건넨다 */
 const AK={on:0,st:"in",p:null,L:[],all:[],over:"",left:0,ag:0,q:0,t:0},
