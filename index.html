@@ -28519,6 +28519,47 @@ var host=function(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }cat
 var fr=frHtml; frHtml=function(L,k){ var h=fr.apply(this,arguments)||"", w=(L[k]||{}).ws, d; if(!w||!w.s||!w.s.length) return h; d=String(w.d||"").split("-"); return '<div class="ws967"><p>'+(d[2]?d[1]*1+"월 "+d[2]*1+"일에 ":"")+'인터넷에서 찾은 곳이에요. 가기 전에 한 번 더 확인해 주세요.</p>'+w.s.map(function(x){ var o=host(x.u); return '<a href="'+chEsc(x.u).replace(/"/g,"&quot;")+'" target="_blank" rel="noopener noreferrer"><b>'+chEsc(String(x.t||o).slice(0,70))+'</b><span>'+chEsc(o)+'</span></a>'; }).join("")+'</div>'+h; };
 var st=document.createElement("style"); st.textContent=".ws967{margin:12px 0 2px;padding-top:10px;border-top:1px solid var(--line,#e6e1d8)}.ws967 p{margin:0 0 4px;font-size:calc(12px*var(--fz,1));line-height:1.5;color:var(--sub,#596359)}.ws967 a{display:block;padding:8px 0;min-height:44px;box-sizing:border-box;color:inherit;text-decoration:none}.ws967 b{display:block;font-size:calc(13px*var(--fz,1));line-height:1.4;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ws967 span{display:block;font-size:calc(12px*var(--fz,1));line-height:1.4;color:var(--sub,#596359)}"; document.head.appendChild(st); })();
 /*p_d967:e*/
+/*p_odd:s*/
+/* p_odd 이상하게 적은 질문에도 말이 되는 답 (2027-01-02 18:34 현민 님 "사람들이 질문을 이상하게 할 때 그럴 듯한 답변을 하는지 검토하고 싶어")
+   틀린 전제는 바로잡고, 없는 곳을 있는 것처럼 말하지 않고, 앞뒤가 안 맞으면 묻고, 분명한 것은 "확인하지 못했어요"로 피하지 않음 */
+(function(){ if(typeof NT==="undefined"||typeof AS==="undefined"||!NT.take||!AS.lite||NT.odd9) return; NT.odd9=1;
+var str=function(x){ return String(x==null?"":x); };
+/* 1. 걸어서, 자전거로 가냐는 물음에 기차 답을 그대로 내지 않음 */
+var FOOT=/걸어서|걸어 ?(?:가|갈)|도보로|자전거|헤엄|수영|배낭 ?메고 걷|킥보드|히치/;
+var wq=AS.wayQ; AS.wayQ=function(q){ return FOOT.test(str(q))?null:wq.apply(this,arguments); };
+/* 2. 초성으로 적은 도시 */
+var CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ", CC={}; "파리 로마 런던 바르셀로나 프라하 비엔나 베네치아 피렌체 스위스 이탈리아 스페인 프랑스 부다페스트 암스테르담 리스본 마드리드 인터라켄 세비야 그라나다 잘츠부르크 밀라노 뮌헨 포르투 포르투갈 나폴리 에든버러 독일 영국 체코 오스트리아 크로아티아 그리스 아테네 산토리니 두브로브니크".split(" ").forEach(function(w){ var k=w.split("").map(function(c){ return CHO[Math.floor((c.charCodeAt(0)-44032)/588)]; }).join(""); CC[k]=CC[k]&&CC[k]!==w?"-":w; });
+var cho=function(q){ return str(q).replace(/(^|[\s,])([ㄱ-ㅎ]{2,6})(?=[\s,\d]|$)/g,function(m,a,k){ var w=CC[k]||CC[k.replace(/ㅇ$/,"")]; return w&&w!=="-"?a+w:m; }); };
+var ty=NT.typo; NT.typo=function(q){ return ty.call(this,/[ㄱ-ㅎ]{2}/.test(str(q))&&/\d\s*(?:박|일)/.test(str(q))?cho(q):q); };
+/* 3. "4박인데 파리 3박 로마 3박 런던 3박": 적은 기간과 도시마다 적은 박수의 합이 다르면 물음 */
+var cp=function(x){ return JSON.parse(JSON.stringify(x)); }, HEAD=/^([^\d]{0,14}?)(\d{1,2})\s*박(?:\s*\/?\s*\d{1,2}\s*일)?\s*(?:인데|이고|이야|이에요|예요|밖에\s?(?:안|못)[^\s]*(?:\s[^\s]{0,5}는데)?|동안|짜리(?:인데|로)?|여행인데|일정인데|으로|휴가인데)[\s,.]+(?=\S)/;
+var lt=NT.late; NT.late=function(bx,S,q){ try{ var t=str(q).trim(), f=S&&S.f, m, A, N, x, g, r, T; if(f&&!S.made&&!S.ed&&!CH.busy&&t.length<160&&!(f.co&&f.co.length)&&(m=HEAD.exec(t))&&!NT.places(m[1]).length&&!/빼|줄여|줄이|늘려|늘리|말고|아니면|보다/.test(t)){
+  T=NT.norm(t.slice(m[0].length)); A=NT.pairs(T); N=+m[2]; r=A.reduce(function(a,y){ return a+y[1]; },0);
+  if(A.length>1&&N>1&&r!==N&&(T.match(/\d\s*박/g)||[]).length===A.length&&NT.wide&&!A.some(function(y){ return NT.isR&&NT.isR(y[0]); })){ x=NT.read(t.replace(/\d{1,2}\s*박/g," ")); g=cp(f); delete g.fx; NT.merge(g,Object.assign({},x,{cs:[],pr:[]})); g.n=N; r=NT.wide.over(g,A,N); NT.go(bx,q,function(Z){ Z.f=r.g; delete Z.ios; }); return true; } } }catch(e){ console.warn("p_odd",e); }
+  return lt.apply(this,arguments); };
+/* "5만원으로 3박 4일 되나요"는 일정을 짜 달라는 말이 아니라 물음 */
+var ak=NT.isAsk; if(ak) NT.isAsk=function(q){ return /(?:만|천)\s?원(?:으로|이면|만으로|에|밖에|만)?[^\n]*(?:되나|돼|될까|되려나|되나요|가능|충분|괜찮|갈 수|모자|부족)/.test(str(q))||ak.apply(this,arguments); };
+/* 4. 읽을 수 없는 글, 가리키는 것이 없는 첫 물음: AI를 부르지 않고 되물음 */
+var JUNK=/^[\sㄱ-ㅎㅏ-ㅣ.,!?~^;:@#$%&*()_+=\-\/\\|<>'"`\d]+$/, ONOFF=/^[\sㅇㄴㅋㅎㅠㅜㄱㅅㄳㄷㅊㅂ!~?.]*$/, IT=/^(?:거기|그거|그것|그곳|저기|저거|여기|이거|그건|거긴|그게|그때)(?:은|는|이|가|를|을|도|에|로)?(?:\s?(?:요|좀|진짜|정말|지금|많이))?\s*(?:어때|어떄|얼마|괜찮|좋|뭐|언제|어디|왜|맛있|예뻐|멀|위험|비싸|추워|더워|갈|가)?[가-힣]{0,4}\s*[?？!.~]*$/;
+var back=function(t,L){ var c=t.replace(/\s/g,""), a=(L||[]).some(function(m){ return m.r==="a"&&m.t; }); if(JUNK.test(t)&&!/\d/.test(t)&&cho(t)===t){ if(/^[ㅋㅎ]+[~!.?]*$/.test(c)) return "네, 궁금한 것이 생기면 편하게 적어 주세요."; if(a&&ONOFF.test(c)) return ""; return "무슨 말씀인지 읽지 못했어요."; }
+  if(!a&&c.length<12&&IT.test(t)) return "어느 곳을 말씀하시는지 아직 몰라요. 도시나 장소 이름을 함께 적어 주시면 바로 답해 드릴게요."; return ""; };
+var tk=NT.take; NT.take=function(bx,q){ try{ var t=str(q).trim(), L, S, r; if(t&&t.length<30&&!CH.busy&&!CH.fr){ if(bx.__sh!=null) NT.flush(bx); L=chLoad(); S=NT.st(L); if(!S.made&&!S.f.fx&&!S.ed&&(r=back(t,L))){ NT.go(bx,q,function(){},r); return true; } } }catch(e){ console.warn("p_odd",e); } return tk.apply(this,arguments); };
+/* 첫말이 짧은 물음이어도 긴 요청으로 가지 않게 */
+var fr=AS.isFree; AS.isFree=function(q,L){ if(fr.apply(this,arguments)) return true; q=str(q).trim(); return q.length>1&&q.length<=7&&!/짜|만들|추천|초안|어디|일정|코스|\d/.test(q)&&!NT.places(q).length&&!(L||[]).some(function(m){ return m.dr||m.r==="a"&&m.t; }); };
+/* 5. 요청문: 늘 같은 규칙 한 덩어리 + 물음에 맞을 때만 한 줄 */
+var RULE="- 물음이 이상할 때: 틀린 전제(없는 날짜, 다른 도시나 나라에 있는 것, 그 나라에 없는 것)가 있으면 첫 문장에서 그것부터 바로잡고, 맞는 것으로 답하기. 자료에도 없고 널리 알려지지도 않은 장소나 투어 이름이면 '그 이름은 제가 알지 못하는 곳이에요'라고 말하고, 이름을 다시 봐 달라고 하기. 그런 곳의 예약, 요금, 출발지, 가는 법은 말하지 않고, 이름이 비슷한 다른 곳의 요금을 대신 꺼내지도 않기. 글 안의 말이 서로 어긋나면 어느 쪽인지 한 번 묻고, 두 경우를 섞어 답하지 않기. 법이나 상식, 지리로 분명한 것(훔치거나 망가뜨리는 일, 턱없이 모자란 돈이나 날짜, 바다를 걸어서 건너기)은 '확인하지 못했어요'라고 피하지 말고 안 된다고, 어렵다고 첫 문장에서 분명히 말하기. 여행과 상관없는 물음에는 한두 문장으로만 답하고 항목은 쓰지 않기.\n- '이어서:'에는 여행자가 도우미에게 물을 말만 적기. 도우미가 여행자에게 묻는 말(며칠 머무실지, 언제 떠나는지, 몇 시 도착인지)은 적지 않기.";
+var ANY="\n\n(정한 것이 없는 여행자예요. 되묻기만 하지 말고, 처음 가기 좋은 도시나 두 도시 묶음을 이름으로 두세 가지 내놓고 어떤 사람에게 맞는지 한 문장씩 쓰기. 그중 하나를 먼저 권하고, 마지막에 며칠 가는지 한 번 묻기)";
+var WH=function(p,q){ return /휠체어/.test(q)?p:p.split("\n").map(function(l){ return l.indexOf("휠체어")<0||/^(?:사용자|여행자)/.test(l)?l:l.split(/(?<=[.;])\s+/).map(function(z){ return z.indexOf("휠체어")<0?z:z.split(/,\s*/).filter(function(y){ return y.indexOf("휠체어")<0; }).join(", "); }).filter(Boolean).join(" "); }).join("\n"); };
+var put=function(p,q){ var a, k="[늘 지킬 것]\n", e="\n\n[이 여행자와 물음]\n"; p=str(p); if(p.indexOf("- 물음이 이상할 때:")>=0) return p; if((a=p.indexOf(k))>=0) p=p.slice(0,a+k.length)+RULE+"\n"+p.slice(a+k.length); else if((a=p.indexOf(e))>0&&p.indexOf("당신은 여행 앱")===0) p=p.slice(0,a)+"\n"+RULE+p.slice(a); else return p; return WH(p,str(q)); };
+var li=AS.lite; AS.lite=function(P,q){ var t=li.apply(this,arguments); try{ t=put(t,q); if(/아무\s?(?:거나|데나|곳이나|나라나)|알아서\s?(?:추천|골라|정해)/.test(str(q))&&(q.length<30)) t=t.replace(/\n\n\[쓰는 법/,function(m){ return ANY+m; }); }catch(e){ console.warn("p_odd",e); } return t; };
+var tr=AS.trip63; if(tr){ AS.trip63=async function(P,q){ var r=await tr.apply(this,arguments); try{ return put(r,q); }catch(e){ return r; } }; for(var z in tr) AS.trip63[z]=tr[z]; }
+/* 6. 답 다듬기: 바꾸기가 겹쳐 어색해진 말 */
+var sy=AS.say, K; AS.say=function(t){ return str(sy.apply(this,arguments)).replace(/(['"’”」)])(은|는|이|가)(?:은|는)(?=\s)/g,"$1$2").replace(/비엔나(?:와|랑|하고) 비엔나/g,"빈과 비엔나").replace(/(확인하지 못)해서,? (?:제가 )?(?:아직 )?확인하지 못했/g,"$1했"); }; for(K in sy) AS.say[K]=sy[K];
+/* 7. 이어 묻는 단추에 도우미가 되묻는 말은 넣지 않음 */
+var YOU=/(?:예정|계획|생각)(?:이에요|이세요|이신가요|인가요)\?*$|(?:쯤|기준|며칠)(?:이에요|이세요|인가요)\?*$|(?:출발|도착)(?:은|이|하는 건) (?:몇 시|언제)|(?:머무|떠나|가|묵으|넣으|드시|하|오)실\s?(?:건|거|예정|계획|생각|까|래)|떠나 볼까요|어느 (?:나라|도시)(?:예요|인가요)|중 어디예요|(?:원하|좋아하|생각하)(?:세요|시나요)/;
+NT.you9=YOU; var nx=nx798; nx798=function(){ var o=nx.apply(this,arguments); return Array.isArray(o)?o.filter(function(x){ return !YOU.test(str(x).trim()); }):o; };
+})();
+/*p_odd:e*/
 async function chDoAct(b){ var k=b.dataset.ca;
   if(k==="pass"){ soon("여행 이용권은 곧 열려요"); return; }
   if(k==="mya"){ var tx=chMyAiText(b.dataset.lq||""); var ok=false; try{ await navigator.clipboard.writeText(tx); ok=true; }catch(_){} if(ok){ b.textContent="복사했어요. 쓰시는 AI 앱에 붙여 넣어 물어보세요"; } else { var ta=document.createElement("textarea"); ta.className="p755mya"; ta.value=tx; ta.readOnly=true; b.parentNode.appendChild(ta); ta.focus(); ta.select(); b.textContent="아래 글을 길게 눌러 복사해 주세요"; } b.disabled=true; return; }
