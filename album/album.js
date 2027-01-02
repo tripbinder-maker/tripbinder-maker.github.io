@@ -1222,7 +1222,8 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
   /* 유명한 장소와 도시의 문구(12-30 밤)도 새로 만드는 앨범부터 */N4_=!SAVED||!SAVED.k||SAVED.w>3,
   /* 네 칸(장소, 감정, 사진, 동행)을 고르게 섞는 초안(12-30 23시)도 새로 만드는 앨범부터 */N5_=!SAVED||!SAVED.k||SAVED.w>4,
   /* 사진이 없는 여행, 먹고 쉬는 곳의 문구(01-01)도 새로 만드는 앨범부터 */N6_=live&&(!SAVED||!SAVED.k||SAVED.w>5),
-  /* 잘 나온 사진부터(01-02)도 새로 만드는 앨범부터. 고쳐서 저장한 앨범은 그때 고른 사진 그대로 */N7_=live&&(!SAVED||!SAVED.k||SAVED.w>6),GEN_=/^(아침|점심|저녁|야식|브런치|간식|카페|식사|자유 일정)( 식사)?$/;
+  /* 잘 나온 사진부터(01-02)도 새로 만드는 앨범부터. 고쳐서 저장한 앨범은 그때 고른 사진 그대로 */N7_=live&&(!SAVED||!SAVED.k||SAVED.w>6),
+  /* 이름만 크게(01-02)도 새로 만드는 앨범부터. 고쳐서 저장한 앨범은 그때 문구 그대로 */N8_=!SAVED||!SAVED.k||SAVED.w>7,GEN_=/^(아침|점심|저녁|야식|브런치|간식|카페|식사|자유 일정)( 식사)?$/;
  /* 하루에 넣을 장의 수. 짧은 여행일수록 하루를 자세히 */
  const days=D.days.filter(d=>V.some(s=>s.D===d)),gd=[...new Set(days.map(d=>d.n))],mx=live?gd.length<2?7:gd.length<5?4:gd.length<9?3:2:gd.length<4?3:gd.length<7?2:1;
  let CV7="",EN7="",EX7=false,NQ=0;const mine=V.filter(s=>s.ph.length),FD7=s=>/^(meal|cafe)$/.test(s.kind||"")||(s.tags||[]).some(x=>/맛집|카페/.test(x));
@@ -1230,7 +1231,7 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
   /* 여행 중에 직접 넣은 사진(dr)과 여행 뒤 한꺼번에 넣은 사진(bk). 앱이 알려 주지 않은 예전 사진은 직접 넣은 것으로 본다 */
   mine.forEach(s=>{const b=new Set((s.bulk||[]).map(k=>(s.photos||[])[k]).filter(Boolean).map(u=>idOf(u)));s.bk=s.ph.filter(i=>b.has(i));s.dr=s.ph.filter(i=>!b.has(i))});
   const any=mine.some(s=>s.bk.length&&s.dr.length),f7=(i,s)=>val_(i)+(s.rating||0)*2+(QP[i]?QP[i][4]:0)+(any&&s.dr.includes(i)?6:0)-(FD7(s)?16:0)-(s.px?20:0)-(ok_(i)?0:40),all=L=>L.flatMap(s=>s.ph.map(i=>[i,s])),top=(L,f)=>L.map(x=>[x[0],f(...x)]).sort((a,b)=>b[1]-a[1]);
-  const pc=SAVED&&SAVED[("c")],pe=SAVED&&SAVED.e;CV7=pc&&RAW[pc]?pc:(top(all(mine),(i,s)=>f7(i,s)+(AR[i]<.9?16:AR[i]<1.2?3:0))[0]||[])[0]||"";
+  const pc=SAVED&&SAVED[("c")],pe=SAVED&&SAVED.e;CV7=pc&&RAW[pc]?pc:(top(all(mine),(i,s)=>f7(i,s)+(AR[i]<.9?16:AR[i]<1.2?3:0)-(N8_&&/박물관|미술관|뮤지엄|갤러리/.test(s.name)?14:0))[0]||[])[0]||"";/* 표지는 전시실 안보다 바깥 풍경을 먼저(01-02) */
   /* 마지막 장: 여행 끝쪽의 사진. 노을이 있으면 먼저, 표지와 닮지 않게 */
   EN7=pe&&RAW[pe]?pe:(top(all(mine.slice(-Math.max(2,Math.ceil(mine.length/3)))).filter(x=>x[0]!==CV7),(i,s)=>f7(i,s)+(AR[i]>=.9?16:0)+(PVX[i]==="노을"?10:0)-sim_(i,CV7)*26)[0]||[])[0]||"";
   if(CV7)on.push(CV7);if(EN7)on.push(EN7);/* 사진이 넉넉하면 표지와 마지막 장의 사진은 다른 장에 되풀이하지 않는다 */EX7=mine.reduce((a,s)=>a+s.ph.length,0)>11;const ce=i=>EX7&&(i===CV7||i===EN7);
@@ -1274,7 +1275,7 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
   q=q.replace(/\([^)]*\)/g,"").trim();const E_=[c,...(CITYEN[cityOf(s)]||"").split(","),"France","Italy","Italia","Spain","España","Portugal","Germany","Austria","Switzerland","Czech Republic","Czechia","Hungary","UK","England","Scotland","Greece","Croatia","Netherlands","Belgium","Rome","Venice","Florence","Milan","Naples","Vienna","Prague","Praha","Seville","Lisbon","Munich","Athens","Cologne","Copenhagen","Granada","London","Edinburgh"].map(x=>x.trim()).filter(x=>x.length>1),es=E_.map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|"),
    tail=new RegExp("(?:\\s*,\\s*|\\s+(?:(?:de|di|da|do|of|in|du)\\s+|d['’])?)(?:"+es+")$","i"),GN="Basilique|Basilica|Basílica|Cathédrale|Catedral|Cattedrale|Cathedral|Église|Iglesia|Igreja|Chiesa|Musée|Museo|Museu|Museum|National|Nacional|Nazionale|Place|Piazza|Piazzale|Plaza|Plaça|Praça|Avenue|Boulevard|Rue|Via|Calle|Carrer|Passeig|Palais|Palazzo|Palacio|Palácio|Palau|Château|Castello|Castillo|Castelo|Jardin|Jardins|Jardim|Parc|Parque|Parco|Pont|Ponte|Puente|Abbaye|Monastère|Monasterio|Mosteiro|Mercat|Mercado|Mercato|Marché|Barrio|Quartier|Cours|Colline|Galleria|Mirador|Miradouro|Torre|Fontana|Parrocchia|Archaeological",
    head=new RegExp("^(?:"+GN+")\\s+(?:(?:de la|de las|de los|del|della|delle|dei|degli|de|des|du|di|da|do|dos|das)\\s+|de l['’]|dell['’]|d['’]|dels\\s+)?","i"),end=/\s+(?:Cathedral|Basilica|Museum|Gallery|Galleries|Church|Abbey|Monastery|Palace|Castle|Gardens?|Park|Square|Market|Bridge|Tower|National|Archaeological|Archaeologic|Street|Viewpoint|Station)$/i;
-  for(let i=0;i<3;i++){const r=q.replace(tail,"").replace(/\s*,.*$/,"").trim();if(r.length>2)q=r}
+  for(let i=0;i<3;i++){const r=q.replace(tail,"").replace(/\s*,.*$/,"").trim();if(r.length>2)q=r}s.ln=q;
   for(let i=0;i<3&&q.length>16;i++){const r=q.replace(head,"");if(r!==q&&r.length>2&&/^[A-ZÀ-Ž'’]/.test(r)){q=r;continue}const e=q.replace(end,"");if(e!==q&&e.length>3)q=e}
   if(q.length>22){const r=q.split(/\s+(?:de|del|della|delle|dei|degli|di|da|do|du|des|the|of|in|fuori|van|von|from|a|y|et|e|and|&|sur|zu|am|im|-)\s+/i)[0];q=r.length>4&&r.length<23&&/\s/.test(r)?r:""}
   return q.length>2?q:c}
@@ -1291,7 +1292,7 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
  P.forEach((o,j)=>{const s=o.s,d=dOf(s.D.date),ph=o.ph||[],c=cityOf(s),tm=o.rd&&!live?"":tmO(s,ph),gs=!(s.mood||[]).length&&(s.gm||[]).length&&gmOk(s),g=o.g||0,memo=o.g||o.rd&&!live?"":cut_(s.review,44),key=(o.note?"n:":"")+s.uid+(g?"~"+g:"");
   const T=TML[tm]||TML[""],kk=cntT[tm]=(cntT[tm]??-1)+1,kd=N3_?kindOf(s):null,L=[...(kd?kd[2]:[]),...T.slice(kk%T.length),...T.slice(0,kk%T.length),...FREE,...TMX].filter(t=>!used.has(t)&&!(o.rd&&live&&/사진|한 컷|한 장|장면|카메라/.test(t))),t=(L.length?L:T).slice(0,4);used.add(t[0]);
   const h=duskF(s,tm,ph);if(h.length===2)two.push(j);
-  o.p={k:o.note?"note":h.length>1?"day":"one",...(o.note||h.length>1?{}:{wide:AR[h[0]]>=1.2?1:0}),v:h.length>2?j%2?"B":"A":two.length%2?"C":"D",day:s.D.n,tm,city:s.nm,ct:c,u:s.uid,key,...(kd?{ks:kd[0]}:{}),kp:s.px?-1:KPL.indexOf(placeOf(s.name,[c,s.D.country,CITYEN[c],s.q].join(" "))),date:dtS(d),...(o.note?{}:{ph:h}),memo,stk:g||!live?[]:gs?s.gm.slice(0,2):(s.mood||[]).slice(0,3),gs:gs?1:0,star:g||!live?0:s.rating||0,t,sp:s.D.steps>=1000?s.D.steps.toLocaleString("en-US"):"",rec:[g||!live||!(s.tags||[]).length?"":s.tags.map(x=>x[0]==="#"?x:"#"+x).join(" "),s.D.steps>=15000?`걸음 ${s.D.steps.toLocaleString("en-US")}`:""].filter(Boolean),rd:o.rd?1:0,...(s.px?{px:1}:{}),add_n:0,sn:stn(s)};
+  o.p={k:o.note?"note":h.length>1?"day":"one",...(o.note||h.length>1?{}:{wide:AR[h[0]]>=1.2?1:0}),v:h.length>2?j%2?"B":"A":two.length%2?"C":"D",day:s.D.n,tm,city:s.nm,ct:c,u:s.uid,key,...(kd?{ks:kd[0]}:{}),kp:s.px?-1:KPL.indexOf(placeOf(s.name,[c,s.D.country,CITYEN[c],s.q].join(" "))),date:dtS(d),...(o.note?{}:{ph:h}),memo,stk:g||!live?[]:gs?s.gm.slice(0,2):(s.mood||[]).slice(0,3),gs:gs?1:0,star:g||!live?0:s.rating||0,t,sp:s.D.steps>=1000?s.D.steps.toLocaleString("en-US"):"",rec:[g||!live||!(s.tags||[]).length?"":s.tags.map(x=>x[0]==="#"?x:"#"+x).join(" "),s.D.steps>=15000?`걸음 ${s.D.steps.toLocaleString("en-US")}`:""].filter(Boolean),rd:o.rd?1:0,...(s.px?{px:1}:{}),add_n:0,sn:stn(s),ln:s.px?"":s.ln||"",fn:s.px?"":s.name.replace(/\s*\([^)]*\)/g,"").trim()};
   const R_=()=>({star:s.rating||0,mood:(s.mood||[]).slice(0,3),tags:(s.tags||[]).map(x=>x.replace(/^#/,""))});REC[s.uid]=R_();ORGR[s.uid]=R_()});
  const pg=P.map(o=>o.p),phP=pg.filter(p=>p.ph),myP=phP.filter(p=>!p.rd),src_=myP.length?myP:phP;
  /* 표지: 별점이 높은 곳의 내 사진. 세로 사진과 색이 살아 있는 사진이 먼저, 음식은 뒤로 */
@@ -1343,11 +1344,11 @@ const MAKE=async(D,say)=>{D_=D;RO_=+!!D.ro;SAVED=D.alb&&D.alb.v===1?D.alb:null;T
  /* 관람한 작품: 앱의 오디오 가이드로 들은 그림을 그 장소 장 바로 뒤에. 여섯 점부터는 두 장으로 나누고, 한 장에 그림은 셋까지 */
  if(live){const G_=D.art||{};await each(Object.keys(G_),3,async i=>{try{const t=String(G_[i]),k=t.indexOf(","),u=bu_(b64(t.slice(k+1),t.slice(5,k).split(";")[0]||"image/jpeg")),m=await imgOf(u);ART[i]={u,r:m.naturalWidth/m.naturalHeight||1}}catch(_){}});
   S.forEach((s,si)=>{const L=(s.art||[]).slice().sort((a,b)=>(b.h||0)-(a.h||0)||(a.at||0)-(b.at||0)),Q=L.filter(x=>ART[x.i]),N=L.length;if(!N)return;const two_=N>5&&Q.length>5,used_=Q.slice(0,two_?6:3),rest=L.filter(x=>!used_.includes(x)),tm=tmO(s,[]);
-   const mk=(q,more,j)=>({k:"art",day:s.D.n,tm,city:s.nm,ct:cityOf(s),u:s.uid,key:s.uid+"~art"+(j||""),kp:-1,date:dtS(dOf(s.D.date)),memo:"",stk:[],gs:0,star:0,rd:0,sp:"",sn:stn(s),art:q,more,t:[...new Set([SSAY.작품별[(q[0]||more[0]).i],...SSAY.작품.slice(j),...SSAY.작품맘])].filter(Boolean).slice(0,6),rec:[`관람한 작품 ${N}점`]});
+   const mk=(q,more,j)=>({k:"art",day:s.D.n,tm,city:s.nm,ct:cityOf(s),u:s.uid,key:s.uid+"~art"+(j||""),kp:-1,date:dtS(dOf(s.D.date)),memo:"",stk:[],gs:0,star:0,rd:0,sp:"",sn:stn(s),ln:s.px?"":s.ln||"",fn:s.px?"":s.name.replace(/\s*\([^)]*\)/g,"").trim(),art:q,more,t:[...new Set([SSAY.작품별[(q[0]||more[0]).i],...SSAY.작품.slice(j),...SSAY.작품맘])].filter(Boolean).slice(0,6),rec:[`관람한 작품 ${N}점`]});
    const out=two_?[mk(used_.slice(0,3),[],0),mk(used_.slice(3),rest,1)]:[mk(used_,rest,0)];let at=-1;pg.forEach((p,k)=>{if(p.u===s.uid)at=k});if(at<0){at=pg.findIndex(p=>S.findIndex(x=>x.uid===p.u)>si);at=at<0?pg.length:at}else at++;pg.splice(at,0,...out)})}
  A.pages=[{k:"cover",key:"c",stk:[],t:[NWHO[1],...FREE.slice(0,3)],rec:[]},...(toc?[{k:"toc",key:"t",stk:[],t:FREE.slice(0,4),rec:[]}]:[]),...pg,...(live&&stamps.length>1?[{k:"stp",key:"s",stk:["반짝"],t:["지나온 자리마다\n꾹 눌러 남긴 마음","걸음이 멈춘 곳에\n남은 잉크 자국"],rec:[]}]:[]),{k:"end",key:"e",ph:endP||undefined,bye:bye[0],byek:bye[1],stk:[],t:[NWHO[2],...FREE.slice(0,3)],rec:[],nums:[...(one?[]:[[String(nD),"일"]]),[String(nPl),live?"다녀온 곳":"들를 곳"],...(avg?[[avg.toLocaleString("en-US"),"하루 평균 걸음"]]:[]),...(nPh?[[String(nPh),"사진"]]:[])]}];
  A.ns_=`${one?"하루":nD+"일"} 동안 ${nPl}곳${avg?`,<br>하루 ${avg.toLocaleString("en-US")}걸음`:""}${nPh?`, 사진 ${nPh}장`:""}`;A.nsr=live?[one?1:nD,nPl,avg,nPh]:0;if(!live)A.ns_=`${one?"하루":nd+"일"} 동안 들를 ${nPl}곳`;
- A.few=+pg.some(p=>p.rd);A.w=NEW_?N2_?N3_?N4_?N5_?N6_?N7_?7:6:5:4:3:2:1:0;A.s7=N7_;A.nq=NQ;A.pk7=Object.fromEntries(mine.filter(s=>s.pk).map(s=>[s.uid,s.pk.slice(0,12)]));A.left=mine.reduce((a,s)=>a+s.ph.length,0)-new Set([cv,endP,...pg.flatMap(p=>p.ph||[])]).size;A.sb=N4_;A.s5=N5_;A.s6=N6_;A.np0=NP0;A.nf=N6_&&!nPh;A.fw=+FEW;pg.filter(p=>p.k==="note").forEach((p,i)=>p.nl=i%2);A.own=nPh;A.live=live;reidx(A);
+ A.few=+pg.some(p=>p.rd);A.w=NEW_?N2_?N3_?N4_?N5_?N6_?N7_?N8_?8:7:6:5:4:3:2:1:0;A.s7=N7_;A.s8=N8_;A.cn=[...new Set(V.map(s=>s.D.country).filter(Boolean))];A.nq=NQ;A.pk7=Object.fromEntries(mine.filter(s=>s.pk).map(s=>[s.uid,s.pk.slice(0,12)]));A.left=mine.reduce((a,s)=>a+s.ph.length,0)-new Set([cv,endP,...pg.flatMap(p=>p.ph||[])]).size;A.sb=N4_;A.s5=N5_;A.s6=N6_;A.np0=NP0;A.nf=N6_&&!nPh;A.fw=+FEW;pg.filter(p=>p.k==="note").forEach((p,i)=>p.nl=i%2);A.own=nPh;A.live=live;reidx(A);
  /* 색: 표지와 장의 대표 사진에서 서로 다른 색 셋까지 */
  const okh=(i,k)=>OK.lch(hslx((FEEL[i]||[0,0,0,30,200])[k]))[2],Hs=[cv,...phP.map(p=>p.ph[0])].filter((x,i,a)=>a.indexOf(x)===i),pk=[];Hs.forEach(i=>{const h=okh(i,3);if(pk.length<3&&!pk.some(q=>Math.min((h-q[1]+360)%360,(q[1]-h+360)%360)<24))pk.push([i,h])});const nmC={};
  COLORS[id]=pk.map(([i,h],k)=>{const p=phP.find(p=>p.ph.includes(i));let n=k&&p?`${p.city}의 색`:"표지의 색";if(nmC[n])n+=" "+(++nmC[n]);else nmC[n]=1;return{id:id+k,name:n,city:"",ph:i,pos:"50% 50%",col:OK.hex(.44,.075,h),cloth:OK.hex(.53,.07,h)}});
@@ -1445,15 +1446,15 @@ const up=i=>FC[i]&&FC[i][1]>60;
 let NOM=0;/* 공유 화면에서 메모와 별점을 숨길 때 1 */
 const star=n=>n&&!NOM?`<span class="st" role="img" aria-label="별점 ${n}">${'<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z"/></svg>'.repeat(n)}</span>`:"";
 /* 문구: 장마다 후보가 여럿이고, 표지와 같은 문구는 속 장에서 다음 후보로 넘어간다 */
-const pick=new Map,cv=()=>A.pages[0],T=p=>{const k=pick.get(p)||0;if(FM&&S==="dia"&&p.k==="stp"){const t=typeof k==="string"?k:p.t[k];if(typeof k==="string"&&k)return k;return !t||/도장|꾹|자국|잉크/.test(t)?"필름 한 롤에 담긴\n우리의 여행":t}return typeof k==="string"?k:p!==cv()&&p.t[k]===T(cv())?p.t[(k+1)%p.t.length]:p.t[k]};
+const pick=new Map,cv=()=>A.pages[0],T=p=>{const k=pick.get(p)||0;if(A.s8)return typeof k==="string"&&k?k:nm8(p);if(FM&&S==="dia"&&p.k==="stp"){const t=typeof k==="string"?k:p.t[k];if(typeof k==="string"&&k)return k;return !t||/도장|꾹|자국|잉크/.test(t)?"필름 한 롤에 담긴\n우리의 여행":t}return typeof k==="string"?k:p!==cv()&&p.t[k]===T(cv())?p.t[(k+1)%p.t.length]:p.t[k]};
 const em=s=>{const a=s.split("\n");const z=a.pop();return a.map(x=>E(x)+"\n").join("")+`<em>${E(z)}</em>`};
-const hd=(p,l=layOf(p))=>{const t=T(p),b=(PG.get(p)||{}).tb;return S==="dia"&&l==="wongo"?`<span class="vh">${E(t)}</span>${cells(t)}`:p.k==="cover"?E(t):b==="2"?t.split("\n").map(x=>`<em class="bx_">${E(x)}</em>`).join("\n"):S==="dia"&&!FM||b==="1"?em(t):E(t)},
+const hd=(p,l=layOf(p))=>A.s8?hd_(p,l)+sub8(p):hd_(p,l),hd_=(p,l)=>{const t=T(p),b=(PG.get(p)||{}).tb;return S==="dia"&&l==="wongo"?`<span class="vh">${E(t)}</span>${cells(t)}`:p.k==="cover"?E(t):b==="2"?t.split("\n").map(x=>`<em class="bx_">${E(x)}</em>`).join("\n"):S==="dia"&&!FM||b==="1"?em(t):E(t)},
  /* 사용자가 바꾼 글씨: 크기, 색, 맞춤, 바탕 */
  zo=p=>p?((PG.get(p)||{}).ts||100)/100:1,deco=(p,s)=>{const g=p.k!=="cover"&&PG.get(p)||{},c=(g.ta?" al_"+g.ta:"")+(g.tb?" tb_"+g.tb:"");return c?s.replace(/class="pg/,`class="pg${c}`):s};
-const dl=p=>p.k==="stp"?"":p.k==="art"?(A.d1?"":p.day+"일째, ")+(p.city&&p.city.length<12?E(p.city)+"에서 ":"")+"관람한 작품":[A.d1?"":`${p.day}일째`,p.tm&&p.city&&!NTM_(p.city)?`${p.tm}의 ${E(p.city)}`:p.city&&NTM_(p.city)?E(p.city):p.tm||E(p.city||"")].filter(Boolean).join(", "),dn_=p=>A.d1?(p.date.match(/\.(\d+)/)||[0,1])[1]:p.day;
+const dl=p=>p.k==="stp"?"":A.s8?(p.k==="art"?E(p.city||""):[A.d1?p.tm:p.day?p.day+"일째":"",ko8(p)].filter(Boolean).map(E).join(", ")):p.k==="art"?(A.d1?"":p.day+"일째, ")+(p.city&&p.city.length<12?E(p.city)+"에서 ":"")+"관람한 작품":[A.d1?"":`${p.day}일째`,p.tm&&p.city&&!NTM_(p.city)?`${p.tm}의 ${E(p.city)}`:p.city&&NTM_(p.city)?E(p.city):p.tm||E(p.city||"")].filter(Boolean).join(", "),dn_=p=>A.d1?(p.date.match(/\.(\d+)/)||[0,1])[1]:p.day;
 /* 매거진의 영어 문구. 모든 장에 적지 않고 몇 장에만, 자리는 고르지 않게 흩어 둔다.
    그 장에 보이는 한글 문구와 뜻이 이어지는 짝(ENPR)만 쓰고, 짝이 없으면 비운다. 같은 말은 한 앨범에 한 번만 */
-const ENT=new Map,ENK={},ENS=new WeakMap,ENF=["One good day.","Kept for later.","Collecting quiet moments.","Pause here.","It's the little things."];
+const E08=new Set,ENT=new Map,ENK={},ENS=new WeakMap,ENF=["One good day.","Kept for later.","Collecting quiet moments.","Pause here.","It's the little things."];
 ENPR.split("\n").forEach(r=>{const [e,k,l]=r.split("|");if(l)ENK[e]=k;(l||k).split(";").forEach(t=>ENT.set(t,[...(ENT.get(t)||[]),e]))});
 const enSeed=()=>[...A.id+A.pages.length].reduce((a,c)=>(a*31+c.charCodeAt(0))%2147483647,7),CTN=p=>TOWNS.find(t=>t[0]===(p.ct||A.name)),
  /* 그 장의 한글 문구와 짝이 되는 말 가운데 아직 안 쓴 것. 돌려주는 값은 [영어, 한글 뜻] */
@@ -1461,7 +1462,7 @@ const enSeed=()=>[...A.id+A.pages.length].reduce((a,c)=>(a*31+c.charCodeAt(0))%2
  /* 이 배치에 영어 문구 자리가 있는지 그려서 본다 */
  enFit=p=>{if(p.k==="end")return false;enFit.on=1;try{return /class="en"/.test(mini_(p,A.pages.indexOf(p),{S:"mag"}))}finally{enFit.on=0}},
  /* 넣을 장 고르기: 앨범마다 정해진 씨앗으로 여러 번 뽑아, 간격이 가장 고르지 않으면서 한쪽에 몰리지 않은 것. 표지와 도장 모음은 절반쯤만 */
- enSet=()=>{const o=ENS.get(A),ru=RU.has(A.id);if(o&&o.ru===ru)return o.on;const P=A.pages,n=P.length,C=[],seen=new Set;P.forEach((p,i)=>{const x=enPair(p,seen);if(x&&enFit(p)){seen.add(x[0]);C.push(i)}});
+ enSet=()=>{if(A.s8)return E08;const o=ENS.get(A),ru=RU.has(A.id);if(o&&o.ru===ru)return o.on;const P=A.pages,n=P.length,C=[],seen=new Set;P.forEach((p,i)=>{const x=enPair(p,seen);if(x&&enFit(p)){seen.add(x[0]);C.push(i)}});
   let s=enSeed();const R=()=>(s=s*16807%2147483647)/2147483647,half=k=>{const i=C.findIndex(i=>P[i].k===k);if(R()<.45&&i>=0&&C.length>2)C.splice(i,1)};half("cover");half("stp");const top=Math.min(C.length,Math.max(1,Math.round(n*.3)));let best=[],bs=1e9;
   for(let t=0;t<240&&top;t++){const k=Math.max(1,top-(t%3===2?1:0)),L=C.slice();while(L.length>k)L.splice(Math.floor(R()*L.length),1);const g=L.map((x,i)=>i?x-L[i-1]:x+1),q=g.slice(1);
    const v=(top-k)*1.5+q.filter(x=>x===1).length*2+q.reduce((a,x,i)=>a+(i&&x===q[i-1]?2.5:0)+(i>1&&x===q[i-2]?.6:0),0)+Math.max(0,...[...g,n-L.at(-1)].map(x=>x-Math.max(5,n*.45)))*1.2+(L.some(i=>isPh(P[i]))||!C.some(i=>isPh(P[i]))?0:4)+Math.max(0,L.filter(i=>!isPh(P[i])).length-L.length/2)*1.2+R()*.5;if(v<bs)bs=v,best=L}
@@ -1482,7 +1483,7 @@ const pc=document.createElement("canvas").getContext("2d"),mast=t=>{pc.font='400
 /* 지나온 길에 쓸 대표 사진: 별점이 높은 장부터, 음식은 뒤로 */
 
 const rep=(j,tall)=>{const t_=(A.rp||A.rq||[])[j];if(t_)return t_[tall?1:0];const o=x=>(FOOD.includes(x)?4:0)+(TALL.has(x)===tall?0:1);return A.stops[j][3].filter(p=>p.ph&&A.pages.includes(p)).sort((x,y)=>(y.star||0)-(x.star||0)).flatMap((p,k)=>p.ph.map(x=>[k*2+o(x),x])).sort((x,y)=>x[0]-y[0])[0]?.[1]||A.cover};
-const dd=(p,c="")=>`<p class="d ${c}">${dl(p)}${star(p.star)}</p>`;
+const dd=(p,c="")=>A.s8?L8==="vert"?`<p class="d">${dt8(p)}${star(p.star)}</p>`:"":`<p class="d ${c}">${dl(p)}${star(p.star)}</p>`;
 const pn=(a,b,x)=>`<div class="pn" style="top:${a}cqh;bottom:${100-b}cqh">${x}</div>`;
 const mag=(p,i,n,o={})=>{const f=MFONT.find(x=>x.id===o.mf)||fontOf(p);return deco(p,tagh(p,mag_(p,i,n,isPh(p)?o.ml||layOf(p):"")).replace('<div class="pg',p.k==="cover"?'<div class="pg':`<div style="${fv(f,T(p),p)}${hue(p,o.tn)}" class="pg`)).replace(/<\/div>$/,MINI&&MINI<3?"</div>":`<div class="its">${its(p).map((o,i)=>item(p,o,i)).join("")}</div></div>`)};
 /* 매거진 장의 색: 직접 고른 색이 먼저, 없으면 기분 스티커의 색조 */
@@ -1511,13 +1512,14 @@ const yrA_=o=>{const t=String(o||"").split(", ").pop().trim(),m=t.match(/^hacia 
   const H=n<2?(m?46:50):n<3?(m?31:34):m?(d?(ART[L[0].i].r>.92?22:25):ART[L[0].i].r>.92?24:30):(d?31:ART[L[0].i].r>.92?29:34),h=n<3?(d?17:19):m?(d?12.5:13.5):(d?14:16),w=n<3?52:d?37:41;
   return `<div class="ag_ n${n}${n<2&&ART[L[0].i].r>1.15?" lo_":""}">${aw_(L[0],W,H,"big","--r:-1.4deg")}${n<2?"":n<3?aw_(L[1],w,h,"sec","--r:2deg"):`<div class="ar2_">${aw_(L[1],w,h,"","--r:-2.4deg")}${aw_(L[2],w,h,"","--r:2.2deg")}</div>`}${am_(p)}</div>`};
 
-const mag_=(p,i,n,ly)=>{if(p.k==="art")return `<div class="pg m ar_">${pn(8.5,p.art.length===1&&ART[p.art[0].i].r>1.15?34:26.5,dd(p)+h3(p)+hw(p))}${art_(p)}</div>`;const h=phs(p);if(ly==="only"){const r=AR[h[0]]||1;return fullP(h)?`<div class="pg m mc on_">${onlyL(p)}${onlyT(h)}</div>`:`<div class="pg m sf_ on_">${onlyL(p)}${im(h[0],`left:0;top:calc(49cqh - ${(50/r).toFixed(2)}cqw);width:100%;height:${(100/r).toFixed(2)}cqw`)}</div>`}
+const mag_=(p,i,n,ly)=>{L8=ly||"";if(p.k==="art")return `<div class="pg m ar_">${pn(8.5,p.art.length===1&&ART[p.art[0].i].r>1.15?34:26.5,dd(p)+h3(p)+hw(p))}${art_(p)}</div>`;const h=phs(p);if(ly==="only"){const r=AR[h[0]]||1;return fullP(h)?`<div class="pg m mc on_">${onlyL(p)}${onlyT(h)}</div>`:`<div class="pg m sf_ on_">${onlyL(p)}${im(h[0],`left:0;top:calc(49cqh - ${(50/r).toFixed(2)}cqw);width:100%;height:${(100/r).toFixed(2)}cqw`)}</div>`}
  const txt=dd(p)+h3(p),m=Array.isArray(h)?h.length:0;
  /* 흰 포스터: 흰 여백 안에 사진, 아래에 문구 */
  if(ly==="post")return `<div class="pg m wt_">${m<2?im(h[0],"left:6cqw;top:10.5cqh;width:88cqw;height:57cqh"):im(h[0],"left:6cqw;top:10.5cqh;width:88cqw;height:37cqh")+(m<3?im(h[1],"left:6cqw;top:48.5cqh;width:88cqw;height:19cqh"):im(h[1],"left:6cqw;top:48.5cqh;width:43.2cqw;height:19cqh")+im(h[2],"left:50.8cqw;top:48.5cqh;width:43.2cqw;height:19cqh"))}${pn(68.5,98.5,txt+(mm(p)?"":en(p))+hw(p))}</div>`;
  /* 세로 글: 사진 옆에 문구를 세로로 */
  if(ly==="vert")return `<div class="pg m">${im(h[0],"left:33cqw;top:0;width:67cqw;height:76cqh")}<div class="vt_">${h3(p)}</div>${m>1?im(h[1],"left:33cqw;top:76.6cqh;width:67cqw;height:23.4cqh")+`<div class="pn" style="left:4cqw;right:69cqw;top:77cqh;bottom:2cqh">${dd(p)}${hw(p,"font-size:calc((min(5.2cqw,2.7cqh))*var(--tk,1));margin:0")}</div>`:pn(76.5,98,dd(p)+hw(p,"margin-top:.6cqh"))}</div>`;
  /* 색 면: 사진에서 고른 색 위에 큰 문구와 사진 */
+ if(ly==="band"&&A.s8&&!mm(p))return `<div class="pg m solid bn_">${pn(9.500,30,h3(p,narrow(p,86,11.4,5.6,.93)))}${m<2?im(h[0],"left:0;top:31cqh;width:100%;height:57cqh"):m<3?im(h[0],"left:0;top:31cqh;width:60cqw;height:57cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:57cqh"):im(h[0],"left:0;top:31cqh;width:60cqw;height:57cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:28.200cqh")+im(h[2],"left:61.2cqw;top:59.800cqh;width:38.8cqw;height:28.200cqh")}</div>`;
  if(ly==="band")return `<div class="pg m solid bn_">${pn(9.5,30,h3(p,narrow(p,86,11.4,5.6,.93)))}${m<2?im(h[0],"left:0;top:31cqh;width:100%;height:47cqh"):m<3?im(h[0],"left:0;top:31cqh;width:60cqw;height:47cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:47cqh"):im(h[0],"left:0;top:31cqh;width:60cqw;height:47cqh")+im(h[1],"left:61.2cqw;top:31cqh;width:38.8cqw;height:23.200cqh")+im(h[2],"left:61.2cqw;top:54.800cqh;width:38.8cqw;height:23.200cqh")}${pn(78.5,98,dd(p)+hw(p,"margin-top:.4cqh"))}</div>`;
  /* 큰 글자: 사진 한가운데에 문구만 */
  const trio=(a,b)=>m<2?im(h[0],`left:0;top:${a}cqh;width:100%;height:${b}cqh`):m<3?im(h[0],`left:0;top:${a}cqh;width:63cqw;height:${b}cqh`)+im(h[1],`left:64.2cqw;top:${a}cqh;width:35.8cqw;height:${b}cqh`):im(h[0],`left:0;top:${a}cqh;width:32.500cqw;height:${b}cqh`)+im(h[1],`left:33.700cqw;top:${a}cqh;width:32.500cqw;height:${b}cqh`)+im(h[2],`left:67.400cqw;top:${a}cqh;width:32.600cqw;height:${b}cqh`);
@@ -1525,15 +1527,15 @@ const mag_=(p,i,n,ly)=>{if(p.k==="art")return `<div class="pg m ar_">${pn(8.5,p.
  /* 옅은 바탕: 기분에 맞춘 옅은 색 위에 사진을 오른쪽 끝까지 */
  if(ly==="soft")return `<div class="pg m sf_">${(e=>pn(9,e?30:29,dd(p)+h3(p,e?narrow(p,86,10.6,5,.93):narrow(p,86,11.4,5.6,.93))+e))(en(p))}${im(h[0],`left:14cqw;top:31cqh;width:86cqw;height:${m<2?47.5:41.5}cqh`)}${m>1?im(h[1],`left:0;top:${m>2?62:58}cqh;width:${m>2?41:46}cqw;height:${m>2?20:23}cqh;border:1.6cqw solid var(--sf);border-left:0`,"",1):""}${m>2?im(h[2],"left:42.600cqw;top:73.300cqh;width:43cqw;height:15.500cqh"):""}${m<2?pn(79,98,hw(p)):m<3?`<div class="pn" style="left:52cqw;right:5cqw;top:73.500cqh;bottom:7cqh">${hw(p,"font-size:calc((min(6.200cqw,3.100cqh))*var(--tk,1));margin:0")}</div>`:pn(89.500,98.500,hw(p,"margin:0;font-size:calc((min(6.200cqw,3.100cqh))*var(--tk,1))"))}</div>`;
  /* 큰 숫자: 며칠째인지를 가장 크게 */
- if(ly==="num")return `<div class="pg m nu_">${im(h[0],`left:30cqw;top:11cqh;width:70cqw;height:${m<2?53:44}cqh`)}${m>1?im(h[1],m<3?"left:30cqw;top:55.600cqh;width:70cqw;height:16cqh":"left:30cqw;top:55.600cqh;width:34.400cqw;height:16cqh"):""}${m>2?im(h[2],"left:65.600cqw;top:55.600cqh;width:34.400cqw;height:16cqh"):""}<b class="nb_${dn_(p)>9?" n2_":""}" aria-hidden="true">${dn_(p)}</b><p class="nd_"><span>${E(p.city)}</span><span>${E(p.date.split(" ")[0])}</span></p>${pn(m<2?65:72.500,98.500,h3(p,narrow(p,86,11,5.4,.93))+(mm(p)?"":en(p))+hw(p))}</div>`;
+ if(ly==="num")return `<div class="pg m nu_">${im(h[0],`left:30cqw;top:11cqh;width:70cqw;height:${m<2?53:44}cqh`)}${m>1?im(h[1],m<3?"left:30cqw;top:55.600cqh;width:70cqw;height:16cqh":"left:30cqw;top:55.600cqh;width:34.400cqw;height:16cqh"):""}${m>2?im(h[2],"left:65.600cqw;top:55.600cqh;width:34.400cqw;height:16cqh"):""}<b class="nb_${dn_(p)>9?" n2_":""}" aria-hidden="true">${dn_(p)}</b><p class="nd_"><span>${A.s8?E(p.ct||""):E(p.city)}</span><span>${E(p.date.split(" ")[0])}</span></p>${pn(m<2?65:72.500,98.500,h3(p,narrow(p,86,11,5.4,.93))+(mm(p)?"":en(p))+hw(p))}</div>`;
  /* 가로 띠: 흰 여백 한가운데로 사진이 지나간다 */
- if(ly==="pano"&&A.w>1&&m===1&&!mm(p))return `<div class="pg m pa_">${(e=>pn(12,41,dd(p)+h3(p,e?narrow(p,86,10.8,5.1,.93):narrow(p,86,11.8,5.8,.93))+e))(en(p))}${im(h[0],"left:0;top:43cqh;width:100%;height:39cqh")}</div>`;
+ if(ly==="pano"&&(A.w>1||A.s8)&&m===1&&!mm(p))return `<div class="pg m pa_">${(e=>pn(12,41,dd(p)+h3(p,e?narrow(p,86,10.8,5.1,.93):narrow(p,86,11.8,5.8,.93))+e))(en(p))}${im(h[0],"left:0;top:43cqh;width:100%;height:39cqh")}</div>`;
  if(ly==="pano")return `<div class="pg m pa_">${(e=>pn(9.500,m>1&&WIDE(h[0])?32:32.500,dd(p)+h3(p,e?narrow(p,86,10.8,5.1,.93):narrow(p,86,11.8,5.8,.93))+e))(en(p))}${m>1&&WIDE(h[0])?strip2(h,m,p):trio(34,35)+pn(71,94,hw(p,"font-size:calc((min(7.600cqw,3.800cqh))*var(--tk,1))"))}</div>`;
  /* 잡지 표지: 도시 이름을 크게, 문구는 색 종이 위에 */
  if(ly==="mast"){const N=nm(p).toUpperCase();return `<div class="pg m mc">${im(bigT(p,h),"inset:0;width:100%;height:100%","",1)}<div class="gr up" style="top:0;height:34cqh"></div><div class="mh_"><b style="font-size:calc((${Math.min(22,mast(N)*.95).toFixed(1)}cqw)*var(--tk,1))">${E(N)}</b><p><span>${A.d1?p.tm:p.day+"일째"}</span><span>${E(p.date)}</span></p></div><div class="mb_">${h3(p,narrow(p,74,10.4,5.2,.93))}${hw(p)}</div></div>`}
  if(ly==="quo")return `<div class="pg m mc">${im(bigT(p,h),"inset:0;width:100%;height:100%","",1)}<div class="dkv"></div><div class="qc_">${h3(p,narrow(p,86,13.6,6.9,.93))}${en(p)}${hw(p,"margin-top:2.4cqh")}</div><div class="tx" style="text-align:center">${dd(p)}</div></div>`;
- if(p.k==="cover"&&A.w&&(AR[cvI_()]||1)>=1.2){const f=mast(A.mast),T_=`max(27cqh,9.5cqh + ${(f*.86+3.6).toFixed(1)}cqw)`;return `<div class="pg m mc cv cvw_ solid">${im(A.cover,`left:0;top:${T_};width:100%;height:min(${(122/AR[cvI_()]).toFixed(1)}cqw,66cqh - ${T_})`)}<div class="mast"><b style="font-size:calc((${f.toFixed(1)}cqw)*var(--tk,1))">${E(A.mast)}</b></div><div class="tx">${h3(p,narrow(p,86,12.4,6.3,.93))}${en(p)}<p class="ln"><span>${E(A.name)}, ${E(A.sub)}</span><span>${E(A.date)}</span></p></div></div>`}
- if(p.k==="cover")return `<div class="pg m mc cv">${im(A.cover,"inset:0;width:100%;height:100%",A.id==="jp"?"50% 50%":A.id==="pa"?"44% 50%":"",1)}<div class="sh"></div><div class="mast"><b style="font-size:calc((${mast(A.mast).toFixed(1)}cqw)*var(--tk,1))">${E(A.mast)}</b></div><div class="tx">${h3(p,narrow(p,86,12.4,6.3,.93))}${en(p)}<p class="ln"><span>${E(A.name)}, ${E(A.sub)}</span><span>${E(A.date)}</span></p></div></div>`;
+ if(p.k==="cover"&&A.w&&(AR[cvI_()]||1)>=1.2){const f=mast(A.mast),T_=`max(27cqh,9.5cqh + ${(f*.86+3.6).toFixed(1)}cqw)`;return `<div class="pg m mc cv cvw_ solid">${im(A.cover,`left:0;top:${T_};width:100%;height:min(${(122/AR[cvI_()]).toFixed(1)}cqw,66cqh - ${T_})`)}<div class="mast"><b style="font-size:calc((${f.toFixed(1)}cqw)*var(--tk,1))">${E(A.mast)}</b></div><div class="tx">${h3(p,narrow(p,86,12.4,6.3,.93))}${en(p)}<p class="ln"><span>${E(A.s8?cvl8():A.name+", "+A.sub)}</span><span>${E(A.date)}</span></p></div></div>`}
+ if(p.k==="cover")return `<div class="pg m mc cv">${im(A.cover,"inset:0;width:100%;height:100%",A.id==="jp"?"50% 50%":A.id==="pa"?"44% 50%":"",1)}<div class="sh"></div><div class="mast"><b style="font-size:calc((${mast(A.mast).toFixed(1)}cqw)*var(--tk,1))">${E(A.mast)}</b></div><div class="tx">${h3(p,narrow(p,86,12.4,6.3,.93))}${en(p)}<p class="ln"><span>${E(A.s8?cvl8():A.name+", "+A.sub)}</span><span>${E(A.date)}</span></p></div></div>`;
  if(mpOn(p))return `<div class="pg m">${mapb(p)}${pn(8,29,h3(p)+en(p))}</div>`;
  if(p.k==="toc"&&A.tl)return `<div class="pg m">${pn(8,27,h3(p)+en(p))}${tl_()}</div>`;
  if(p.k==="toc")return `<div class="pg m">${pn(8,29,h3(p)+en(p))}<div class="toc" style="grid-template-rows:repeat(${A.stops.length},minmax(0,1fr))">${A.stops.map((s,j)=>{return `<button data-go="${s[2]}"><img src="${src(rep(j,false))}" alt=""${at(rep(j,false))}><b${s[0].length>8?' style="font-size:calc((min(6.4cqw,3.200cqh))*var(--tk,1))"':""}>${E(s[0])}</b><span>${E(s[1])}</span></button>`}).join("")}</div></div>`;
@@ -1679,7 +1681,7 @@ const WK=["혼자","연인","친구","부모님","아이","신혼여행","가족
   !(k==="산"&&/초록|풀밭|나뭇잎|꽃/.test(t)&&clsP(p)!=="초록")&&!(/미술관|박물관/.test(k)&&/길 위|발자국|돌처럼|역사 공부|벽 앞/.test(t))&&!(p.day&&/거리|시장|다리|광장/.test(SCN[k]==="거리"?k:"")&&!/^(거리|산책길)$/.test(k)&&/골목|동네|돌길|계단/.test(t))},
  sadP=p=>p.ks==="추모"||!!(KPL[p.kp]||[])[4],
  /* 칸마다 [문구, 점수, 까닭, 고를 때만] */
- b4=p=>{const n=Math.max(0,A.pages.indexOf(p)),w=A.wc,W=w==null?null:WSAY[w],O=[[],[],[],[]],seen=new Set,sd=enSeed(),
+ b4=p=>{if(A.s8)return b8(p);const n=Math.max(0,A.pages.indexOf(p)),w=A.wc,W=w==null?null:WSAY[w],O=[[],[],[],[]],seen=new Set,sd=enSeed(),
    add=(k,L,v,y,st=.1)=>(L||[]).forEach((x,i)=>{const t=fill(x.replace(/^~/,""),p);if(t&&!seen.has(t)&&ok5(p,t)){seen.add(t);O[k].push([t,v-i*st,y,x[0]==="~"?1:0])}}),
    R=p.day?rcd(p):{mood:[],tags:[]},wy=w==null?"":WN7[w],md=()=>[...new Set(A.pages.flatMap(q=>q.day&&!(q.gs&&!RC.has(q))?rcd(q).mood:[]))].slice(0,6);
   if(p.k==="cover"||p.k==="end"){const E_=p.k==="end",c=(cityOf_(one_())||[0,[]])[1];
@@ -1729,12 +1731,12 @@ const WK=["혼자","연인","친구","부모님","아이","신혼여행","가족
  GRP=[/노을|저녁|해 질|물들/,/바다|파도|물결|수평선|물빛|물가/,/커피|카페|한 모금|찻잔/,/걸음|걷|걸은|걸어|발걸|산책/,/사진|한 장|한 컷|담은|담아/,/빛|색/,/하루|시간|며칠/,/웃/],
  clsh_=(a,b)=>{const x=stem(a),y=stem(b);return(lastw(a)===lastw(b)?3:0)+GRP.filter(r=>r.test(a)&&r.test(b)).length*2.500+x.filter(s=>y.includes(s)).length*2},
  RS=new Map,rkey=p=>JSON.stringify([p.day?rcd(p):0,p.ph,p.tm,A.wc]),
- deal=p=>{const on=new Set(A.pages.filter(q=>q!==p&&!noT(q)).map(q=>T(q))),me=T(p),L=b4(p).map(l=>l.slice().sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(t=>!on.has(t)||t===me)),sad=sadP(p),g=sad?[]:rota_([...FREE,...TMX],Math.max(0,A.pages.indexOf(p))).map(t=>t).filter(t=>ok5(p,t)&&!on.has(t)&&t!==me);
+ deal=p=>{const on=new Set(A.pages.filter(q=>q!==p&&!noT(q)).map(q=>A.s8?mm(q):T(q))),me=A.s8?"":T(p),L=b4(p).map(l=>l.slice().sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(t=>!on.has(t)||t===me)),sad=sadP(p),g=sad?[]:rota_(A.s8?G8:[...FREE,...TMX],Math.max(0,A.pages.indexOf(p))).map(t=>t).filter(t=>ok5(p,t)&&!on.has(t)&&t!==me);
   return{k:rkey(p),i:0,h:[],u:new Map([[me,1]]),L,g,sad,me}},
- next4=(p,s)=>{const mo=p.day?mm(p):"",B=[],me=T(p),first=!s.h.length,out=Array(4).fill(null);let at=s.L.findIndex(L=>L.includes(me));
+ next4=(p,s)=>{const mo=p.day&&!A.s8?mm(p):"",B=[],me=A.s8?"":T(p),first=!s.h.length,out=Array(4).fill(null);let at=s.L.findIndex(L=>L.includes(me));
   const best=(L,k)=>{let j=-1,b=1e9;L.slice(0,12).forEach((t,i)=>{if(t===me)return;const c=B.reduce((a,x)=>a+clsh_(t,x),0)+(stem(t).some(q=>stem(mo).includes(q))?1.500:0)+i*.22+(s.u.get(t)||0)*6+(k===2||!SUNS.test(t)?0:1.500);if(c<b){b=c;j=i}});return j},
    take=(k)=>{let L=s.L[k],n=k;if(!L.some(t=>t!==me)){if(s.sad||k===3&&A.wc==null)return;L=s.g;n=4}const j=best(L,k);if(j<0)return;const[t]=L.splice(j,1);L.push(t);s.u.set(t,(s.u.get(t)||0)+1);B.push(t);out[k]={t,k:n}};
-  if(first&&(at>=0||KNOWN.has(me)&&!s.sad)){const k=at>=0?at:1;out[k]={t:me,k:at>=0?at:4};B.push(me)}
+  if(!A.s8&&first&&(at>=0||KNOWN.has(me)&&!s.sad)){const k=at>=0?at:1;out[k]={t:me,k:at>=0?at:4};B.push(me)}
   for(const k of[0,3,2,1])if(!out[k])take(k);
   if(A.wc==null&&!s.sad)out[3]={wh:1,k:3};return out.filter(Boolean)},
  rset=p=>{let s=RS.get(p);if(!s||s.k!==rkey(p)){s=deal(p);RS.set(p,s)}while(s.h.length<=s.i)s.h.push(next4(p,s));return s},
@@ -1749,6 +1751,262 @@ const WK=["혼자","연인","친구","부모님","아이","신혼여행","가족
  whos_=a=>`<div class="wo_" role="group" aria-label="누구와 다녀왔나요"><p>누구와 다녀왔나요?</p>${WORD_.map(k=>`<button data-${a}="w${k}" aria-pressed="${A.wc===k}">${WK[k]}</button>`).join("")}<button class="x_" data-${a}="wh">닫기</button></div>`,
  whb_=a=>A.wc==null?"":`<button class="wb_" data-${a}="wh">동행 바꾸기</button>`,
  setWho=c=>{A.wc=c;A.wu=1;A.who=c==null?null:[0,1,2,3,4,1,4][c];A.sub=[c==null?"":WN7[c],A.dy_].filter(Boolean).join(" ");RS.clear()};
+/* 누를 때만 나오는 한마디(A.w 8). 01-02 현민 님이 고른 여섯 개의 말투: 앞말을 뒷말이 뒤집는 여행자 자신의 이야기.
+   사진에 보이는 것을 설명하거나 꾸미는 말, 유행어, 한 가지 사실만 말하고 끝나는 말은 넣지 않는다. 규칙: 메모 album-caption-plain.md */
+const sp8=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.split("|")])),
+K8=sp8({
+출국:"여권은 챙겼는데 잠은 못 챙김|면세점은 구경만 하려다 손이 무거움|공항에 너무 일찍 와서 밥만 두 번|기내식 기다리느라 영화 하나도 못 봄|짐은 어젯밤에 다 쌌는데 또 열어 봄",
+귀국:"시차 적응 끝나니까 귀국|올 땐 캐리어 하나, 갈 땐 두 개|김치찌개 먹으러 가는데 빵이 벌써 생각남|비행기 타자마자 다음 여행 찾아봄|짐은 무거워지고 지갑은 가벼워짐",
+이동:"창가 자리 잡아 놓고 출발하자마자 잠듦|놓칠까 봐 뛰었는데 이십 분 남음|경치보다 간식이 먼저 끝남|내릴 역 두 정거장 전부터 서 있음|도착 시간은 외웠는데 내리는 곳을 모름",
+숙소:"잠깐 누웠는데 아침|짐 푸는 데 오 분, 싸는 데 한 시간|조식 먹으려고 여행 온 사람 같음|방 사진부터 찍고 신발 벗음|씻고 다시 나가려다 이불이 이김",
+추모:"들어갈 때보다 말수가 줄어서 나옴|사진은 한 장만 찍고 오래 서 있음|아는 이야기인데도 발걸음이 느려짐",
+다리:"건너기만 하면 되는데 삼십 분 걸림|건너갔다가 사진 찍으러 다시 건너옴|강보다 지나가는 배를 더 오래 봄|건너편이 예뻐서 갔더니 이쪽이 더 예쁨",
+유적:"설명은 몰라도 대단한 건 알겠음|시험 볼 땐 싫었는데 와서 보니 재밌음|역사보다 그늘을 먼저 찾음|공부는 비행기에서 하려다 잠만 잠|돌 하나 놓고 검색만 삼십 분",
+광장:"지도에선 점 하나였는데 와 보니 운동장|그냥 지나가려다 세 바퀴째|가운데서 찍으려다 비둘기한테 밀림|약속 장소로는 너무 넓은 곳",
+시장:"과일 하나 사러 갔다가 점심까지 해결|시식만 했는데 배부름|흥정 연습해 놓고 부르는 값에 삼|저녁거리 사러 왔다가 저녁 먹고 감|말은 안 통해도 덤은 받음",
+백화점:"구경은 공짜인데 영수증이 길어짐|선물 사러 와서 내 것만 삼|환율 계산하다가 그냥 안 하기로 함|화장실 찾으러 들어갔다가 쇼핑백 들고 나옴",
+미술관:"사진 찍느라 정작 그림은 한 번도 안 봄|그림보다 기념품 가게에 더 오래 있음|아는 그림 하나 보고 다 아는 척함|그림은 몰라도 엽서는 다섯 장 삼|제목 읽고 다시 봤는데 더 모르겠음|조용히 보는데 배에서 소리 남",
+박물관:"설명은 못 읽고 사진만 열심히 찍음|설명은 다 읽었는데 기억은 하나도 안 남|비 피하러 들어왔다가 다 보고 나감|박물관 싫어하는데 제일 늦게 나옴|오디오 가이드 빌려 놓고 그냥 봄|전시보다 의자를 더 반가워함",
+책:"읽지도 못할 책을 한 권 삼|조용히 하려니까 괜히 기침 남|책보러 왔다가 엽서만 삼",
+절:"소원 하나만 빌려다 다섯 개 빎|운세 뽑고 좋은 말만 믿기로 함|조용히 걸으려니까 신발 소리만 큼|기도하는 법 검색하고 들어감",
+성당:"종교는 없지만 소원은 빎|잠깐 들렀는데 한참 앉아 있음|천장 보려고 고개 들었다가 목이 뻐근함|밖에서 놀라고 안에서 또 놀람|목소리 낮추다가 손짓으로 말함",
+놀이공원:"안 산다던 머리띠를 제일 먼저 삼|두 시간 기다려 삼 분 탔는데 또 줄 섬|무섭다고 해 놓고 맨 앞자리|비명은 내가 질렀는데 목은 다음 날 쉼",
+동물원:"내가 보는 건지 쟤가 보는 건지|동물 보러 왔는데 다 자고 있음|한 바퀴 다 돌고 처음 본 애한테 다시 감",
+궁전:"천장 보려고 고개 들었다가 목이 뻐근함|이런 집은 청소를 누가 하나 싶음|왕처럼 걷다가 줄 서라고 해서 줄 섬|방이 하도 많아 나가는 길을 못 찾음|궁전보다 정원에서 더 오래 놂",
+탑:"올라갈까 말까 하다가 이미 표 삼|다른 데 찍어도 자꾸 탑이 나옴|끝까지 넣어 찍으려다 바닥에 앉음|멀리서 볼 땐 작았는데 목이 꺾임",
+전망:"올라올 땐 투덜, 올라와선 제일 신남|경치보다 우리 숙소 찾는 게 더 재밌음|사진 한 장만 찍으려다 자리 잡음|높은 데 무섭다면서 맨 앞에 섬|계단 다 오르고 나서 엘리베이터 발견",
+성:"내가 성주였으면 계단부터 없앴음|공주 방 기대했는데 대포만 실컷 봄|성보다 성에서 본 마을이 더 예쁨|지키기 좋은 곳은 올라가기 힘든 곳",
+트레비:"소원은 하나인데 동전은 세 개 던짐|소원 비는 것보다 자리 잡기가 어려움|동전 던지다 뒷사람 맞힐 뻔",
+분수:"물소리 듣다가 목말라짐|동전 찾다가 지갑 정리함|잠깐 앉았는데 삼십 분",
+산:"올라갈 땐 후회, 올라와서는 만세|정상보다 매점이 더 반가움|구름 보러 와서 구름 속에 있음|숨은 찬데 사진 속에선 웃고 있음|껴입으면 덥고 벗으면 추움",
+공원:"책 가져왔는데 한 쪽도 안 읽음|운동하는 사람 보면서 빵 먹음|산책은 십 분, 벤치는 한 시간|오리한테 인사했다가 무시당함|돗자리 펴자마자 누움",
+호수:"백조는 우아한데 나는 빵 먹는 중|보정하려다가 할 게 없어서 끔|물만 보는데 한 시간 지나감|한 바퀴 돌려다가 반의반만 돎",
+섬:"작은 섬이라 얕봤는데 마지막 배 탐|하루만 있으려다 숙소 찾아봄|배 시간만 보다가 제일 좋은 자리 놓침",
+바다:"발만 담그려다 홀딱 다 젖음|수영은 못 해도 눕는 건 잘함|모래 다 털었는데 숙소 바닥이 해변|선크림 바르다가 해 다 감|파도 소리 듣다가 내 코 소리에 깸",
+물길:"배 탈까 고민하다 배 타는 사람 구경함|물길 따라 걸었더니 숙소 반대편|지도에선 바로 옆인데 물이 막고 있음",
+동굴:"시원하다고 좋아하다 오 분 만에 추움|사진은 다 까만데 또 찍음",
+온천:"십 분만 있으려다 손이 쭈글쭈글|몸은 풀리고 배는 고파짐",
+열기구:"새벽에 못 일어난다면서 제일 먼저 나옴|무섭다고 해 놓고 또 타고 싶음",
+극장:"하나도 못 알아듣고 박수는 제일 크게 침|졸릴까 걱정했는데 눈도 못 깜빡임|무대보다 천장을 먼저 봄",
+경기장:"규칙도 모르는데 목이 쉼|경기 보러 와서 간식 줄에 더 오래 있음|어느 편인지도 모르고 같이 소리 지름",
+와인:"맛은 몰라도 끄덕이는 건 잘함|한 잔만 마시러 와서 병으로 삼|향 맡는 척하다가 그냥 마심",
+역:"기차 타러 와서 역 구경하다 놓칠 뻔|승강장 찾다가 여행 다 한 기분|기차보다 빵집에 먼저 줄 섬",
+카페:"커피는 핑계고 앉고 싶었음|커피보다 옆자리 디저트를 더 봄|이름 못 읽어서 손가락으로 주문함|아이스 없대서 실망했는데 더 맛있음|쉬러 들어와서 다음 카페 찾음|한 잔 시켜 놓고 한 시간",
+식사:"메뉴판 못 읽고 시켰는데 대성공|마지막 한 조각 먹고 바로 디저트 시킴|맛없으면 어쩌나 했는데 접시까지 닦음|옆 테이블 따라 시켰더니 정답|가볍게 먹으려고 했는데 빵까지 다 비움|배는 부른데 메뉴판을 또 봄|검색은 한 시간, 결정은 남들 줄 선 곳|별점 보고 왔는데 옆집이 더 맛있어 보임|시차 때문이라고 하고 또 먹음",
+거리:"사진 찍다가 골목을 두 바퀴 돎|길은 잃었는데 사진은 제일 많음|지도 켜 놓고 반대로 걸음|지름길 찾다가 한 시간 걸림|그냥 지나가는 길인데 사진은 서른 장|골목 하나만 보려다 동네 한 바퀴",
+산책길:"잠깐 걸으려다 점심때 돌아옴|운동복 입고 나와서 사진만 찍음|돌아갈 길은 생각 안 하고 계속 감",
+집:"위인의 방 보고 내 방 치우기로 함|남의 집인데 이사할 생각함|방 구경하다가 청소 걱정함"}),
+/* 유명한 장소에 따로 쓴 말. 앱이 아는 이름으로 고른다. 그 장소에서 누구나 겪는 일만 */
+P8=[
+[/에펠탑|트로카데로|샹 드 마르스/,"이미 백 장 찍었는데 또 찍음|안 보이는 데로 가도 자꾸 나타남|밤에 보려고 했는데 낮부터 와 있음|탑 찍으려다 내 머리만 크게 나옴"],
+[/루브르/,"모나리자보다 사람 뒤통수를 더 많이 봄|지도 들고도 같은 방만 세 번|출구 찾다가 유명한 그림 또 만남"],
+[/오르세/,"그림 보러 와서 시계 앞에 줄 섬|아는 화가 나올 때마다 괜히 반가움"],
+[/개선문/,"에펠탑 보려고 개선문에 올라감|계단 돌다가 몇 층인지 까먹음"],
+[/샹젤리제/,"구경만 했는데 지갑이 긴장함"],
+[/노트르담/,"공사는 끝났는데 줄은 안 끝남"],
+[/몽마르트르|사크레쾨르/,"그림 사러 갔다가 그림 그리는 사람만 구경함|언덕은 힘들었는데 내려가기는 싫음"],
+[/베르사유/,"거울의 방에서 사람만 비침|정원 한 바퀴 돌려다 자전거 빌림"],
+[/센 ?강|바토/,"야경 보러 탔다가 머리만 산발됨|배에서 손 흔들었더니 다리에서 다 흔들어 줌"],
+[/몽생미셸/,"눈앞에 있는데 삼십 분을 더 걸음"],
+[/지베르니/,"수련 보러 왔다가 꽃 이름만 검색함"],
+[/모나코|몬테카를로/,"차는 구경만 하고 버스 타고 돌아옴|나라 하나를 반나절에 다녀옴"],
+[/^에즈|에즈 ?빌리지/,"정원 보러 올라가서 바다만 찍음"],
+[/니스 (해변|해안)|장글레/,"파도 보러 왔다가 자갈에 누워 잠듦"],
+[/콜로세움/,"검투사 상상하다가 그늘로 도망감|밖에서 한 바퀴, 안에서 또 한 바퀴"],
+[/트레비/,"소원은 하나인데 동전은 세 개 던짐|소원 비는 것보다 자리 잡기가 어려움|동전 던지다 뒷사람 맞힐 뻔"],
+[/^판테온/,"천장 구멍 보고 비 올까 봐 걱정함"],
+[/바티칸 박물관|시스티나/,"천장 그림 찾아가다 목이 먼저 지침|사진 금지라 오랜만에 눈으로 봄"],
+[/성 베드로|산 피에트로/,"사진엔 안 담겨서 눈으로 보려다 또 찍음"],
+[/스페인 계단/,"쉬려고 왔는데 앉으면 안 되는 계단"],
+[/진실의 입/,"거짓말 안 했는데 손 넣을 때 긴장함"],
+[/피사.*(탑|두오모|광장)|기적의 광장/,"탑보다 탑 미는 사람이 더 재밌음|다들 밀길래 나는 당겨 봄"],
+[/피렌체 두오모|산타 마리아 델 피오레/,"올라갈까 하다가 젤라토 먹음|한 장에 다 안 들어와서 점점 뒤로 감"],
+[/우피치/,"비너스 보러 갔다가 창밖 강을 더 봄"],
+[/미켈란젤로 (언덕|광장)/,"하늘 보러 왔는데 사람 구경이 더 재밌음"],
+[/산 마르코 광장/,"광장 주인은 비둘기, 나는 손님"],
+[/대운하|곤돌라/,"곤돌라는 구경하고 수상버스만 세 번 탐"],
+[/부라노/,"집 색깔 고르다가 하나도 못 고름|우리 집 인테리어색 정하러 온 사람 같음"],
+[/밀라노 두오모/,"지붕까지 올라가서 동상이랑 눈 마주침"],
+[/포지타노|아말피|친퀘|마나롤라|베르나차/,"예쁘다 예쁘다 하다가 계단에서 말없어짐"],
+[/사그라다/,"아직 공사 중인데 벌써 또 오고 싶음|밖에서 다 본 줄 알았는데 안이 진짜"],
+[/구엘 공원/,"도마뱀 하나 보려고 사람 백 명 봄"],
+[/카사 (바트요|밀라|비센스)/,"밖에서만 보려다 기념품까지 삼"],
+[/보케리아/,"주스 하나 사러 가서 세 바퀴 돎"],
+[/프라도/,"사진 금지라 오랜만에 눈으로 봄"],
+[/알람브라|알함브라/,"몇 달 전에 예매한 나를 제일 칭찬함"],
+[/히랄다|세비야 대성당/,"종탑 다 올라가서 종소리에 놀람"],
+[/^톨레도/,"지도 봐도 길 잃고 안 봐도 길 잃음"],
+[/누에보 다리|론다/,"다리 밑까지 내려가고 나서 올라갈 생각함"],
+[/벨렝|벨렘|제로니무스/,"수도원 보러 갔다가 에그타르트 줄에 섬"],
+[/28번|노란 트램/,"트램 타러 왔다가 사진만 찍고 걸음"],
+[/렐루/,"책은 안 보고 계단만 보고 나옴"],
+[/동 루이스|히베이라/,"건너러 왔다가 다리 위에서 해 짐"],
+[/페나/,"색 보고 놀라고 오르막 보고 또 놀람"],
+[/빅 ?벤/,"시계탑 보느라 약속 시간에 늦음"],
+[/버킹엄/,"근위병 보러 갔다가 까치발만 들고 옴"],
+[/타워 브리지/,"런던 브리지인 줄 알고 찍었는데 타워 브리지"],
+[/대영박물관|영국 박물관/,"공짜라서 잠깐 보려다 하루 다 씀"],
+[/내셔널 갤러리/,"비 피하러 왔다가 해바라기 보고 감"],
+[/노팅 ?힐|포토벨로/,"구경만 하려다 접시 한 장 들고 나옴"],
+[/버로 ?마켓/,"한 바퀴 돌고 고르려다 첫 집에서 삼"],
+[/9와 ?3|킹스 ?크로스/,"나이는 잠깐 잊고 목도리 두르고 줄 섬"],
+[/카를교/,"새벽에 오려다 사람 제일 많을 때 옴"],
+[/천문 ?시계/,"정각까지 기다렸는데 일 분 만에 끝남"],
+[/프라하성|황금소로/,"성보다 올라가는 길에서 사진을 더 찍음"],
+[/어부의 요새/,"어부는 없고 사진 찍는 사람만 있음"],
+[/세체니 온천|겔레르트 온천|루다시/,"십 분만 있으려다 손이 쭈글쭈글"],
+[/쇤브룬/,"궁전은 한 시간, 정원은 반나절"],
+[/벨베데레/,"키스 보러 갔는데 다들 폰만 들고 있음"],
+[/자허|첸트랄/,"케이크 한 조각에 한 시간 줄 섬"],
+[/할슈타트/,"엽서 속 그 자리 찾았더니 다들 거기 있음"],
+[/노이슈반슈타인|마리엔 다리/,"성에서는 성이 안 보여서 다리로 감"],
+[/철학자의 길/,"철학자의 길에서 점심 생각만 함"],
+[/하이델베르크 성/,"성보다 술통 크기에 더 놀람"],
+[/마네켄/,"동상 찾으러 왔다가 너무 작아서 지나침"],
+[/그랑플라스/,"와플 들고 올려다보다가 크림 흘림"],
+[/암스테르담.*운하|운하 지구|아홉 골목/,"자전거 피하느라 운하는 나중에 봄"],
+[/잔세스한스|킨더다이크/,"풍차보다 바람이 더 기억남"],
+[/뉘하운/,"색색의 집 앞에 검은 옷 입고 옴"],
+[/인어공주/,"인어공주보다 둘러싼 사람이 더 잘 보임"],
+[/융프라우/,"꼭대기까지 가서 컵라면 먹고 옴"],
+[/마테호른|고르너그라트/,"마테호른은 구름 뒤에, 나는 그 앞에"],
+[/카펠교/,"천장 그림 보다가 다 건넌 줄도 모름"],
+[/^이아( |$)|이아 성채|블루돔/,"노을 보러 왔는데 앞사람 폰으로 봄"],
+[/아크로폴리스|파르테논/,"신전 보러 왔다가 바람이랑 싸움"],
+[/블루 모스크/,"신발 들고 천장만 보고 다님"],
+[/바자르/,"들어온 문을 끝내 못 찾고 나옴"],
+[/두브로브니크 성벽/,"한 바퀴 도는 동안 물만 세 병 마심"],
+[/블레드/,"섬까지 배 타고 가서 케이크 생각함"],
+[/플리트비체/,"폭포 이름 외우다가 포기하고 사진 찍음"],
+[/후시미 ?이나리/,"끝까지 가려다 중간에서 내려옴"],
+[/기요미즈|청수사/,"절 보러 가다가 떡만 세 개 먹음"],
+[/나라 공원|사슴/,"과자 주다가 지도까지 뺏김"],
+[/도톤보리/,"간판 앞에서 다들 만세, 나도 만세"],
+[/시부야/,"볼일도 없는데 횡단보도를 세 번 건넘"],
+[/유니버설|디즈니/,"기다린 건 두 시간, 비명은 삼 분"]].map(([r,t])=>[r,t.split("|")]),
+M8=sp8({
+설렘:"알람보다 먼저 일어난 건 이번이 처음|전날 잠을 설쳤는데 하나도 안 피곤함|아직 도착도 안 했는데 사진 찍는 중",
+웃음:"웃느라 사진이 다 흔들림|별거 아닌데 눈물 날 때까지 웃음|웃긴 일은 많았는데 사진이 없음",
+사랑:"사진첩에 같은 장면만 스무 장|안 반할 줄 알았는데 이미 늦음|좋다는 말만 하루 종일 함",
+행복:"별거 안 했는데 오늘이 제일 좋음|계획엔 없었는데 제일 잘한 일|한 것도 없는데 하루가 다 감",
+신나:"신나서 걷다 보니 반대 방향|얌전히 보려다 제일 크게 소리 지름|내일 걱정은 내일의 나한테 넘김",
+햇살:"선크림 빼고 다 챙겨 옴|그늘 찾다가 햇볕에 앉아 버림|겉옷 챙긴 날만 꼭 더움",
+감동:"뭐라고 말하려다 그냥 계속 봄|사진 찍는 것도 까먹고 보고만 있음|안 울 줄 알았는데 코끝이 이상함",
+황홀:"눈으로 보느라 사진이 한 장뿐|사진으로 보여 줘도 아무도 안 믿음|감탄만 하다가 할 말을 잊음",
+꽃:"꽃 이름은 모르지만 예쁜 건 확실함|꽃 찍으려다 벌이랑 눈 마주침|꽃은 안 찍는 편인데 사진첩이 꽃밭",
+두근:"입장 줄에서부터 이미 심장이 바쁨|침착한 척했는데 제일 먼저 뜀|줄은 긴데 하나도 안 지루함",
+뿌듯:"못 올라간다고 해 놓고 제일 먼저 올라옴|길 한 번 안 잃고 온 건 처음|계획표에 동그라미 치는 재미로 다님",
+커피:"하루 한 잔인데 벌써 세 잔째|커피 마시러 왔다가 쿠키가 더 맛있음|잠 깨려고 마셨는데 밤에 깨어 있음",
+평온:"아무것도 안 했는데 제일 잘 쉼|알람 끄고 잤는데 더 일찍 깸|멍하니 있다가 커피 다 식음",
+놀람:"사진으로 다 봤는데도 놀람|크다고 들었는데 더 큼|기대 안 했는데 입을 못 다묾",
+반짝:"눈으로는 반짝, 사진으로는 깜깜|작아서 지나칠 뻔했는데 제일 예쁨|배경화면 바꾼 지 하루 만에 또 바꿈",
+그리움:"아직 여행 중인데 벌써 그리움|떠나기도 전에 다음 표 찾아봄|집에 가고 싶다가도 안 가고 싶음",
+울컥:"눈에 뭐가 들어갔다고 해 둠|괜찮다고 하는데 목소리가 이상함|안 우는 사람인데 오늘은 예외",
+맛있어:"레시피는 몰라도 이 맛은 외워 감|배는 부른데 손이 안 멈춤|유명한 집도 아닌데 제일 맛있음",
+감사:"길 물어봤는데 같이 걸어가 주심|말은 안 통했는데 다 알아들음|고맙다는 말 하나만 외워서 하루 종일 씀",
+냠냠:"다이어트는 비행기에 두고 내림|한 입만 먹으려다 접시가 빔|배부르다고 말하면서 계속 먹음",
+무지개:"색이 너무 많아서 하나도 못 고름|비 와서 투덜댔는데 무지개 뜸",
+졸려:"졸린데 자기 아까워서 버팀|일찍 누웠는데 사진 보다가 두 시|경치 좋다면서 눈 감고 있음",
+피곤:"쉬는 날인데 제일 많이 걸음|숙소 가자고 해 놓고 한 바퀴 더 돎|눈은 감기는데 입은 먹는 중",
+별밤:"별 찍으려고 스무 번 눌렀는데 까만 화면|별보다 추위가 더 기억남|고개 들고 걷다가 넘어질 뻔",
+아쉬움:"못 본 곳은 다시 올 핑계로 남김|마지막이라고 해 놓고 한 번 더 봄|딱 하루만 더 있자고 매일 말함",
+바다:"신발에 모래 한 줌 데려옴|바다만 보면 일단 신발부터 벗음|안 들어간다고 해 놓고 제일 깊이 감",
+산:"올라갈 땐 후회, 올라와서는 만세|구름 보러 와서 구름 속에 있음",
+노을:"똑같은 하늘을 서른 장 찍음|해 지는 거 보다가 저녁을 놓침|배고픈 것도 잊었다가 해 지자마자 생각남",
+비:"우산 사자마자 그침|비 와서 울상이었는데 사진은 더 잘 나옴|안 젖으려고 뛰었는데 이미 다 젖음",
+음악:"한 곡만 들으려다 마지막 곡까지 들음|제목은 모르는데 계속 흥얼거림|동전 찾다가 노래 끝남",
+심쿵:"지나치려다 세 걸음 뒤로 돌아옴|심장 조심하려고 했는데 방심함",
+뭉클:"별말 안 했는데 다 알 것 같음|사진 고르다가 괜히 코끝 찡함",
+여유:"일정표는 꽉 찼는데 나는 누워 있음|시계 안 보기로 했는데 배가 알려 줌|바쁜 척하면서 두 시간째 앉아 있음",
+신기:"이게 뭔지 모르는데 계속 보고 있음|설명 읽고 나니 더 모르겠음",
+자유:"계획대로 안 됐는데 더 재밌음|정한 거 없이 나왔는데 하루가 꽉 참",
+여운:"나왔는데 다시 들어가고 싶음|숙소 와서도 아까 그 이야기만 함",
+기대:"기대 안 하려고 했는데 검색 다 해 봄|실망할까 걱정했는데 기대보다 나음",
+든든:"조금만 먹었는데 저녁까지 든든함|혹시 몰라 산 빵이 오늘의 주인공",
+와인:"한 잔만 하려고 했는데 잔이 또 있음|맛은 몰라도 표정은 전문가",
+빵:"빵 하나 사러 가서 봉투 두 개|숙소 가서 먹으려다 가게 앞에서 다 먹음|밥 먹자고 해 놓고 빵으로 세 끼",
+쇼핑:"안 산다고 해 놓고 제일 먼저 계산함|선물이라고 샀는데 내가 씀|캐리어 무게는 공항에서 걱정하기로 함",
+기차:"창밖 보려고 앉아서 도착할 때 깸|지나칠까 봐 한숨도 못 잠"}),
+T8=sp8({
+노을:"노을 사진 서른 장, 다 똑같음|하늘 찍는데 다들 같은 쪽을 보고 있음|배고픈 것도 잊었다가 해 지자마자 생각남",
+야경:"야경은 예쁜데 내 얼굴은 안 보임|일찍 자려던 계획은 야경 보고 끝남|밤 사진 찍느라 숨 참고 누름",
+파랑:"보정한 줄 알지만 그냥 찍은 하늘|하늘이 다 했는데 내가 잘 찍은 척함|날씨 요정은 나라고 우기는 중",
+초록:"눈 좋아지는 사진인데 폰으로 보는 중|공기 좋다면서 간식부터 꺼냄",
+알록:"색은 이렇게 많은데 내 옷은 검정|보정하려다가 할 게 없어서 끔",
+하양:"눈부셔서 다 실눈으로 나옴|하얀 벽 앞에서 하필 흰옷",
+따뜻:"필터 안 썼는데 쓴 것 같음|빛이 다 했는데 내가 칭찬받음",
+차분:"조용한 사진인데 찍을 땐 시끄러웠음|흐려서 걱정했는데 사진은 더 잘 나옴",
+접시:"사진은 한 장, 먹은 건 세 접시|나온 지 삼 분인데 접시가 비어 있음|예쁘게 찍으려는데 이미 한 입 먹은 뒤|뭔지 모르고 찍고 뭔지 모르고 먹음",
+찻잔:"커피 사진 찍다가 커피 다 식음|커피는 한 잔, 사진은 스무 장|마시기 아깝다면서 제일 빨리 마심",
+여러:"다 비슷한데 하나도 못 지움|잘 나온 한 장을 위해 오십 장 찍음|사진 고르다가 결국 다 넣음",
+아침:"아침잠은 포기했는데 사람이 없어서 이득|조식 먹고 나와서 또 아침 먹는 중",
+정오:"점심 먹기엔 이른데 벌써 줄 섬",
+오후:"오후엔 쉬기로 했는데 아직 밖",
+저녁:"저녁 먹으러 나왔는데 산책이 더 김",
+밤:"내일 일찍 나가야 하는데 아직 안 잠|일찍 자자고 어제도 말함"}),
+W8=[
+{두루:"혼자 왔더니 사진이 다 풍경뿐|내 맘대로 다녔는데 아무도 안 말림|찍어 달라고 부탁하는 실력만 늚|심심할 줄 알았는데 하루가 모자람|하루 종일 말을 안 했는데 안 심심함|삼각대 세우는데 지나가던 분이 찍어 줌",카페:"혼자라 창가 자리 바로 앉음",식사:"혼자인데 이 인분 다 먹음",전망:"옆 사람도 혼자라 서로 찍어 줌",바다:"짐 지킬 사람이 없어서 발만 담금",유적:"설명을 다 읽어도 재촉하는 사람이 없음",거리:"길을 잃어도 미안할 사람이 없음"},
+{두루:"나는 너를 찍고 너는 음식을 찍음|찍어 준 사진은 백 장, 건진 건 두 장|손잡고 걷다가 먹을 것 보면 놓음|길 찾다가 싸울 뻔하고 아이스크림으로 화해|싸우지 말자고 해 놓고 메뉴 고르다 위기|둘이 찍으면 꼭 한 사람은 눈 감음",카페:"마주 앉아서 각자 사진 고르는 중",식사:"한 입만 달라더니 반을 먹음|소중한 너라도 마지막 한 조각은 양보 못 함",전망:"분위기 잡는데 바람이 머리를 다 망침",바다:"잡아 준다더니 같이 넘어짐",유적:"설명해 준다더니 검색한 거 읽어 줌",거리:"지도는 네가 보고 길은 내가 잃음",자연:"돗자리는 하나인데 눕는 건 너 혼자"},
+{두루:"친구 사진은 백 장, 내 사진은 뒤통수|계획 짠 사람 따로, 신난 사람 따로|아침형이랑 저녁형이 한방 씀|싸울 줄 알았는데 먹느라 안 싸움|단체 사진 하나 찍는 데 스무 번|웃다가 숨차서 아무것도 못 봄",카페:"수다 떨러 온 건지 여행 온 건지",식사:"다 다른 거 시켜 놓고 남의 것만 먹음",전망:"경치는 오 분, 사진은 한 시간",바다:"안 들어간다던 애가 제일 많이 젖음",유적:"진지하게 보다가 눈 마주쳐서 터짐",거리:"길을 잃었는데 아무도 걱정 안 함",자연:"등산화 신으라니까 다들 샌들"},
+{두루:"엄마 사진 이백 장, 내 사진 두 장|효도하러 왔는데 용돈 받음|비싸다면서 제일 맛있게 드심|사진 안 찍는다더니 프로필 사진 바꾸심|아빠가 찍어 준 사진은 다 발이 잘림|천천히 가시라니까 앞장서 계심|어디든 좋다더니 김치 찾으심",카페:"커피는 됐다더니 케이크까지 드심",식사:"입에 안 맞는다더니 접시 비우심",전망:"못 올라간다더니 제일 위에 계심",바다:"바지 걷어 드리려는데 이미 들어가 계심",유적:"오디오 가이드보다 아빠 설명이 더 김",거리:"길은 내가 찾고 맛집은 엄마가 찾음",자연:"풍경 찍자는데 엄마는 꽃만 찍음"},
+{두루:"명소 앞에서 개미 구경함|유모차에는 짐이 타고 아이는 안김|재우고 야경 보려다 같이 잠듦|아이 사진 삼백 장, 풍경은 그 뒤에|어른은 명소, 아이는 놀이터|낮잠 시간이 곧 우리 관람 시간",카페:"커피 다 식을 때까지 한 모금도 못 마심",식사:"뭘 시켜도 아이는 빵만 세 개",전망:"경치보다 망원경을 더 좋아함",바다:"모래놀이 한 시간, 씻기는 데 두 시간",유적:"조용히 하자니까 메아리 실험함",거리:"비둘기 따라가다 골목 끝까지 감",자연:"오리 따라가다 공원 끝까지 감"},
+{두루:"여보라고 부르려다 또 이름 부름|공동 통장 첫 지출이 아이스크림|신혼여행인데 첫 싸움은 지도 때문|식 끝나자마자 비행기에서 기절함|찍어 준 사진은 백 장, 건진 건 두 장|평생 같이 다니기로 했는데 방향이 다름",카페:"마주 앉아서 각자 사진 고르는 중",식사:"평생 나눠 먹기로 했는데 이건 각자",전망:"분위기 잡는데 바람이 머리를 다 망침",바다:"잡아 준다더니 같이 넘어짐",유적:"설명해 준다더니 검색한 거 읽어 줌",거리:"지도는 한 사람이 보고 길은 같이 잃음",자연:"돗자리는 하나인데 눕는 건 한 사람"},
+{두루:"다 같이 찍으면 꼭 한 명은 눈 감음|가족 여행인데 단톡방으로 대화함|출발은 다 같이, 도착은 제각각|방은 두 개인데 다들 한방에 있음|사진 찍는 사람은 사진에 없음|짐은 나눠 쌌는데 충전기는 아무도 안 챙김",카페:"잠깐 쉬려는데 주문만 십 분",식사:"메뉴 통일하자더니 전부 다른 거 시킴",전망:"다 올라온 줄 알았는데 한 명이 없음",바다:"안 들어간다던 사람이 제일 많이 젖음",유적:"다 같이 왔는데 설명은 아무도 안 들음",거리:"앞사람은 빠르고 뒷사람은 안 보임",자연:"다들 경치 보는데 한 명은 간식 꺼냄"}].map(sp8),
+G8=("번역기 켰는데 손짓이 더 빠름|일찍 자자고 어제도 말함|날씨 보고 옷 입었는데 날씨가 바뀜|계획에 없던 곳이 제일 기억남|아침에 세운 계획 중 지킨 건 기상 하나|"+
+"옷은 다섯 벌 챙겼는데 입는 건 한 벌|여행 책 사 놓고 한 장도 안 봄|현지인처럼 다니려는데 지도를 손에 쥐고 있음|사진 정리하려고 앉았다가 한 시간 지남|보조 배터리 챙기고 선을 놓고 옴|걱정하던 건 하나도 안 일어남|외워 온 인사말 대신 안녕하세요가 나옴").split("|"),
+/* 네 칸: 장소, 감정, 사진, 동행. 점수가 높은 말부터, 같은 종류의 장이 또 나오면 다음 말부터 */
+b8=p=>{const O=[[],[],[],[]],seen=new Set,w=A.wc,kn=p.ks||"",W=w==null?null:W8[w],nth=f=>Math.max(0,A.pages.filter(q=>q.day&&f(q)).indexOf(p)),
+  add=(k,L,v,st=.1)=>(L||[]).forEach((t,i)=>{if(t&&!seen.has(t)&&(k%2||okT(p,t))&&!(w===0&&/둘이|다 같이|서로 찍/.test(t)&&!/옆 사람/.test(t))){seen.add(t);O[k].push([t,v-i*st,"",0])}}),nk=nth(q=>q.ks===kn);
+ if(sadP(p)){add(0,K8.추모,5);add(1,["뭐라고 말하려다 그냥 계속 봄","사진 찍는 것도 까먹고 보고만 있음"],3);return O}
+ const f=P8.find(([r])=>r.test(p.fn||p.city||""));if(f)add(0,rota_(f[1],nth(q=>f[0].test(q.fn||q.city||""))),6);
+ add(0,rota_(K8[kn]||[],nk),4);if(!K8[kn]||/^(거리|산책길|광장|다리)$/.test(kn))add(0,rota_(K8.거리,nk),2.500);
+ const R=rcd(p);R.mood.forEach((m,i)=>add(1,M8[m],5.500-i*.3));R.tags.forEach((t,i)=>add(1,M8[t]||M8[TAGART[t]],3.700-i*.4));
+ const c=clsP(p),L=kn==="식사"?T8.접시:kn==="카페"?T8.찻잔:null;if(L)add(2,rota_(L,nk),5);if(c&&(!L||/노을|야경/.test(c)))add(2,rota_(T8[c]||[],nth(q=>clsP(q)===c)),/노을|야경/.test(c)?5.500:4);
+ if((p.ph||[]).length>1)add(2,rota_(T8.여러,nth(q=>(q.ph||[]).length>1)),3.500);add(2,T8[p.tm]||[],3);add(2,T8.여러,2.500);
+ if(W){const s=W[SCN[kn]];add(3,s,5);add(3,rota_(W.두루,nth(()=>1)),4)}
+ return O};
+/* 이름만 크게(01-02 현민 님 "너무 상투적이고 오글거려", "팝사처럼 이름만 크게"). 새로 만드는 앨범(A.w 8)부터.
+   큰 글씨는 장소 이름과 날짜만. 한마디는 저절로 넣지 않고, 사용자가 누를 때만 "그날 남긴 말" 자리에 작게 들어간다.
+   표지와 사진 없는 장은 한마디 대신 제목을 고른다 */
+let L8="";
+const EAT8=/^(아침|점심|저녁|야식|브런치|간식|카페|식사)( 식사)?$/,
+ /* 긴 이름은 가운데에서 가까운 띄어쓰기에서 두 줄로 */
+ wrap8=(t,n=11)=>{t=String(t||"").trim();if(t.length<=n||!t.includes(" "))return t;const W=t.split(" "),cut=k=>{/* k줄로 나눌 때 가장 긴 줄이 가장 짧아지게 */let best=null;const go=(i,L)=>{if(L.length===k-1){const R=[...L,W.slice(i).join(" ")],m=Math.max(...R.map(x=>x.length));if(R.at(-1)&&(!best||m<best[0]))best=[m,R];return}for(let j=i+1;j<=W.length-(k-1-L.length);j++)go(j,[...L,W.slice(i,j).join(" ")])};go(0,[]);return best},a=cut(2);if(a&&a[0]>n+4&&W.length>2){const b=cut(3);if(b)return b[1].join("\n")}return a?a[1].join("\n"):t},
+ dt8=p=>{const m=String(p.date||"").match(/^(\d+)\.(\d+)(?: (.))?/);return m?`${m[1]}월 ${m[2]}일${A.d1?p.tm?" "+p.tm:"":m[3]?` ${m[3]}요일`:""}`:p.day&&!A.d1?p.day+"일째":""},
+ nmd8=p=>{const c=(p.fn||p.city||"").trim(),t=p.ct||nn8();return EAT8.test(c)?`${t}에서 ${c.replace(/ 식사$/,"")}`:!c||/^자유 일정/.test(c)?t:c},
+ /* 명절과 기념일. 한국 설날과 추석은 음력이라 해마다 적어 둔다 */
+ HOL8={설날:"2024-02-10 2025-01-29 2026-02-17 2027-02-07 2028-01-27 2029-02-13 2030-02-03",추석:"2024-09-17 2025-10-06 2026-09-25 2027-09-15 2028-10-03 2029-09-22 2030-09-12"},
+ occ8=()=>{const m=String(A.date||"").match(/^(\d{4})\.\s*(\d+)\.(\d+)(?:\s*–\s*(?:(\d{4})\.\s*)?(\d+)\.(\d+))?/);if(!m)return"";const a=new Date(+m[1],m[2]-1,+m[3]),b=m[5]?new Date(+(m[4]||(+m[5]<+m[2]?+m[1]+1:m[1])),m[5]-1,+m[6]):a,in_=s=>{const[y,o,d]=s.split("-").map(Number),x=new Date(y,o-1,d);return x>=a&&x<=b},y=+m[1];
+  if(in_(y+"-12-25"))return"크리스마스";if(in_(y+"-12-31")||in_(y+1+"-01-01")||in_(y+"-01-01"))return"새해";for(const k in HOL8)if(HOL8[k].split(" ").some(in_))return k;return""},
+ WH8=["혼자 떠난","연인과","친구와","부모님과","아이와","신혼여행","가족과"],
+ /* 제목 추천: 다녀온 곳, 날짜, 함께 간 사람, 명절처럼 앱이 아는 것만 쓴다. [제목, 이름표] */
+ /* 도시가 여럿이라 "메스 외 3곳"이 되면 나라 이름을 쓴다 */
+ nn8=()=>/ 외 \d+곳$/.test(A.name)&&(A.cn||[]).length&&A.cn.length<3?A.cn.join("·"):A.name,
+ head8=p=>{const n=nn8(),y=(String(A.date||"").match(/^\d{4}/)||[""])[0],mo=(String(A.date||"").match(/^\d{4}\.\s*(\d+)/)||[])[1],c=A.cts||[],L=[],add=(t,l)=>{if(t&&!L.some(x=>x[0]===t))L.push([t,l])};
+  if(p.k==="cover"||p.k==="end"){const s=seas(),o=occ8(),d=A.d1?"하루":A.dy_||"";
+   if(p.k==="end"&&A.pages[0])add(T(A.pages[0]),"표지와 같게");add(wrap8(n),"여행지");if(y)add(s?`${y}년 ${s}\n${n}`:`${y}년\n${n}`,s?"계절":"연도");if(A.wc!=null)add(`${WH8[A.wc]}\n${n}`,"동행");
+   if(c.length>1&&c[0]!==c.at(-1))add(`${c[0]}에서\n${c.at(-1)}까지`,"길");if(o)add(`${o}${o==="새해"?"를 맞은":"에 떠난"}\n${n}`,"명절");if(d&&!A.d1)add(`${n}\n${d}`,"기간");if(mo)add(`${mo}월의\n${n}`,"달");if((A.cn||[]).length&&A.cn.length<3&&A.cn.join("·")!==n)add(A.cn.join("·")+" 여행","나라");if(y)add(`${n} ${y}`.length>11?`${n}\n${y}`:`${n} ${y}`,"연도");return L}
+  if(p.k==="toc"){add(A.live?"다녀온 곳":"들를 곳","기본");add(A.live?"지나온 길":"걸어갈 길","길");add(wrap8(n),"여행지");if(c.length>1&&c[0]!==c.at(-1))add(`${c[0]}에서\n${c.at(-1)}까지`,"길");return L}
+  if(p.k==="stp"){add(FM&&S==="dia"?"필름 한 롤":"여행 도장","기본");add(wrap8(n),"여행지");add("다녀온 곳","곳");if(y)add(`${n}\n${y}`,"연도");return L}
+  if(p.k==="art"){add("관람한 작품","기본");if(p.city)add(wrap8(p.city),"장소");return L}
+  const a=nmd8(p),t=p.ct||"";add(wrap8(a),"장소");if(p.ln&&p.ln!==a&&p.ln.length<35)add(wrap8(p.ln,17),"현지 이름");if(t&&t!==a&&!a.includes(t))if(a.length<14)add(`${t}\n${a}`,"도시와 함께");if(t&&t!==a)add(t,"도시");return L},
+ /* 한 곳이 여러 장으로 이어지면 같은 이름이 되풀이되지 않게, 한 장 걸러 현지 이름을 크게 쓰고 우리말 이름은 날짜 줄에 적는다 */
+ LN8=/^[\x20-\u024f’]+$/,alt8=p=>{if(!isPh(p)||!p.ln||!LN8.test(p.ln)||p.ln.length>34||/^(wongo|vert)$/.test(layOf(p))||EAT8.test((p.fn||p.city||"").trim()))return 0;const L=A.pages.filter(q=>isPh(q)&&q.u===p.u&&!noT(q));return L.indexOf(p)%2===1},
+ nm8=p=>alt8(p)?wrap8(p.ln,17):(head8(p)[0]||[nn8()])[0],ko8=p=>alt8(p)&&!pick.get(p)?nmd8(p):"",
+ /* 큰 글씨 아래의 작은 줄: 날짜와 별점. 다이어리와 필름은 장 아래에 날짜가 따로 있다 */
+ sub8=p=>{if(S!=="mag"||!p.day&&p.k!=="end"||/^(vert|mast)$/.test(L8))return"";const d=p.k==="end"?E(A.date):[p.k==="art"?p.city:ko8(p),L8==="num"?"":dt8(p)].filter(Boolean).map(E).join(", ");return d||p.star?`<small class="d8_${d?"":" s_"}">${d}${star(p.star)}</small>`:""},
+ /* 표지의 작은 줄: 제목에 이미 있는 말은 다시 적지 않는다 */
+ cvl8=()=>{const t=T(A.pages[0]).replace(/\n/g," "),c=A.cts||[],w=A.wc==null?"":WN7[A.wc];return[t.includes(A.name)||c.length>1&&c.every(x=>t.includes(x))?"":A.name,w&&t.includes(WH8[A.wc])?A.dy_:A.sub].filter(Boolean).join(", ")},
+ /* 고르는 칸 */
+ HP8=new Map,heads8=p=>{const L=head8(p),n=L.length,i=(HP8.get(p)||0)*4%Math.max(4,Math.ceil(n/4)*4);return L.slice(i,i+4)},
+ cellh8=(p,a)=>`<div class="sg2_ w4_${S==="dia"?"":" mg"}">${heads8(p).map(([t,l],j)=>`<button data-${a}="${j}" aria-pressed="${t===T(p)}"><small>${l}</small>${E(t)}</button>`).join("")}</div>`,
+ my8=p=>p.memo&&mm(p)!==p.memo?p.memo:"",
+ cellm8=(p,a)=>{const v=mm(p),o=my8(p);return `<div class="sg2_ w4_ m8_">${o?`<button data-${a}="my" class="my8_"><small>내가 쓴 말</small>${E(o)}</button>`:""}${wset(p).map((x,j)=>x.wh?`<button class="wh_" data-${a}="wh"><small>${SLN[3]}</small><span>누구와 다녀왔는지<br>고르기</span></button>`:`<button data-${a}="${j}" aria-pressed="${x.t===v}"><small>${x.k===3?WK[A.wc]:SLN[x.k]}</small>${E(x.t)}</button>`).join("")}</div>`},
+ /* 한마디나 제목 하나를 골랐을 때. 고른 것을 한 번 더 누르면 빠진다 */
+ set8=(p,v,h)=>{if(h){if(v==="re"){HP8.set(p,(HP8.get(p)||0)+1);return}const x=heads8(p)[+v];if(x){if(x[0]===nm8(p))pick.delete(p);else pick.set(p,x[0]);textOn(p,1)}return}
+  if(v==="re"){rset(p).i++;return}if(v==="del"){NOTE.set(p,"");return}const t=v==="my"?p.memo:(wset(p)[+v]||{}).t;if(t==null)return;if(mm(p)===t)NOTE.set(p,"");else{NOTE.set(p,t);textOn(p,1)}},
+ pan8=(p,a,h,c="")=>{const n=h?head8(p).length>4:1;return(h?cellh8(p,a):cellm8(p,a))+`<div class="rr_${c}">${n?`<button data-${a}="re">${RRI}다시 고르기</button>`:""}${c?"":`<button data-${a}="own">직접 쓰기</button>`}${!h&&mm(p)&&p.k!=="note"?`<button data-${a}="del">한마디 빼기</button>`:""}</div>`};
+
 let whp=0;
 /* 지금 보는 장(몇 번째, 장소, 문구)을 앱에 알린다. 코멘트가 앨범 창에 달리면 이 이름이 함께 온다 */
 const PGK={art:"관람한 작품",cover:"표지",toc:"지나온 길",stp:"도장",end:"마지막 장",all:"사진 모음"};
@@ -1760,6 +2018,7 @@ const made=()=>{const ru=RU.has(A.id),U={all:new Set,end:new Set,word:new Set},u
   if(p.day&&!(p.gs&&!RC.has(p)))rcd(p).mood.forEach((m,i)=>cnt[m]=(cnt[m]||0)+(i?.6:1)+(p.star===5?.6:0));if(p.day&&!(ru||R)||!ru&&!p.day)use(T(p));const s=its(p).find(o=>o.au);if(s&&!FM&&!OO.has(s.z))s.k=artOf(p)});
  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]),w=whoR(),trip_=(a,k)=>rank([...a,...top.slice(0,5).map((m,i)=>[4-i*.3+(/돌아|떠날/.test(MD[m][6])?k?1:-3:0),MD[m][6],(i||k?"스티커 ":"가장 많이 붙인 스티커: ")+m]),...FREE.map((t,i)=>[1-i*.1,t,"어느 여행에나 어울리는 문구"]),...(A.sb?covL(k).map(([v,t,y])=>[v+(!top.length&&A.who==null?.8:0),t,y]):[])],U,"");
  /* 고른 문구를 먼저 세고, 네 칸에서 장마다 고른다. 한 번 고른 것은 기록이나 동행을 바꾸기 전까지 그대로 */
+ if(A.s8){P.forEach(p=>{p.t=[nm8(p)];p.rw=[];p.why=0});autos();return}
  if(ru&&A.s5){P.forEach(p=>{const k=pick.get(p);if(k&&typeof k==="string"&&!onl_(p))use(k)});for(const p of [...P].sort((a,b)=>onl_(a)-onl_(b))){const i=P.indexOf(p);U.near=new Set([P[i-2],P[i-1],P[i+1]].filter(q=>q&&U.dn&&U.dn.has(q)&&!onl_(q)).flatMap(q=>stem(T(q))));const g=sig5(p);put(p,pick5(p,U),p.k==="cover");(U.dn=U.dn||new Set).add(p);(p.fx=p.fx||{})[g]=p.t[0]}autos();return}
  if(ru){put(P[0],trip_([[3.6,w[1],w[0]+" 여행"],[2.6,w[2],w[0]+" 여행"]]),1);for(const p of P)if(p.k==="toc")put(p,rank(FREE.map((t,i)=>[3-i*.1,t,"어느 여행에나 어울리는 문구"]),U,""))}
  for(const p of [...P].sort((a,b)=>onl_(a)-onl_(b)))if(p.day&&(ru||RC.has(p))){const R=rcd(p);put(p,compose(p,R,U))}
@@ -1785,7 +2044,7 @@ const FPAP={...PAPER.find(x=>x.id==="cr"),id:"fp",name:"미색 종이",pp:"#f8f3
  fsz=(i,W,HT,HW)=>{const r=AR[i]||1;return WIDE(i)?[W,HW]:r<.9?[W*.88,HT]:[W*.94,HT*.86]},
  film_=(p,i,X)=>{const {h,ly,pg,q,tt,pl,fo,tx,FT,root}=X,d=fday(p.date),s=sk(p),ec=`--ev:${evc()}`;
   if(p.k==="cover"){const c=(((ADJ.get(p)||{}).film0||{}).ph)||A.cover,w3=Cv===3,w4=Cv===4,wh=A.wc==null?A.sub:A.wc===3&&(T(p).match(/엄마|아빠/)||[])[0]||WN7[A.wc].replace(/(과|와)$/,""),pl_=pl2_(),
-    rows=[["날짜",A.date],["장소",pl_],[A.wc==null?"기간":"함께",wh]].filter(r=>r[1]).map(r=>`<p><small>${r[0]}</small><span>${E(r[1])}</span></p>`).join(""),z=Math.min(9.2,(rows.length<3?60:47)/Math.max(...T(p).split("\n").map(l=>[...l].reduce((a,x)=>a+(x===" "?.3:.66),0))));
+    rows=[["날짜",A.date],["장소",A.s8&&(A.cts||[A.name]).every(x=>T(p).includes(x))?"":pl_],[A.wc==null?"기간":"함께",wh]].filter(r=>r[1]).map(r=>`<p><small>${r[0]}</small><span>${E(r[1])}</span></p>`).join(""),z=Math.min(9.2,(rows.length<3?60:47)/Math.max(...T(p).split("\n").map(l=>[...l].reduce((a,x)=>a+(x===" "?.3:.66),0))));
    const lab=`<div class="lb fl_"><h3 style="font-size:calc((min(${z.toFixed(2)}cqw,${(z*.49).toFixed(2)}cqh))*var(--tk,1))">${hd(p)}</h3>${rows}${fpost(A.mast,md2_(A.date),"right:1.500cqw;top:1.200cqh;width:27cqw")}</div>`;
    return `<div class="pg d_ dc fc_ v${Cv}_" ${root.slice(0,-1)};${ec}">${w3?"":`<i class="fv_"><b></b></i>`}${prn(c,w3?"left:7cqw;top:9.500cqh;width:86cqw;height:55cqh":w4?"left:15cqw;top:22cqh;width:70cqw;height:38cqh":"left:15cqw;top:16.500cqh;width:70cqw;height:43.500cqh",w3?-.8:w4?1.2:0,fday(A.date.replace(/^\d{4}\.\s*/,""))+(w3?"":ftape("left:50%;top:-2.700cqw;margin-left:-13cqw;width:26cqw",-1)))}${lab}${s}</div>`}
   if(ly==="fs")return froll(h,p,root,pl(),s,fo);
@@ -1812,7 +2071,7 @@ const FPAP={...PAPER.find(x=>x.id==="cr"),id:"fp",name:"미색 종이",pp:"#f8f3
  rest_=p=>{const R=((STP[p.u]||{}).ph||[]).filter(x=>!p.ph.includes(x)&&!GONE.has(A.id+x));return[...phs(p),...(A.s7?R.filter(x=>val_(x)>=20).sort((a,b)=>val_(b)-val_(a)):R)]},
  /* 마지막 장: 숫자를 짧은 글로 */
  kn_=n=>n<1||n>99?String(n):(n===20?"스무":["","열","스물","서른","마흔","쉰","예순","일흔","여든","아흔"][n/10|0]+["","한","두","세","네","다섯","여섯","일곱","여덟","아홉"][n%10]),
- fns_=()=>{const r=A.nsr;if(!r)return `<p class="ns">${A.ns_}</p>`;const [d,pl,st,ph]=r,D=["","하루","이틀","사흘","나흘","닷새","엿새","이레","여드레","아흐레","열흘"][d]||d+"일",c=A.pages[0],m=A.wc===3&&(T(c).match(/엄마|아빠/)||[])[0],w=A.wc==null||A.wc===0?"":A.wc===5?"둘이":m?m+"와":WN7[A.wc];return `<p class="ns fns_">${D} 동안 ${kn_(pl)} 곳을 ${ph?`걷고<br>필름에 ${kn_(ph)} 장을 남겼다`:"걸었다"}${st?`<small>하루 ${st.toLocaleString("en-US")}걸음${w?`, ${w} 나란히`:"씩 걸은 길"}</small>`:""}</p>`},
+ fns_=()=>{const r=A.nsr;if(!r||A.s8)return `<p class="ns">${A.ns_}</p>`;const [d,pl,st,ph]=r,D=["","하루","이틀","사흘","나흘","닷새","엿새","이레","여드레","아흐레","열흘"][d]||d+"일",c=A.pages[0],m=A.wc===3&&(T(c).match(/엄마|아빠/)||[])[0],w=A.wc==null||A.wc===0?"":A.wc===5?"둘이":m?m+"와":WN7[A.wc];return `<p class="ns fns_">${D} 동안 ${kn_(pl)} 곳을 ${ph?`걷고<br>필름에 ${kn_(ph)} 장을 남겼다`:"걸었다"}${st?`<small>하루 ${st.toLocaleString("en-US")}걸음${w?`, ${w} 나란히`:"씩 걸은 길"}</small>`:""}</p>`},
  tocL_=()=>{const use=use_(),nw=p=>{const L=rest_(p).filter(x=>!use.has(x));/* 다른 장과 같은 장면은 피한다 */return A.s7&&L.length>1?pik_(L.slice(0,14),[...use.keys()])[0][0]:L[0]},nw1=p=>{const x=nw(p);if(x&&A.s7)use.set(x,1);return x},Q=A.pages.filter(x=>isPh(x)&&x.day&&x.city&&!/~f$/.test(x.key||""));if(A.stops.length>3||Q.length<=A.stops.length)return A.stops.slice(0,6).map((st,j)=>[st[0],st[2],(st[3]||[]).filter(p=>Array.isArray(p.ph)&&A.pages.includes(p)).map(p=>A.s7?nw1(p):nw(p)).find(Boolean)||rep(j,true)]);const F=Q.filter(nw),R=F.length>3?F:Q,m=Math.min(4,R.length);return Array.from({length:m},(_,k)=>R[Math.round(k*(R.length-1)/(m-1))]).map(x=>[x.city,A.pages.indexOf(x),nw1(x)||phs(x)[0]])},
  sc_toc=()=>A.tl||!A.pages.some(p=>p.k==="toc")?[]:tocL_().map(x=>x[2]),
  froll=(L,p,root,sub,s,fo)=>{const n=L.length,H=n>2?21:n>1?24:30,g=1.1,T0=8.6,D=n*(H+g)+g;return `<div class="pg d_ dk_ fs_" ${root}><div class="fst_" style="top:${T0}cqh;height:${D}cqh"><i></i><i></i>${["TRIPLANET 400","▷ 24A","TRIPLANET 400"].slice(0,n).map((x,k)=>`<u style="top:${(k*(H+g)+H*.38).toFixed(1)}cqh">0${k+1}</u><u class="r_" style="top:${(k*(H+g)+H*.12).toFixed(1)}cqh">${x}</u>`).join("")}</div>${L.map((x,k)=>prn(x,`left:18.500cqw;top:${(T0+g+k*(H+g)).toFixed(2)}cqh;width:63cqw;height:${H}cqh`,0,""," fr_")).join("")}${fl_(`${(T0+D+1.6).toFixed(1)}cqh`,fo?"calc(2.4cqw + 40px)":"3cqh",`<div class="txb">${h3(p,"min(10.600cqw,5.100cqh)")}</div>`+sub,"c")}${s}${fo||""}</div>`},
@@ -1825,7 +2084,7 @@ const FPAP={...PAPER.find(x=>x.id==="cr"),id:"fp",name:"미색 종이",pp:"#f8f3
  /* 자리(x)를 주면 그 장에 빈 곳이 있다는 뜻. 손대지 않은 스티커는 배치를 따라 옮기고, 빈 곳이 없는 배치에서는 숨긴다 */
  skf=(p,x,y,w,r)=>{if(MINI&&MINI<3)return "";if(x!=null){if(!DEX.has(p)||!DFX.has(p)&&!DEX.get(p).length){const o={t:"s",...fau_(p),au:1,x,y,w,r};DEX.set(p,[o]);DFX.set(p,SIG_([o]))}else if(!DFX.has(p))DFX.set(p,SIG_([{t:"s",...fau_(p),au:1}]));const a=its(p).find(o=>o.au&&!o.mv);if(a)Object.assign(a,{x,y,w:a.z==="cut"?w+3:w,r})}return `<div class="its">${its(p).map((o,i)=>x==null&&o.au&&!o.mv?"":item(p,o,i)).join("")}</div>`};
 
-const dia=(p,i,n,o={})=>deco(p,dia_(p,i,n,o)),dia_=(p,i,n,o={})=>{const k=(i+1)%3,s=p.stk||[],F=phs(p),q=o.tn?toned(o.pn||auP(p).id,o.tn):PAPER.find(x=>x.id===o.pp)||paperOf(p),f=FONT.find(x=>x.id===o.ft)||fontOf(p),ly=isPh(p)?o.fl||o.dl||layOf(p):"",cap=(LYS().find(x=>x.id===ly)||{cap:3}).cap,h=isPh(p)?(ly==="full"?[bigT(p,F),...F]:F).filter((x,j,a)=>a.indexOf(x)===j).slice(0,cap):F,ncol=p.nc||["#fff0a6","#dcebc3","#fbd9d0","#d5e4f5"][i%4],kl=`${q.id==="mp"?" p-mp":q.id==="wa"?" p-wa":""}${q.dk?" dk_":""}`,root=`style="${Object.entries(pvars(q)).map(([a,b])=>a+":"+(a==="--k2"&&(ly==="full"||ly==="vell"&&h.some(x=>TALL.has(x)))?"#fff":b.replace(/"/g,"'"))).join(";")};${fv(f,T(p),p)};--hl:var(--h${k});--nc:${ncol}"`,fo=`<div class="fo"><span>${dl(p)}${star(p.star)}</span><span>${E(p.date)}</span></div>`,memo=st=>`<div class="pi${ml(p)}" style="${st}"${mm(p)?"":" hidden"}><small>그날 남긴 말</small>${me(p)}</div>`,tx=(st,z)=>`<div class="txb" style="${st}">${h3(p,z)}</div>`,w=WASH[[].concat(h||[])[0]||stOf(p)[0]||A.cover]||["#f3c9a8","#c9d8b8"],mc=MAP[p.ct]||MAP[((p.k==="end"||p.k==="stp"?[...A.pages].reverse():A.pages).find(x=>MAP[x.ct])||{}).ct],mw_=mc&&need("maps"),bgs=FM?"":`${mc?`<i class="bgm k-m_${mc}${/toc|note/.test(p.k)?" rt":""}"></i>`:""}<i class="bgw k-wash${i%2+1}" style="--w1:${w[0]};--w2:${w[1]}"></i>`,pg=(x,c="")=>`<div class="pg d_${kl}${c}" ${root}>${bgs}${tagh(p,x)}</div>`,
+const dia=(p,i,n,o={})=>deco(p,dia_(p,i,n,o)),dia_=(p,i,n,o={})=>{L8="";const k=(i+1)%3,s=p.stk||[],F=phs(p),q=o.tn?toned(o.pn||auP(p).id,o.tn):PAPER.find(x=>x.id===o.pp)||paperOf(p),f=FONT.find(x=>x.id===o.ft)||fontOf(p),ly=isPh(p)?o.fl||o.dl||layOf(p):"",cap=(LYS().find(x=>x.id===ly)||{cap:3}).cap,h=isPh(p)?(ly==="full"?[bigT(p,F),...F]:F).filter((x,j,a)=>a.indexOf(x)===j).slice(0,cap):F,ncol=p.nc||["#fff0a6","#dcebc3","#fbd9d0","#d5e4f5"][i%4],kl=`${q.id==="mp"?" p-mp":q.id==="wa"?" p-wa":""}${q.dk?" dk_":""}`,root=`style="${Object.entries(pvars(q)).map(([a,b])=>a+":"+(a==="--k2"&&(ly==="full"||ly==="vell"&&h.some(x=>TALL.has(x)))?"#fff":b.replace(/"/g,"'"))).join(";")};${fv(f,T(p),p)};--hl:var(--h${k});--nc:${ncol}"`,fo=`<div class="fo"><span>${dl(p)}${star(p.star)}</span><span>${E(p.date)}</span></div>`,memo=st=>`<div class="pi${ml(p)}" style="${st}"${mm(p)?"":" hidden"}><small>그날 남긴 말</small>${me(p)}</div>`,tx=(st,z)=>`<div class="txb" style="${st}">${h3(p,z)}</div>`,w=WASH[[].concat(h||[])[0]||stOf(p)[0]||A.cover]||["#f3c9a8","#c9d8b8"],mc=MAP[p.ct]||MAP[((p.k==="end"||p.k==="stp"?[...A.pages].reverse():A.pages).find(x=>MAP[x.ct])||{}).ct],mw_=mc&&need("maps"),bgs=FM?"":`${mc?`<i class="bgm k-m_${mc}${/toc|note/.test(p.k)?" rt":""}"></i>`:""}<i class="bgw k-wash${i%2+1}" style="--w1:${w[0]};--w2:${w[1]}"></i>`,pg=(x,c="")=>`<div class="pg d_${kl}${c}" ${root}>${bgs}${tagh(p,x)}</div>`,
   pl=(st="",c="")=>`<div class="pi pl${c}${ml(p)}" style="${st}"${mm(p)?"":" hidden"}><small>그날 남긴 말</small>${me(p)}</div>`,fl=(a,b,x,c="",st="")=>`<div class="fl ${c}" style="top:${a};bottom:${b};${st}">${x}</div>`,tt=(z,l)=>`<div class="txb">${h3(p,z,l)}</div>`,pv_=(i,c,st,r,tp=0)=>po(i,st,r,tp).replace('class="po"',`class="po ${c}"`),FT="calc(2.4cqw + 46px)";
  if(ly==="only"){const r=AR[h[0]]||1;return fullP(h)?`<div class="pg d_ fu on_" ${root}>${onlyL(p)}${tagh(p,onlyT(h))}${sk(p)}</div>`:pg(`${onlyL(p)}${pv_(h[0],"qu",`left:3cqw;top:calc(49cqh - ${(44/r+3).toFixed(2)}cqw);width:94cqw;height:${(88/r+6).toFixed(2)}cqw`,-1)}${sk(p)}`," on_")}
  /* 새 배치. 큰 사진 하나가 가운데이고, 작은 사진은 두 장까지 */
@@ -1838,10 +2097,10 @@ const dia=(p,i,n,o={})=>deco(p,dia_(p,i,n,o)),dia_=(p,i,n,o={})=>{const k=(i+1)%
  if(ly==="quiet"){const m=h[1];return pg(`${pv_(h[0],"qu",m?"left:8cqw;top:11cqh;width:70cqw;height:45cqh":"left:12cqw;top:12cqh;width:76cqw;height:49cqh",0)}${m?pv_(m,"qu","left:56cqw;top:47cqh;width:36cqw;height:21cqh;padding:1.800cqw",0):""}${m?fl("59cqh","26cqh",pl("max-width:44cqw","")) :""}${fl(m?"72cqh":"66.500cqh",FT,tt("min(12.600cqw,6cqh)")+(m?"":pl()),m?"":"c")}${sk(p,m?88:88,m?"74cqh":"61.800cqh",m?16:16,8)}${fo}`," qt_")}
  if(ly==="wongo"){const m=h[1];return pg(`${pv_(h[0],"co",`left:6cqw;top:9.5cqh;width:88cqw;height:${m?39:45}cqh`,0)}${m?po(m,"left:55cqw;top:40cqh;width:38cqw;height:21cqh",4,0):""}${m?fl("51cqh","38cqh",pl("max-width:44cqw")):""}${fl(m?"63.500cqh":"58cqh",FT,`<div class="wg_">${tt("","wongo")}</div>`+(m?"":pl()),"c")}${sk(p,m?12:89,m?"45.500cqh":"52cqh",m?15:16,m?-8:8)}${fo}`)}
  if(ly==="rcpt"){const m=h[1],st=stOf(p),day=p.date.split(" ")[0],cnt=(p.rec||[]).join(" ").match(/이 날 사진 (\d+)장/),R=rcd(p);return pg(`${pv_(h[0],"wh",`left:5cqw;top:9cqh;width:90cqw;height:${m?41:53}cqh`,-1.200,0)}${m?po(m,"left:5cqw;top:45.500cqh;width:42cqw;height:25cqh",-4,-4):""}<div class="rs_w mv" style="left:51cqw;top:${m?39:40}cqh;width:44cqw"><div class="rc_"><b>${E((nm(p)||A.mast).toUpperCase())}</b><u>${[yr_(day),day].filter(Boolean).join(".")}${A.d1?"":`, DAY ${p.day}`}</u><s></s>${R.mood.slice(0,2).map(x=>`<span><i style="font-style:normal">${E(x)}</i><i style="font-style:normal">1</i></span>`).join("")}<span><i style="font-style:normal">사진</i><i style="font-style:normal">${cnt?cnt[1]:h.length}</i></span>${p.star?`<span><i style="font-style:normal">별점</i>${star(p.star)}</span>`:""}<s></s>${pl(""," in")}<em></em></div></div>${fl("75.500cqh",FT,tt(narrow(p,86,13.6,6.2)),"","justify-content:center")}${sk(p,m?90:90,m?"36.500cqh":"37.500cqh",17,9)}${fo}`)}
- if(ly==="card"){const st=stOf(p),e=st,dt=p.date.split(" ")[0];return pg(`${pv_(h[0],"cd_","left:4cqw;top:9cqh;width:90cqw;height:42cqh",-1.800,0)}<div class="pc_ mv" style="left:5cqw;top:48.500cqh;width:91cqw;bottom:8.800cqh"><div>${tt(narrow(p,47,12.4,5.7))}${pl()}</div><div><span class="sk sta">${skb("","sta",e,nm(p),dt,dn_(p))}</span>${p.city?`<p>${E(p.city)}에서</p>`:""}<p>${E(p.date)}</p><p>${A.d1?p.tm:`${p.day}일째 되는 날`}</p></div></div>${sk(p,87,"46.500cqh",17,9)}${fo}`)}
+ if(ly==="card"){const st=stOf(p),e=st,dt=p.date.split(" ")[0];return pg(`${pv_(h[0],"cd_","left:4cqw;top:9cqh;width:90cqw;height:42cqh",-1.800,0)}<div class="pc_ mv" style="left:5cqw;top:48.500cqh;width:91cqw;bottom:8.800cqh"><div>${tt(narrow(p,47,12.4,5.7))}${pl()}</div><div><span class="sk sta">${skb("","sta",e,nm(p),dt,dn_(p))}</span>${p.city&&!A.s8?`<p>${E(p.city)}에서</p>`:""}<p>${E(p.date)}</p><p>${A.d1?p.tm:`${p.day}일째 되는 날`}</p></div></div>${sk(p,87,"46.500cqh",17,9)}${fo}`)}
  if(ly==="env"){const [a,b,c]=h;return pg(`<i class="eb_" style="--ec:${q.ec||ncol}"></i>${c?po(c,"left:3cqw;top:10cqh;width:52cqw;height:40cqh",-7,0):""}${b?po(b,`left:${c?45:41}cqw;top:9.500cqh;width:${c?52:54}cqw;height:41cqh`,6,0):""}${b?po(a,`left:${c?19:7}cqw;top:${c?15:14}cqh;width:${c?62:62}cqw;height:45cqh`,-1.500,0):po(a,"left:11cqw;top:9.500cqh;width:78cqw;height:50cqh",-2,0)}<div class="ev_ mv" style="--ec:${q.ec||ncol}"><i></i><i></i>${fl("38%","3%",tt("min(12.800cqw,6cqh)")+pl(),"c")}</div>${sk(p,50,T(p).split("\n").length>2?"59.500cqh":"60.500cqh",19,-4)}${fo}`," ev")}
  /* 표지: 속지에 붙이는 폴라로이드와 테이프는 쓰지 않는다. 기본은 천에 창을 낸 모양 */
- if(p.k==="cover"){const f=((ADJ.get(p)||{}).dia0||{}).ph||A.cover;return `<div class="pg d_ dc v${Cv}${up(f)?" up":""}"><div class="bd">${im(A.cover,"","",1)}<div class="lb"><h3 style="font-size:calc((${tz(T(p))})*var(--tk,1))">${hd(p)}</h3><p>${E(A.name)}, ${E(A.sub)}<br>${E(A.date)||"&nbsp;"}</p></div>${Cv===3?"":gs(stOf(p),"pho","right:4.200cqw;bottom:2.700cqh;width:min(19.500cqw,9.500cqh)",7)}<span class="cap" aria-hidden="true">${E(A.mast)} ${A.date.slice(0,4)}</span></div>${sk(p)}</div>`}
+ if(p.k==="cover"){const f=((ADJ.get(p)||{}).dia0||{}).ph||A.cover;return `<div class="pg d_ dc v${Cv}${up(f)?" up":""}"><div class="bd">${im(A.cover,"","",1)}<div class="lb"><h3 style="font-size:calc((${tz(T(p))})*var(--tk,1))">${hd(p)}</h3><p>${E(A.s8?cvl8():A.name+", "+A.sub)}<br>${E(A.date)||"&nbsp;"}</p></div>${Cv===3?"":gs(stOf(p),"pho","right:4.200cqw;bottom:2.700cqh;width:min(19.500cqw,9.500cqh)",7)}<span class="cap" aria-hidden="true">${E(A.mast)} ${A.date.slice(0,4)}</span></div>${sk(p)}</div>`}
  /* 지나온 길: 들른 곳을 폴라로이드로 차례대로 겹쳐 놓는다 */
  if(mpOn(p))return pg(`${mapb(p)}${tx("top:10cqh")}${sk(p)}`," mpd_");
  if(p.k==="toc"&&A.tl)return pg(`${tx("top:10cqh")}${tl_(1)}${sk(p)}`);
@@ -1919,7 +2178,7 @@ const FX=[...FONT.map(f=>({...f})),...MFONT.filter(f=>/got|dot/.test(f.id)).map(
  mir=v=>v.split("\n").map(l=>`<span>${E(l)||"\u200b"}</span>`).join("\n")+(v.endsWith("\n")?"\u200b":""),
  fitw=()=>{const t=document.querySelector(".tf_");if(!t)return;const f=tfont();/* 새 글씨는 장에 붙을 크기 그대로 보여 준다 */if(txm==="x"){t.style.setProperty("--bz",(xt().w/100*leaf().offsetWidth*f.z).toFixed(1)+"px");return}const v=$("ew").value||"글씨 쓰기",w=sc.clientWidth-112;WD.font=`${f.w} 100px ${f.ff}`;const m=Math.max(...v.split("\n").map(l=>WD.measureText(l).width))/100;t.style.setProperty("--bz",(txm==="m"?v.length>26?25:29:Math.max(20,Math.min(46,.76*w/m))).toFixed(1)+"px")},
  lit_=s=>{if(s.tc)return s.tb!=="2"&&lum(s.tc)>.5;const e=txm==="t"?leaf().querySelector("h3"):txm==="m"?mi():0;if(!e)return false;const c=getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(Number);return lum(hx(c))>.5},
- tbox=()=>{const s=tst(),f=tfont(),v=txv(),pap=txm==="m"&&S==="dia";$("ph").toggleAttribute("data-lt",pap||!lit_(s));return `${s.ts?`<label class="sz_"><input type="range" id="ts_" min="${txm==="x"?40:70}" max="${txm==="x"?240:135}" value="${s.ts}" aria-label="글씨 크기"></label>`:""}<div class="tf_ b${s.tb||0}_${pap?" nt_":""}${txm==="x"?" nx_":""}" style="font-family:${f.ff.replace(/"/g,"'")};font-weight:${f.w};line-height:${Math.max(1.12,f.lh)};--ts:${txm==="t"?(s.ts||100)/100:1};--ta:${{l:"left",r:"right"}[s.ta]||"center"}${s.tc?`;--tc:${s.tc};--tx2:${ctr_(s.tc)}`:""}${pap?`;--nc:${page().nc||"#fff0a6"}`:""}"><div class="mr_" aria-hidden="true">${mir(v)}</div><textarea id="ew" rows="1" maxlength="${txm==="t"?34:44}" placeholder="글씨 쓰기" aria-label="${{t:"큰 문구",m:"그날 남긴 말",x:"새 글씨"}[txm]}">${E(v)}</textarea><p class="enl_">${E(enl_())}</p></div>`},enl_=()=>{const p=page(),x=txm==="t"&&S==="mag"&&enFit(p)&&enOf(p);return x?x[0]:""},
+ tbox=()=>{const s=tst(),f=tfont(),v=txv(),pap=txm==="m"&&S==="dia";$("ph").toggleAttribute("data-lt",pap||!lit_(s));return `${s.ts?`<label class="sz_"><input type="range" id="ts_" min="${txm==="x"?40:70}" max="${txm==="x"?240:135}" value="${s.ts}" aria-label="글씨 크기"></label>`:""}<div class="tf_ b${s.tb||0}_${pap?" nt_":""}${txm==="x"?" nx_":""}" style="font-family:${f.ff.replace(/"/g,"'")};font-weight:${f.w};line-height:${Math.max(1.12,f.lh)};--ts:${txm==="t"?(s.ts||100)/100:1};--ta:${{l:"left",r:"right"}[s.ta]||"center"}${s.tc?`;--tc:${s.tc};--tx2:${ctr_(s.tc)}`:""}${pap?`;--nc:${page().nc||"#fff0a6"}`:""}"><div class="mr_" aria-hidden="true">${mir(v)}</div><textarea id="ew" rows="1" maxlength="${txm==="t"?34:44}" placeholder="글씨 쓰기" aria-label="${{t:A.s8?"제목":"큰 문구",m:"그날 남긴 말",x:"새 글씨"}[txm]}">${E(v)}</textarea><p class="enl_">${E(enl_())}</p></div>`},enl_=()=>{const p=page(),x=txm==="t"&&S==="mag"&&enFit(p)&&enOf(p);return x?x[0]:""},
  pal=()=>[...new Set(["#ffffff","#1c1c1a",...COLORS[A.id].map(c=>c.col),...Object.values(HUES).map(h=>h.pp),...Object.values(HUES).map(h=>OK.hex(.62,.13,OK.lch(h.col)[2]))])];
 /* 스티커 찾기: 그림 이름과 기분 스티커, 해시태그로 찾는다 */
 const names=k=>[k,onm(k,kz),SKS2[k]||"",...MOOD.filter(m=>m[3]===k).map(m=>m[0]),...Object.keys(TAGART).filter(t=>TAGART[t]===k)].join(" "),
@@ -1938,7 +2197,7 @@ const tray=()=>{if(!ed)return;const p=page(),dia=S==="dia",R_=$("ph"),h=$("eh"),
  R_.dataset.m=M;R_.dataset.t=tl;R_.dataset.lv=lv;{const c=leaf().classList;c.toggle("eT",tl==="tx"&&txm==="t");c.toggle("eM",tl==="tx"&&txm==="m");c.toggle("eX",tl==="tx"&&txm==="x")}$("eu").disabled=!H.length;
  /* 위 가운데: 간단히 고칠 때는 디자인 둘, 직접 꾸밀 때는 장 이름, 색이나 글씨를 고를 때는 어디까지 바꿀지 */
  $("en").innerHTML=(tl==="bg"&&bk_!=="la"||sty_&&txm==="t")&&cur?[["0","이 장만"],["1","모든 장"]].map(x=>`<button data-sa="${x[0]}" aria-pressed="${+x[0]===sa}">${x[1]}</button>`).join(""):(M==="idle"||M==="pop")&&lv==="e"?DSG_():M==="idle"||tl==="pg"?`<button data-pgs aria-expanded="${tl==="pg"}" aria-label="${E(pnm(p))}, 모든 장 보기">${E(pnm(p))}${ico(`<path d="M6.500 ${tl==="pg"?"14.500l5.500-5.500 5.500 5.500":"9.500l5.500 5.500 5.500-5.500"}"/>`)}</button>`:"";
- if(M==="idle"||M==="pop")$("rl").innerHTML=lv==="e"?EZ.map(([k,n])=>`<button data-ez="${k}" aria-expanded="${tl==="ez"&&ez===k}"${ezn(k)?"":" disabled"}>${PK[k]}${n}</button>`).join("")+`<button class="ow_" data-lv="o">${PK.own}직접 꾸미기</button>`:`<button class="bk_" data-lv="e" aria-label="간단히 고치기로 돌아가기">${ico('<path d="M14.500 5.500L8 12l6.500 6.500"/>')}</button>`+[["tx","글씨"],["sk","스티커"],["ph","사진"],["pl","장소"],["bg","모양","la"]].map(x=>`<button data-tb="${x[0]}">${PK[x[2]||x[0]]}${x[1]}</button>`).join("");
+ if(M==="idle"||M==="pop")$("rl").innerHTML=lv==="e"?EZ.map(([k,n])=>`<button data-ez="${k}" aria-expanded="${tl==="ez"&&ez===k}"${ezn(k)?"":" disabled"}>${PK[k]}${k==="tx"&&A.s8?page().day&&page().k!=="art"?"한마디":"다른 제목":n}</button>`).join("")+`<button class="ow_" data-lv="o">${PK.own}직접 꾸미기</button>`:`<button class="bk_" data-lv="e" aria-label="간단히 고치기로 돌아가기">${ico('<path d="M14.500 5.500L8 12l6.500 6.500"/>')}</button>`+[["tx","글씨"],["sk","스티커"],["ph","사진"],["pl","장소"],["bg","모양","la"]].map(x=>`<button data-tb="${x[0]}">${PK[x[2]||x[0]]}${x[1]}</button>`).join("");
  R_.toggleAttribute("data-sl",M==="idle"&&!!sel);R_.style.setProperty("--if",dia?"var(--hw)":'"TH mar","Gowun Batang"');
  const key=[tl||(sel?"sel":"idle"),S,cur&&1,bk_,ci_,kz,txm,tr_,rct,sqo,ez].join(),first=key!==tk,y=t.scrollTop;tk=key;let H_="",B="";
  if(M==="idle"){if(sel)B=cxr();}
@@ -1968,10 +2227,11 @@ const tray=()=>{if(!ed)return;const p=page(),dia=S==="dia",R_=$("ph"),h=$("eh"),
    B=rct==="m"?`<div class="mo6">${mo_.map(x=>`<button data-rm="${x}" aria-pressed="${R.mood.includes(x)}">${STK[x]}${x}</button>`).join("")}</div>`:rct==="g"?`<div class="tg6">${BANK.map(b=>b[0]).filter(x=>!TAGS_||TAGS_.includes(x)).map(x=>`<button data-rg="${x}" aria-pressed="${R.tags.includes(x)}"><i>#${x}</i></button>`).join("")}</div>`:`<div class="ra_">${[1,2,3,4,5].map(n=>`<button class="${n<=R.star?"on":""}" data-rs="${n}" aria-label="별점 ${n}점" aria-pressed="${n===R.star}">${ico('<path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.9z"/>')}</button>`).join("")}</div>`}
  /* 글씨: 먼저 고를 문구만 보여 준다. Aa를 누르면 글꼴, 색, 맞춤, 바탕이 한 화면에 나온다 */
  if(tl==="tx"){const v=txv(),s=tst(),c=cov_(),un=[...new Set(txm==="t"?[]:txm==="m"?[...recom(p),...SAY.filter(x=>!barr(x)).map(x=>word(x,p)),...MOOD.map(m=>m[8])]:[])];
-  H_=pick_([["t",cur?"문구":"제목"],...(p.day?[["m","한마디"]]:[]),...(cur?[["x","새 글씨"]]:[])],txm,"tm")+(c||txm==="x"?"":`<button class="aa_" data-tr aria-pressed="${tr_==="f"}" aria-label="글꼴과 색">Aa</button>`);
+  H_=pick_([["t",cur&&!A.s8?"문구":"제목"],...(p.day?[["m","한마디"]]:[]),...(cur?[["x","새 글씨"]]:[])],txm,"tm")+(c||txm==="x"?"":`<button class="aa_" data-tr aria-pressed="${tr_==="f"}" aria-label="글꼴과 색">Aa</button>`);
   if(sty_){const fr=txm==="m"?HAND.map(x=>["hw",x,x.id===Hw]):txm==="x"?FX.map(x=>["fx",x,x.id===(xt().f||"pen")]):(L=>L.map(x=>["ff",x,x.id===fontOf(p).id]))(dia?FONT:MFONT),al=s.ta||(txm==="x"?"c":/^(arch|moon|wongo|env|pano|quo)$/.test(layOf(p))?"c":"l");
    B=`<div class="fg_" role="group" aria-label="글꼴">${fr.map(([d,x,on])=>`<button data-${d}="${x.id}" aria-pressed="${on}" style="font-family:${x.ff.replace(/"/g,"'").replace(/TH (sgn|rnd|let|thn|hrt|dip)\b(?!2)/,"TN $1")};font-weight:${x.w||400};font-size:${/mar|got|dot/.test(x.id)?14.5:x.id==="yeo"?16.5:20}px">${x.name}</button>`).join("")}</div>`+(txm==="m"?"":`<div class="dg_" role="group" aria-label="글씨 색"><button class="ey_" data-ey="tc" aria-label="사진에서 색 집기">${IG.ey}</button>${txm==="t"?`<button data-tc="" aria-label="저절로 맞춘 색" aria-pressed="${!s.tc}"><i style="--c:#4a4a4c">A</i></button>`:""}${pal().map(q=>`<button data-tc="${q}" aria-label="글씨 색 ${q}" aria-pressed="${q===s.tc}"><i style="--c:${q}"></i></button>`).join("")}</div>
    <div class="ab_"><span role="group" aria-label="맞춤">${[["l","왼쪽"],["c","가운데"],["r","오른쪽"]].map(x=>`<button data-ta="${x[0]}" aria-label="${x[1]} 맞춤" aria-pressed="${x[0]===al}">${IG.al[x[0]]}</button>`).join("")}</span><span role="group" aria-label="글씨 바탕">${[["0","바탕 없음"],["1","형광펜"],["2","바탕 채우기"]].map(x=>`<button data-tbg="${x[0]}" aria-label="${x[1]}" aria-pressed="${x[0]===(s.tb||"0")}"><b class="bg${x[0]}_">가</b></button>`).join("")}</span></div>`)}
+  else if(A.s8)B=whp?whos_("q"):pan8(p,"q",txm==="t"," o_")+(txm==="m"&&A.wc!=null?`<button class="evy_" data-q="wh">동행 바꾸기</button>`:"")+(txm==="m"&&p.day?`<button class="evy_" data-tb="rc">기분과 별점 고치기</button>`:"");
   else B=txm==="m"?`<div class="sl_">${un.map(q=>`<button data-sy="${E(q)}" aria-pressed="${q===v}">${E(q).replace(/\n/g," ")}</button>`).join("")}${p.k==="note"?"":`<button class="no_" data-sy="" aria-pressed="${!v}">한마디 없음</button>`}</div>`:
    whp?whos_("q"):cells_(p,"q",v)+`<div class="rr_ o_"><button data-q="re">${RRI}문구 다시 고르기</button></div>${A.wc==null?"":`<button class="evy_" data-q="wh">동행 바꾸기</button>`}${p.day&&p.k!=="art"?`<button class="evy_" data-tb="rc">기분과 별점 고치기</button>`:""}${!dia&&enFit(p)?`<button class="evy_" data-eg="${enOf(p)?"n":"y"}">영어 문구 ${enOf(p)?"빼기":"넣기"}</button>`:""}`;
   R_.dataset.sy=+sty_;const w=$("tw");if(first||!w.firstChild||document.activeElement!==$("ew"))w.innerHTML=useF(tbox()),fitw()}else if($("tw").firstChild)$("tw").innerHTML="",R_.removeAttribute("data-lt");
@@ -1987,7 +2247,7 @@ const cxr=()=>{const k=kind(),e=ele();if(!e)return"";const pan=e.classList.conta
  return `<div class="cx_">${B.map(x=>`<button data-cx="${x[0]}">${x[2]}${x[1]}</button>`).join("")}</div>`};
 /* 기록을 바꾸면 그 장을 다시 고른다. 직접 쓴 문구와 옮긴 자리는 그대로 둔다 */
 const recs=d=>{const p=page(),R=JSON.parse(JSON.stringify(rcd(p))),flip=(L,x)=>{const i=L.indexOf(x);i<0?L.unshift(x):L.splice(i,1)},b4=T(p);keep();pin(p);if(p.gs&&!RC.has(p)&&d.rm&&!R.mood.includes(d.rm))R.mood=[];if(d.rs)R.star=R.star===+d.rs?0:+d.rs;if(d.rm){flip(R.mood,d.rm);R.mood.length=Math.min(3,R.mood.length)}if(d.rg)flip(R.tags,d.rg);
- if(JSON.stringify(R)===JSON.stringify(base(p)))RC.delete(p);else RC.set(p,R);const own_=typeof pick.get(p)==="string"&&!(A.s5&&KNOWN.has(pick.get(p)));if(!own_)pick.delete(p);draw(1);if(own_&&!d.rs)say("직접 쓴 문구는 그대로 두었어요");else if(T(p)!==b4)wr_()};
+ if(JSON.stringify(R)===JSON.stringify(base(p)))RC.delete(p);else RC.set(p,R);const own_=typeof pick.get(p)==="string"&&!(A.s5&&KNOWN.has(pick.get(p)));if(!own_)pick.delete(p);draw(1);if(own_&&!d.rs&&!A.s8)say("직접 쓴 문구는 그대로 두었어요");else if(!A.s8&&T(p)!==b4)wr_()};
 const wr_=()=>{const h=leaf().querySelector("h3");if(h){h.classList.remove("wr_");void h.offsetWidth;h.classList.add("wr_")}};
 const rule=()=>{keep();RU.has(A.id)?RU.delete(A.id):RU.add(A.id);A.pages.forEach(p=>typeof pick.get(p)==="number"&&pick.delete(p));draw(1)};
 /* 한마디 추천: 그날의 태그, 별점, 걸음 수, 날짜와 맞는 말을 먼저 보여 준다. 고르는 것은 사용자 */
@@ -2109,7 +2369,7 @@ const tapEd=(e,b,d)=>{if(e.target.closest("#wr")){if(grab.mv||eyd){grab.mv=eyd=0
  else if("sy" in d){keep();note(p,d.sy);dty=1;$("tw").innerHTML=useF(tbox());fitw();tray()}
  else if(d.rt){rct=d.rt;tray();fitz()}
  else if(d.eg){keep();setPG(p,"eg",d.eg);draw(1)}
- else if(d.q==="wh"){whp=+!whp;tray()}else if(/^w\d$/.test(d.q||"")){keep();setWho(+d.q[1]);whp=0;draw(1);tray()}else if(d.q){keep();if(d.q==="re")reroll(p);else setw(p,wset(p)[+d.q].t);textOn(p,1);draw(1);if(tl==="rc")wr_();else{dty=1;$("tw").innerHTML=useF(tbox());fitw()}}
+ else if(d.q==="wh"){whp=+!whp;tray()}else if(/^w\d$/.test(d.q||"")){keep();setWho(+d.q[1]);whp=0;draw(1);tray()}else if(d.q&&A.s8){keep();set8(p,d.q,txm==="t");draw(1);if(d.q!=="re"){dty=1;$("tw").innerHTML=useF(tbox());fitw()}tray()}else if(d.q){keep();if(d.q==="re")reroll(p);else setw(p,wset(p)[+d.q].t);textOn(p,1);draw(1);if(tl==="rc")wr_();else{dty=1;$("tw").innerHTML=useF(tbox());fitw()}}
  else if(d.ad)add(/sta|tic/.test(kz)?{t:"s",z:kz,k:(p.stk||["행복"])[0],e:+d.ad,w:17,r:-6}:{t:"s",z:d.az||kz,k:d.ad,w:19,r:-6});
  else if(d.gd)add({t:"g",e:+d.gd,w:27,r:-8},"꾹! 끌어서 옮길 수 있어요");
  else if("cam" in d)$("cam").click();else if("fl" in d)flip();
@@ -2136,21 +2396,23 @@ const DSGN=STY,DSG_=()=>DSGN.map(x=>`<button data-s="${x[0]}" aria-pressed="${x[
  turns=x=>{const o=[],m=Math.max(...x.pl.map(y=>y[1].length));for(let k=0;k<m;k++)for(const y of x.pl)if(y[1][k])o.push(y[1][k]);return o},
  shots=p=>{const e=bigp();if(!e)return[];const q=pof(e),now=q.p,first=isPh(p)?p.ph[+q.h||0]:p.k==="cover"?A.cover:p.ph,D=boxd(),day=isPh(p)?D.filter(x=>x.d===p.day).map(turns):(p.k==="end"?[...D].reverse():D).map(turns),L=[];for(let k=0;k<Math.max(0,...day.map(x=>x.length));k++)for(const d of day)if(d[k])L.push(d[k]);if(A.s7)L.sort((a,b)=>val_(b)-val_(a));
   if(A.nw&&!isPh(p))return[...new Set([first,...L])].slice(0,20);const on=new Set([...inAlb(),...A.stops.map((_,j)=>rep(j,true))]);on.delete(now);if(A.nw)phs(p).forEach(i=>on.delete(i));const R=L.filter(i=>i!==first&&(i===now||!on.has(i))),ly=isPh(p)&&(LYS()).find(x=>x.id===layOf(p)),V=ly&&ly.tall?R.filter(i=>TALL.has(i)||i===now):R;return[first,...(V.length>3?V:R)].filter((i,k,a)=>i===now||!k&&(A.nw||!on.has(i))||k&&a.indexOf(i)===k).slice(0,isPh(p)?99:12)},
- ezn=k=>{const p=page();if(k==="pl"&&p.k==="toc")return pinL().length>0;return k==="tx"?words(p).length>1:k==="la"?looks(p).length>1:k==="ph"?shots(p).length>1:!!bigp()},
+ ezn=k=>{const p=page();if(A.s8&&k==="tx")return true;if(k==="pl"&&p.k==="toc")return pinL().length>0;return k==="tx"?words(p).length>1:k==="la"?looks(p).length>1:k==="ph"?shots(p).length>1:!!bigp()},
  /* 단추를 누르면 후보가 그 단추 위로 펼쳐진다. 다시 누르거나 장을 누르면 접힌다. 장소는 아직 없으면 바로 하나 붙이고 펼친다 */
  easy=k=>{const p=page();sel=null;if(tl==="ez"&&ez===k){cls();return}if(k==="pl"&&p.k!=="toc"&&!its(p).some(o=>o.t==="l")){keep();tagp(places(p)[0]);sel=null}ez=k;use("ez")},
  /* 펼친 칸에서 고르기 */
  /* 문구를 빼고 넣기. 뺄 때 쓰던 모습을 적어 두었다가, 문구를 고르면 그 모습으로 돌아온다 */
  textOn=(p,on)=>{if(!isPh(p)||noT(p)===!on)return;const K=LK(),a=AU.get(p)[K],m=WLL.get(p)||{};if(!on){WLL.set(p,{...m,[K]:layOf(p)});setPG(p,K,a==="only"?"":"only");return}
   let v=m[K]||a;if(v==="only")v=p.ph.length<2&&TALL.has(phs(p)[0])?S==="dia"?FM?"f1":"full":"now":looks(p).find(x=>x!=="only");setPG(p,K,v===a?"":v)},
- setz=v=>{const p=page(),L=its(p),o=L.find(o=>o.t==="l");if(v==="go"){sel=o?{o}:null;use("pl");return}if(ez==="tx"&&v==="wh"){whp=+!whp;tray();return}if(ez==="tx"&&/^w\d$/.test(v)){keep();setWho(+v[1]);whp=0;draw(1);tray();return}if(v==="own"){sel=null;txm="t";use.t=1;use("tx");const e=$("ew");e.focus({preventScroll:true});e.setSelectionRange(0,e.value.length);return}keep();
-  if(ez==="tx"){if(v==="no")textOn(p,0);else{if(v==="re")reroll(p);else setw(p,wset(p)[+v].t);textOn(p,1)}draw(1);wr_()}
+ setz=v=>{const p=page(),L=its(p),o=L.find(o=>o.t==="l");if(v==="go"){sel=o?{o}:null;use("pl");return}if(ez==="tx"&&v==="wh"){whp=+!whp;tray();return}if(ez==="tx"&&/^w\d$/.test(v)){keep();setWho(+v[1]);whp=0;draw(1);tray();return}if(v==="own"){sel=null;txm=A.s8&&p.day&&p.k!=="art"?"m":"t";use.t=1;use("tx");const e=$("ew");e.focus({preventScroll:true});e.setSelectionRange(0,e.value.length);return}keep();
+  if(ez==="tx"&&A.s8){if(v==="no")textOn(p,noT(p)?1:0);else set8(p,v,!p.day||p.k==="art");draw(1)}
+  else if(ez==="tx"){if(v==="no")textOn(p,0);else{if(v==="re")reroll(p);else setw(p,wset(p)[+v].t);textOn(p,1)}draw(1);wr_()}
   else if(ez==="la"){if(isPh(p)){const K=LK();setPG(p,K,v===AU.get(p)[K]?"":v)}else if(S==="dia"&&!cur)Cv=+v;else if(S==="dia")setPG(p,"pp",v==="auto"&&!Pp?"":v);else if(cur)setPG(p,"cl",v==="auto"&&!Cl?"":v);else Cl=v==="auto"?"":v;draw(1)}
   else if(ez==="ph"){sel={j:+bigp().dataset.w};swapPh(v);sel=null;hold()}
   else if(v==="off"){L.splice(L.indexOf(o),1);redo()}else if(o){o.z=v;redo();if(!o.mv)seat(o)}else{tagp(places(p)[0],v);sel=null;hold()}
   if(ez!=="pl")its(p).forEach(o=>o.t==="l"&&!o.mv&&seat(o));tray()},
  /* 펼친 칸의 내용 */
  popz=p=>{const dia=S==="dia";if(ez==="pl"&&p.k==="toc")return mapz(p);
+  if(ez==="tx"&&A.s8)return whp?whos_("zv"):pan8(p,"zv",!p.day||p.k==="art")+`<div class="lk_">${p.day&&p.k!=="art"?whb_("zv"):""}${isPh(p)?`<button class="nt_" data-zv="no" aria-pressed="${noT(p)}">글씨 없이 사진만</button>`:""}</div>`;
   if(ez==="tx")return whp?whos_("zv"):cells_(p,"zv",noT(p)?"":T(p))+`<div class="rr_"><button data-zv="re">${RRI}문구 다시 고르기</button><button data-zv="own">직접 쓰기</button></div><div class="lk_">${whb_("zv")}${isPh(p)?`<button class="nt_" data-zv="no" aria-pressed="${noT(p)}">문구 없이 사진만</button>`:""}</div>`;
   if(ez==="ph"){const now=bigp()&&pof(bigp()).p;return `<div class="zp_">${shots(p).map(i=>`<button data-zv="${i}" aria-label="${E((rdyOf(i)||info(i)||{at:"사진"}).at)}" aria-pressed="${i===now}"><i style="${!rdyOf(i)&&info(i)?th(i):`background-image:url(${src(i)})`}"></i></button>`).join("")}</div>`}
   if(ez==="la"){const v=look(p),L=looks(p);if(isPh(p)){const K=LK(),N=LYS(),n=L.length;return `<div class="ly6_" style="--c:${n<8?Math.max(n,5):Math.min(7,Math.ceil(n/2))}">${L.map(id=>`<button data-zv="${id}" aria-label="${E(N.find(x=>x.id===id).name)}" aria-pressed="${id===v}"><span class="mi_">${mini_(p,cur,{[K]:id})}</span></button>`).join("")}</div>`}
