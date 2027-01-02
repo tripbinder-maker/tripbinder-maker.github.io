@@ -25664,13 +25664,14 @@ H9.done=function(home,H){ if(NT.old()) return; var card=home.querySelector(".p75
   card.parentNode.insertBefore(s,card); var tg=s.querySelector(".h9-tg"), a=card.querySelector(".p753ddr"), b=card.querySelector(".p753foot"); if(a) tg.appendChild(a); if(b) tg.appendChild(b); card.remove();
   [".p753top",".nt-home",".p753list",".p753fab"].forEach(function(q){ var x=home.querySelector(":scope>"+q); if(x) x.remove(); });
   var add=function(c,h){ var x=document.createElement("section"); x.className="h9 h9-b "+c; x.innerHTML=h; s.after(x); s=x; };
+  /* 01-02 22:19 현민 님 "이건 2번째로 보내자": 다음 여행은 첫 칸 바로 아래 */
+  if(!ro) add("h8 x984n",'<div class="h9-h"><b>다음 여행은 어디로 갈까요?</b></div><button type="button" class="nt-hi" data-nth="say"><span>가고 싶은 곳 적기</span><i class="go">'+NT.ic("up")+'</i></button><div class="c984n"><button type="button" data-nth="paste">짜 둔 일정 붙여넣기</button><button type="button" data-nth="gen">궁금한 것 물어보기</button></div><div data-p811></div>');
   add("",'<div class="h9-h"><b>하루씩 돌아보기</b></div><div class="h9-d">'+H.D.map(function(d,i){ if(d.cont) return ""; var q=""; (d.stops||[]).some(function(z){ return z&&H9.own6(z)&&!!(q=H9.pic(z)); }); var w=!q&&!H9.day(d)&&H9.wait(d), p=w?"":q||H9.day(d)||H9.city(String(d.city||"").trim(),150), m=/^\d+-(\d+)-(\d+)$/.exec(d.date||""); return '<button type="button" data-hm="day" data-i="'+i+'"><i'+(w?' class="w960"':"")+' style="'+p+'">'+(p||w?"":EM("pin"))+'</i><small>'+dayNo(i)+'일차'+(m?", "+(+m[1])+"월 "+(+m[2])+"일":"")+'</small><b>'+e(H9.ti(d))+'</b></button>'; }).join("")+'</div>');
   /* 마음에 남은 곳: 한 줄이 있는 곳 먼저, 그다음 스티커나 별점 */
   var L=rec.filter(function(x){ return !(+x.s.rating>0&&+x.s.rating<3); }).map(function(x,k){ return {x:x,w:(x.s.review?4:0)+(x.n?2:0)+(+x.s.rating||0)/5+((x.s.mood||[]).length?1:0),k:k}; }).sort(function(a,b){ return b.w-a.w||a.k-b.k; }).slice(0,8).sort(function(a,b){ return a.k-b.k; });
   if(L.length) add("",'<div class="h9-h"><b>마음에 남은 곳</b></div><div class="h9-d l984">'+L.map(function(y){ var x=y.x, z=x.s, K=window.__STKI||{}, m=(z.mood||[]).filter(function(k){ return K[k]; })[0]; return '<button type="button" data-hm="day" data-i="'+x.i+'"><i style="'+(H9.pic(z)||H9.city(String(H.D[x.i].city||"").trim(),150))+'">'+(m?'<em aria-label="'+e(m)+'">'+K[m]+'</em>':"")+'</i><b>'+e(H9.nm(z))+'</b><small>'+e(z.review?String(z.review):(z.tags||[]).length?z.tags.slice(0,2).map(function(t){ return "#"+t; }).join(" "):m||(+z.rating||0)+"점")+'</small></button>'; }).join("")+'</div>');
   if(!ro){ var row=function(at,ic,c,b,t,u){ return '<button type="button" class="h9-i" '+at+'><i class="em c984" style="--a:'+c[0]+';--b:'+c[1]+'">'+EM(ic)+'</i><span><b>'+b+'</b><small>'+t+'</small></span><u>'+u+'</u></button>'; };
-    add("",'<div class="h9-h"><b>여행 정리하기</b></div>'+(ph&&!rec.length?row('data-p753="bulk"',"camera",["#dceaf7","#4b7fa8"],"사진 더 넣기","찍은 날짜에 맞춰 장소마다 나눠요","넣기"):"")+row('data-p753="exp"',"wallet",["#fbe9c8","#a8741c"],"쓴 돈 확인하기","일차별로 얼마를 썼는지 봐요","보기")+row('data-hm="day" data-i="0"',"map",["#e3ecbd","#5f7a25"],"일정 다시 보기","다녀온 순서대로 볼 수 있어요","보기"));
-    add("h8 x984n",'<div class="h9-h"><b>다음 여행은 어디로 갈까요?</b></div><button type="button" class="nt-hi" data-nth="say"><span>가고 싶은 곳 적기</span><i class="go">'+NT.ic("up")+'</i></button><div class="c984n"><button type="button" data-nth="paste">짜 둔 일정 붙여넣기</button><button type="button" data-nth="gen">궁금한 것 물어보기</button></div><div data-p811></div>'); }
+    add("",'<div class="h9-h"><b>여행 정리하기</b></div>'+(ph&&!rec.length?row('data-p753="bulk"',"camera",["#dceaf7","#4b7fa8"],"사진 더 넣기","찍은 날짜에 맞춰 장소마다 나눠요","넣기"):"")+row('data-p753="exp"',"wallet",["#fbe9c8","#a8741c"],"쓴 돈 확인하기","일차별로 얼마를 썼는지 봐요","보기")+row('data-hm="day" data-i="0"',"map",["#e3ecbd","#5f7a25"],"일정 다시 보기","다녀온 순서대로 볼 수 있어요","보기")); }
   home.classList.add("h9on"); if(!own) H9.load(home.querySelector(".h9-ph .b"),bx); };
 /* p_d984 여행이 끝난 뒤의 일정 화면: 채우지 않은 칸과 추천을 걷고, 남긴 사진과 한 줄을 카드에 보여 줌 */
 window.P984=(function(){ var all=0, all_k="";
@@ -31164,7 +31165,7 @@ body.past984 #main #tl .p528b,body.past984 #main #tl .mo3m .w,body.past984 #main
 .r984.no{background:none;padding:0;margin-top:6px}
 .r984.no button{min-height:40px;padding:0 14px;border:0;border-radius:99px;background:#f6f5f2;color:#5f5c54;font-family:inherit;font-weight:600;font-size:calc(13.5px*var(--fz,1));cursor:pointer}
 #main .t984{display:block;margin:14px auto 4px;min-height:44px;padding:0 18px;border:0;border-radius:99px;background:#f6f5f2;color:#5f5c54;font-family:inherit;font-size:calc(14px*var(--fz,1));font-weight:600;cursor:pointer}
-#moHome .x984n~.s93:has(>.p753pastl:empty),#moHome .x984n~.s93:has(>.p753pastl[hidden]){display:none!important}
+#moHome .x984n~.s93:has(>.p753pastl:only-child:empty),#moHome .x984n~.s93:has(>.p753pastl[hidden]:only-child){display:none!important}
 body.past984 #main#main #tl#tl#tl .vtg{display:none!important}
 </style>
 </body></html>
